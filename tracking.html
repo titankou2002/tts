@@ -228,6 +228,54 @@
       margin-left: auto;
       white-space: nowrap;
     }
+    /* V43.78: 銷貨單／簽收單格子按鈕（2 格一左一右、3 格以上三格一列，單號在文字下方） */
+    .doc-btn-grid {
+      display: grid;
+      gap: 0.45rem;
+      margin-top: 0.55rem;
+      width: 100%;
+    }
+    .doc-btn-grid.cols-1 { grid-template-columns: 1fr; }
+    .doc-btn-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .doc-btn-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .doc-tile-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 0.5rem 0.35rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+      min-width: 0;
+    }
+    .doc-tile-btn:active { transform: scale(0.97); }
+    .doc-tile-btn.doc-invoice {
+      background: rgba(var(--ink), 0.06);
+      border: 1px solid rgba(var(--ink), 0.14);
+      color: var(--text-primary);
+    }
+    .doc-tile-btn.doc-sign {
+      background: linear-gradient(135deg, #2f7a4a 0%, #24633b 100%);
+      border: 1px solid rgba(116, 192, 143, 0.35);
+      color: #fff;
+    }
+    .doc-tile-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .doc-tile-id {
+      font-size: 0.66rem;
+      opacity: 0.78;
+      line-height: 1.2;
+      word-break: break-all;
+    }
     @media (max-width: 1280px) {
       .vehicles-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2142,29 +2190,40 @@
          // 依 seq 排序此車次的原始行車站點
         const rawSortedTasks = [...vehicleTasks].sort((a, b) => (parseInt(a.seq) || 0) - (parseInt(b.seq) || 0));
 
-        //  依據地址 (address) 合併相同站點的銷貨單（先保留原排車順序 origIdx）
+        // V43.78: 依據正規化地址集合合併同地址銷貨單（容忍 臺/台、空白、括號備註差異），並保留每張銷貨單的單號
         const plannedTasks = [];
         const taskMapByAddress = {};
+        const normAddrKey_ = (a) => String(a || "").replace(/臺/g, "台").replace(/[（(][^）)]*[）)]/g, "").replace(/\s+/g, "").trim();
 
         rawSortedTasks.forEach(t => {
-          const addr = (t.address || "").trim();
-          if (!taskMapByAddress[addr]) {
+          const addrKey = normAddrKey_(t.address) || (t.address || "").trim();
+          const cleanCust = String(t.customer || "").trim();
+          if (!taskMapByAddress[addrKey]) {
             const mergedTask = {
               ...t,
+              customerNames: cleanCust ? [cleanCust] : [],
               boxes: parseInt(t.boxes) || 0,
               weight: parseFloat(t.weight) || 0,
-              thumbnails: t.thumbnail && t.thumbnail.startsWith("http") ? [t.thumbnail] : [],
+              thumbnails: t.thumbnail && t.thumbnail.startsWith("http") ? [{ id: t.id, url: t.thumbnail, ids: [t.id] }] : [],
               signPhotos: t.signPhoto && t.signPhoto.startsWith("http") ? [{ id: t.id, photo: t.signPhoto, ids: [t.id] }] : [],
               rawTasks: [t]
             };
-            taskMapByAddress[addr] = mergedTask;
+            taskMapByAddress[addrKey] = mergedTask;
             plannedTasks.push(mergedTask);
           } else {
-            const existing = taskMapByAddress[addr];
+            const existing = taskMapByAddress[addrKey];
+            if (cleanCust && !existing.customerNames.includes(cleanCust)) {
+              existing.customerNames.push(cleanCust);
+            }
             existing.boxes += parseInt(t.boxes) || 0;
             existing.weight += parseFloat(t.weight) || 0;
-            if (t.thumbnail && t.thumbnail.startsWith("http") && !existing.thumbnails.includes(t.thumbnail)) {
-              existing.thumbnails.push(t.thumbnail);
+            if (t.thumbnail && t.thumbnail.startsWith("http")) {
+              const matchedThumb = existing.thumbnails.find(x => x.url === t.thumbnail);
+              if (matchedThumb) {
+                if (!matchedThumb.ids.includes(t.id)) matchedThumb.ids.push(t.id);
+              } else {
+                existing.thumbnails.push({ id: t.id, url: t.thumbnail, ids: [t.id] });
+              }
             }
             if (t.signPhoto && t.signPhoto.startsWith("http")) {
               const matchedPhoto = existing.signPhotos.find(p => p.photo === t.signPhoto);
@@ -2187,6 +2246,14 @@
             } else if (isTaskCompleted(t.status) && !isTaskActive(existing.status)) {
               existing.status = t.status;
             }
+          }
+        });
+        // 同地址多客戶合併顯示（2 家：A / B；3 家以上：A +N家）
+        plannedTasks.forEach(st => {
+          if (st.customerNames && st.customerNames.length > 2) {
+            st.customer = `${st.customerNames[0]} +${st.customerNames.length - 1}家`;
+          } else if (st.customerNames && st.customerNames.length === 2) {
+            st.customer = st.customerNames.join(" / ");
           }
         });
 
@@ -2543,57 +2610,46 @@
             `;
           }
           
-          let photoButtonsHTML = "";
-          // 1. 銷貨單 (thumbnails)
+          // V43.78: 銷貨單與簽收單合併成統一格線（2 張一左一右，3 張以上三格一列，單號放按鈕文字下方）
+          const docTiles = [];
           if (t.thumbnails && t.thumbnails.length > 0) {
-            if (t.thumbnails.length === 1) {
-              photoButtonsHTML += `
-                <button class="task-action-btn" onclick="openPhotoModal('${t.thumbnails[0]}', '銷貨單預覽')" style="flex: 1; min-width: 120px; font-size: 0.8rem; padding: 0.4rem 0.5rem; background: rgba(31,27,22,0.06); border: 1px solid rgba(31,27,22,0.12); color: var(--text-primary); cursor: pointer; border-radius: 0.35rem;">
-                  <i class="fa-solid fa-file-invoice"><\/i> 檢視銷貨單
+            t.thumbnails.forEach((thumbItem, idx) => {
+              const thumbUrl = typeof thumbItem === 'string' ? thumbItem : thumbItem.url;
+              const refIds = (thumbItem && thumbItem.ids && thumbItem.ids.length) ? thumbItem.ids : (thumbItem && thumbItem.id ? [thumbItem.id] : []);
+              const idText = refIds.join(' / ');
+              const titleText = t.thumbnails.length > 1 ? `銷貨單 ${idx + 1}` : '銷貨單';
+              docTiles.push(`
+                <button type="button" class="doc-tile-btn doc-invoice" onclick="event.stopPropagation(); openPhotoModal('${thumbUrl}', '${titleText}')">
+                  <span class="doc-tile-title"><i class="fa-solid fa-file-invoice"><\/i> ${titleText}<\/span>
+                  ${idText ? `<span class="doc-tile-id">${idText}<\/span>` : ''}
                 <\/button>
-              `;
-            } else {
-              t.thumbnails.forEach((thumb, idx) => {
-                photoButtonsHTML += `
-                  <button class="task-action-btn" onclick="openPhotoModal('${thumb}', '銷貨單預覽 ${idx + 1}')" style="flex: 1; min-width: 120px; font-size: 0.8rem; padding: 0.4rem 0.5rem; background: rgba(31,27,22,0.06); border: 1px solid rgba(31,27,22,0.12); color: var(--text-primary); cursor: pointer; border-radius: 0.35rem;">
-                    <i class="fa-solid fa-file-invoice"><\/i> 檢視銷貨單 ${idx + 1}
-                  <\/button>
-                `;
-              });
-            }
+              `);
+            });
           }
-          
-          // 2. 簽收照片 (signPhotos)
           if (t.signPhotos && t.signPhotos.length > 0) {
-            const signPhotoListHTML = t.signPhotos.map((item, idx) => {
+            t.signPhotos.forEach((item, idx) => {
               const refIds = (item.ids && item.ids.length > 0) ? item.ids : [item.id];
-              const refLabel = refIds.length > 1 ? `單號：${refIds.join(' / ')}` : `單號：${refIds[0] || ''}`;
-              return `
-                <div style="display:flex; flex-direction:column; gap:0.15rem; width:100%;">
-                  <button class="task-action-btn success" onclick="triggerReceiptCard('${refIds[0]}')" style="width: 100%; min-width: 120px; font-size: 0.8rem; padding: 0.4rem 0.5rem; background: linear-gradient(135deg, #2f7a4a 0%, #2f7a4a 100%); color: #fff; border: none; cursor: pointer; border-radius: 0.35rem; text-align:left;">
-                    <i class="fa-solid fa-camera"><\/i> 檢視簽收照 ${t.signPhotos.length > 1 ? idx + 1 : ''}
-                  <\/button>
-                  <div style="font-size: 0.72rem; color: var(--text-secondary); padding-left: 0.15rem; line-height: 1.3;">${refLabel}<\/div>
-                <\/div>
-              `;
-            }).join('');
-            photoButtonsHTML += `
-              <div style="display:flex; flex-direction:column; gap:0.35rem; width:100%;">
-                ${signPhotoListHTML}
-              <\/div>
-            `;
+              const idText = refIds.filter(Boolean).join(' / ');
+              const titleText = t.signPhotos.length > 1 ? `簽收單 ${idx + 1}` : '簽收單';
+              docTiles.push(`
+                <button type="button" class="doc-tile-btn doc-sign" onclick="event.stopPropagation(); triggerReceiptCard('${refIds[0]}')">
+                  <span class="doc-tile-title"><i class="fa-solid fa-camera"><\/i> ${titleText}<\/span>
+                  ${idText ? `<span class="doc-tile-id">${idText}<\/span>` : ''}
+                <\/button>
+              `);
+            });
           }
-          
-          if (photoButtonsHTML) {
+          if (docTiles.length > 0) {
+            const gridColsClass = docTiles.length >= 3 ? 'cols-3' : (docTiles.length === 2 ? 'cols-2' : 'cols-1');
             actionsHTML += `
-              <div class="task-actions" style="margin-top: 0.6rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                ${photoButtonsHTML}
+              <div class="doc-btn-grid ${gridColsClass}">
+                ${docTiles.join('')}
               <\/div>
             `;
           }
 
-          //  展開狀態設計：本公司專屬的訂單預設展開詳細，其餘點開看詳情（收合，點擊後展開）
-          const defaultExpanded = isOwnDealerTask; 
+          // V43.78: 已送達站點預設收合（點了再展開），讓每一台車的站點清單整齊對齊；僅當前進行中站點預設展開
+          const defaultExpanded = !isCompleted && isCurrent;
           const detailsStyle = defaultExpanded 
             ? "max-height: 500px; opacity: 1; margin-top: 0.5rem;" 
             : "max-height: 0; opacity: 0; margin-top: 0; overflow: hidden; pointer-events: none;";
@@ -2643,14 +2699,7 @@
                 <\/div>
                 
                 <div class="station-details-drawer" style="${detailsStyle} transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);">
-                  <div class="station-address" style="margin-top: 0.5rem;">${displayAddress}<\/div>
-                  
-                  <div class="station-meta" style="margin-top: 0.5rem;">
-                    <span><i class="fa-solid fa-box"><\/i> ${t.boxes || '--'} 箱<\/span>
-                    <span><i class="fa-solid fa-ruler"><\/i> 尺寸：${displaySize}<\/span>
-                    <span><i class="fa-solid fa-weight-hanging"><\/i> 重量：${displayWeight}<\/span>
-                  <\/div>
-                  
+                  <div class="station-address" style="margin-top: 0.4rem;">${displayAddress}<\/div>
                   ${etaBadgeHTML}
                   ${actionsHTML}
                 <\/div>
