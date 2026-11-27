@@ -276,6 +276,74 @@
       line-height: 1.2;
       word-break: break-all;
     }
+    .doc-tile-cust {
+      font-size: 0.72rem;
+      font-weight: 700;
+      opacity: 0.92;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    /* V43.79: 明顯的即時配送位置動畫（讓客戶一眼看到貨在哪裡） */
+    @keyframes radarPing {
+      0% { transform: scale(0.95); opacity: 0.85; }
+      70% { transform: scale(1.9); opacity: 0; }
+      100% { transform: scale(1.9); opacity: 0; }
+    }
+    @keyframes truckBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-2.5px); }
+    }
+    @keyframes liveDotBlink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+    .station.current .station-marker {
+      position: relative;
+      animation: truckBounce 1.4s ease-in-out infinite;
+    }
+    .station.current .station-marker::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 2px solid var(--accent-amber);
+      animation: radarPing 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+      pointer-events: none;
+    }
+    .station.is-ours:not(.completed) .station-marker::before {
+      content: '';
+      position: absolute;
+      inset: -5px;
+      border-radius: 50%;
+      border: 2px solid var(--accent-green);
+      animation: radarPing 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+      pointer-events: none;
+    }
+    .live-where-banner {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.6rem 0.85rem;
+      margin-bottom: 0.85rem;
+      border-radius: 0.75rem;
+      background: linear-gradient(135deg, rgba(var(--accrgb), 0.16), rgba(var(--amberrgb), 0.12));
+      border: 1px solid rgba(var(--accrgb), 0.38);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .live-where-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      box-shadow: 0 0 8px var(--accent-green);
+      flex-shrink: 0;
+      animation: liveDotBlink 1.2s ease-in-out infinite;
+    }
     @media (max-width: 1280px) {
       .vehicles-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2198,14 +2266,15 @@
         rawSortedTasks.forEach(t => {
           const addrKey = normAddrKey_(t.address) || (t.address || "").trim();
           const cleanCust = String(t.customer || "").trim();
+          const shortCust = cleanCust.replace(/(股份有限公司|有限公司|實業|設計|建材|工程|工作室|公司|商行|企業|磁磚|五金)/g, "").trim() || cleanCust;
           if (!taskMapByAddress[addrKey]) {
             const mergedTask = {
               ...t,
               customerNames: cleanCust ? [cleanCust] : [],
               boxes: parseInt(t.boxes) || 0,
               weight: parseFloat(t.weight) || 0,
-              thumbnails: t.thumbnail && t.thumbnail.startsWith("http") ? [{ id: t.id, url: t.thumbnail, ids: [t.id] }] : [],
-              signPhotos: t.signPhoto && t.signPhoto.startsWith("http") ? [{ id: t.id, photo: t.signPhoto, ids: [t.id] }] : [],
+              thumbnails: t.thumbnail && t.thumbnail.startsWith("http") ? [{ id: t.id, url: t.thumbnail, ids: [t.id], cust: shortCust }] : [],
+              signPhotos: t.signPhoto && t.signPhoto.startsWith("http") ? [{ id: t.id, photo: t.signPhoto, ids: [t.id], cust: shortCust }] : [],
               rawTasks: [t]
             };
             taskMapByAddress[addrKey] = mergedTask;
@@ -2222,7 +2291,7 @@
               if (matchedThumb) {
                 if (!matchedThumb.ids.includes(t.id)) matchedThumb.ids.push(t.id);
               } else {
-                existing.thumbnails.push({ id: t.id, url: t.thumbnail, ids: [t.id] });
+                existing.thumbnails.push({ id: t.id, url: t.thumbnail, ids: [t.id], cust: shortCust });
               }
             }
             if (t.signPhoto && t.signPhoto.startsWith("http")) {
@@ -2230,7 +2299,7 @@
               if (matchedPhoto) {
                 if (!matchedPhoto.ids.includes(t.id)) matchedPhoto.ids.push(t.id);
               } else {
-                existing.signPhotos.push({ id: t.id, photo: t.signPhoto, ids: [t.id] });
+                existing.signPhotos.push({ id: t.id, photo: t.signPhoto, ids: [t.id], cust: shortCust });
               }
             }
             if (t.finishTime && (!existing.finishTime || t.finishTime > existing.finishTime)) {
@@ -2400,6 +2469,43 @@
         const driverName = vPos ? vPos.driver : "專車司機";
         const lastUpdateText = vPos && vPos.lastUpdate ? `${vPos.lastUpdate}更新` : "剛剛更新";
 
+        // V43.79: 判斷車輛目前是否真的「仍在線上配送中」（必須是今天、晚上 20:00 前、且最後定位在 60 分鐘內）
+        // 避免晚上十點已收工或查詢歷史日期時還在顯示「預計 54 分鐘後抵達」的荒謬預估！
+        const nowCheck = new Date();
+        let vPosAgeMin = 9999;
+        if (vPos && vPos.lastUpdate) {
+          const parsedUpd = new Date(String(vPos.lastUpdate).replace(/\//g, '-'));
+          if (!isNaN(parsedUpd.getTime())) {
+            vPosAgeMin = Math.max(0, Math.round((nowCheck.getTime() - parsedUpd.getTime()) / 60000));
+          }
+        }
+        const isLiveActiveRun = (activeQueryDate === todayYmd) && (nowCheck.getHours() < 20) && (vPosAgeMin <= 60);
+
+        // V43.79: 為進行中的車次產生醒目的「貨在哪裡」即時動態橫幅（特別讓客戶一眼知道進度）
+        let liveWhereHTML = "";
+        if (remainingStations > 0) {
+          const ourIdx = isUserFreeGrade
+            ? sortedTasks.findIndex(st => st.rawTasks && st.rawTasks.some(rt => isOurTask(rt, data.dealer, data.user)))
+            : -1;
+          const curStation = currentTaskIndex !== -1 ? sortedTasks[currentTaskIndex] : null;
+          const curRoadShort = curStation ? String(curStation.address || "").replace(/^.*?(市|縣)/, "").replace(/號.*/, "號").slice(0, 12) : "";
+          if (!isLiveActiveRun) {
+            liveWhereHTML = `<div class="live-where-banner" style="border-color:rgba(var(--ink),0.15); background:var(--tint);"><span class="live-where-dot" style="background:var(--text-secondary); box-shadow:none; animation:none;"><\/span><span>今日配送作業已結束，尚餘 ${remainingStations} 站待安排<\/span><\/div>`;
+          } else if (isUserFreeGrade && ourIdx !== -1) {
+            const ourSt = sortedTasks[ourIdx];
+            if (isDoneStation_(ourSt)) {
+              liveWhereHTML = `<div class="live-where-banner"><span class="live-where-dot"><\/span><span>您的貨物已於 ${ourSt.finishTime || '今日'} 安全送達！<\/span><\/div>`;
+            } else if (ourIdx === currentTaskIndex) {
+              liveWhereHTML = `<div class="live-where-banner" style="border-color:var(--accent-amber);"><span class="live-where-dot" style="background:var(--accent-amber); box-shadow:0 0 8px var(--accent-amber);"><\/span><span>司機正朝您的地址前進中（下一站就是您！）<\/span><\/div>`;
+            } else if (ourIdx > currentTaskIndex && currentTaskIndex !== -1) {
+              const stopsBefore = ourIdx - currentTaskIndex;
+              liveWhereHTML = `<div class="live-where-banner"><span class="live-where-dot"><\/span><span>司機目前在 ${curRoadShort || '前段路線'}，距離您還有 <b>${stopsBefore}<\/b> 站<\/span><\/div>`;
+            }
+          } else if (curStation) {
+            liveWhereHTML = `<div class="live-where-banner"><span class="live-where-dot"><\/span><span>司機正前往：${curRoadShort || curStation.customer}（剩餘 ${remainingStations} 站）<\/span><\/div>`;
+          }
+        }
+
         // 渲染此車次的 Header 與站數統計
         let metroHTML = `
           <div class="vehicle-info" style="margin-bottom:0.85rem;">
@@ -2409,11 +2515,12 @@
             <div class="vehicle-details" style="flex: 1; min-width: 0;">
               <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                 <h3 style="font-size:1.05rem; font-weight:700; margin:0;">${vehicleCode} 專車<\/h3>
-                ${hasAnyRouteSwap ? `<span class="route-swap-pill" title="司機現場依路況彈性調整送貨順序"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3l4 4-4 4"/><path d="M20 7H4"/><path d="M8 21l-4-4 4-4"/><path d="M4 17h16"/><\/svg> 路線已調整<\/span>` : ''}
               <\/div>
               <p><i class="fa-solid fa-user"><\/i> ${driverName} · ${lastUpdateText}<\/p>
             <\/div>
           <\/div>
+
+          ${liveWhereHTML}
 
           <!-- 獨立車次的捷運風格數據統計 -->
           <div class="progress-stats" style="margin-bottom: 1.25rem; background: #f3f0e8; padding: 0.6rem; border-radius: 0.75rem;">
@@ -2569,28 +2676,29 @@
           
           const displayWeight = t.weight ? t.weight.toLocaleString() + ' kg' : '--';
 
-          // ETA 與簽收說明 badge
+          // ETA 與簽收說明 badge（V43.79: 僅於司機仍在線上跑車時才顯示預估抵達時間；已逾配送時段／離線不顯示荒謬預估）
           let etaBadgeHTML = "";
           if (isCompleted) {
-            etaBadgeHTML = `<div class="completed-badge" style="margin-top: 0.5rem;"><i class="fa-solid fa-circle-check"><\/i> ${t.finishTime || '10:15'} 完成簽收<\/div>`;
-          } else if (isWarehouseDeparted && isCurrent) {
+            etaBadgeHTML = `<div class="completed-badge" style="margin-top: 0.5rem;"><i class="fa-solid fa-circle-check"><\/i> ${t.finishTime || '已送達'} 完成簽收<\/div>`;
+          } else if (isLiveActiveRun && isWarehouseDeparted && isCurrent) {
             // 下一個點的預估時間
             let etaMin = 10;
-            if (vPos && vPos.targetPreciseMin && !isNaN(parseFloat(vPos.targetPreciseMin))) {
-              etaMin = parseFloat(vPos.targetPreciseMin);
+            if (vPos && vPos.targetPreciseMin !== null && vPos.targetPreciseMin !== undefined && vPos.targetPreciseMin !== '' && !isNaN(parseFloat(vPos.targetPreciseMin))) {
+              etaMin = Math.max(1, Math.round(parseFloat(vPos.targetPreciseMin) - vPosAgeMin));
             } else if (estimatedArrivals[i]) {
               const diffMs = estimatedArrivals[i].getTime() - new Date().getTime();
               etaMin = Math.max(1, Math.round(diffMs / (60 * 1000)));
             }
             etaBadgeHTML = `<div class="eta-badge" style="margin-top: 0.5rem;"><i class="fa-solid fa-location-arrow"><\/i> 預計 ${etaMin} 分鐘後抵達<\/div>`;
-          } else if (isWarehouseDeparted && i === currentTaskIndex + 1 && estimatedArrivals[i]) {
-            // 下下站：顯示精準估算之時鐘時間 (只估下二站，太遠無意義)
+          } else if (isLiveActiveRun && isWarehouseDeparted && i === currentTaskIndex + 1 && estimatedArrivals[i]) {
             const formatTimeStr = (d) => {
               const hh = String(d.getHours()).padStart(2, "0");
               const mm = String(d.getMinutes()).padStart(2, "0");
               return `${hh}:${mm}`;
             };
             etaBadgeHTML = `<div class="eta-badge" style="margin-top: 0.5rem; background: rgba(var(--ink), 0.06); color: var(--text-secondary); border: 0;"><i class="fa-solid fa-clock"><\/i> 預計 ${formatTimeStr(estimatedArrivals[i])} 抵達<\/div>`;
+          } else if (!isLiveActiveRun) {
+            etaBadgeHTML = `<div class="eta-badge" style="margin-top: 0.5rem; background: rgba(var(--ink), 0.06); color: var(--text-secondary); border: 0;"><i class="fa-solid fa-clock"><\/i> 未送達（待安排）<\/div>`;
           }
 
           // 行動按鈕 (司機定位)
@@ -2610,17 +2718,19 @@
             `;
           }
           
-          // V43.78: 銷貨單與簽收單合併成統一格線（2 張一左一右，3 張以上三格一列，單號放按鈕文字下方）
+          // V43.79: 銷貨單與簽收單合併成統一格線（2 張一左一右，3 張以上三格一列，加上客戶名＋單號在下方）
           const docTiles = [];
           if (t.thumbnails && t.thumbnails.length > 0) {
             t.thumbnails.forEach((thumbItem, idx) => {
               const thumbUrl = typeof thumbItem === 'string' ? thumbItem : thumbItem.url;
               const refIds = (thumbItem && thumbItem.ids && thumbItem.ids.length) ? thumbItem.ids : (thumbItem && thumbItem.id ? [thumbItem.id] : []);
               const idText = refIds.join(' / ');
+              const custText = (thumbItem && thumbItem.cust) ? thumbItem.cust : '';
               const titleText = t.thumbnails.length > 1 ? `銷貨單 ${idx + 1}` : '銷貨單';
               docTiles.push(`
-                <button type="button" class="doc-tile-btn doc-invoice" onclick="event.stopPropagation(); openPhotoModal('${thumbUrl}', '${titleText}')">
+                <button type="button" class="doc-tile-btn doc-invoice" onclick="event.stopPropagation(); openPhotoModal('${thumbUrl}', '${titleText}${custText ? ' - ' + custText : ''}')">
                   <span class="doc-tile-title"><i class="fa-solid fa-file-invoice"><\/i> ${titleText}<\/span>
+                  ${custText ? `<span class="doc-tile-cust">${custText}<\/span>` : ''}
                   ${idText ? `<span class="doc-tile-id">${idText}<\/span>` : ''}
                 <\/button>
               `);
@@ -2630,10 +2740,12 @@
             t.signPhotos.forEach((item, idx) => {
               const refIds = (item.ids && item.ids.length > 0) ? item.ids : [item.id];
               const idText = refIds.filter(Boolean).join(' / ');
+              const custText = (item && item.cust) ? item.cust : '';
               const titleText = t.signPhotos.length > 1 ? `簽收單 ${idx + 1}` : '簽收單';
               docTiles.push(`
                 <button type="button" class="doc-tile-btn doc-sign" onclick="event.stopPropagation(); triggerReceiptCard('${refIds[0]}')">
                   <span class="doc-tile-title"><i class="fa-solid fa-camera"><\/i> ${titleText}<\/span>
+                  ${custText ? `<span class="doc-tile-cust">${custText}<\/span>` : ''}
                   ${idText ? `<span class="doc-tile-id">${idText}<\/span>` : ''}
                 <\/button>
               `);
@@ -2675,11 +2787,7 @@
             `;
           }
 
-          let swapBadgeHTML = "";
-          if (t.isRouteSwapped) {
-            const swapTip = `司機現場調整路線：原第 ${t.origStopNum} 站 → 現第 ${i + 1} 站`;
-            swapBadgeHTML = `<span class="route-swap-badge" title="${swapTip}"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3l4 4-4 4"/><path d="M20 7H4"/><path d="M8 21l-4-4 4-4"/><path d="M4 17h16"/><\/svg> 順序調整<\/span>`;
-          }
+          let swapBadgeHTML = ""; // V43.79: 移除順序調整標籤，保持版面極簡清爽
 
           metroHTML += `
             <div class="station ${stationClass} clickable ${expandedClass} ${isOwnDealerTask ? 'is-ours' : ''}" onclick="toggleStationDetails(this, event)">
