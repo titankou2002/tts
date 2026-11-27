@@ -2621,7 +2621,7 @@
 
           let swapBadgeHTML = "";
           if (t.isRouteSwapped) {
-            const swapTip = `司機現場調整路線：原第 ${t.origStopNum} 站 → 現第 ${index + 1} 站`;
+            const swapTip = `司機現場調整路線：原第 ${t.origStopNum} 站 → 現第 ${i + 1} 站`;
             swapBadgeHTML = `<span class="route-swap-badge" title="${swapTip}"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3l4 4-4 4"/><path d="M20 7H4"/><path d="M8 21l-4-4 4-4"/><path d="M4 17h16"/><\/svg> 順序調整<\/span>`;
           }
 
