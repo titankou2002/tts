@@ -1,5 +1,165 @@
 # 智慧物流系統開發進度日誌
 
+## 2026-11-27 V43.77：查貨介面（tracking.html / 11_DealerAPI.js）全面重設計 ＋ 動態路線重排與互換箭頭
+
+部署：@806（GAS）＋ 同步推送至 `bigt.cc/tts/tracking.html`（GitHub Pages）。
+- **嚴格鎖定查詢日期 (`11_DealerAPI.js` / `tracking.html`)**：
+  - `handleDealerApiRequest_V11` 未傳日期時一律預設今日，且僅回傳查詢當日訂單（`t.date === targetDateStr`），徹底杜絕下週一（如 `11/30`）等未來訂單混入今日查貨頁。
+- **依實際行車動態重排 ＋ 雙向互換箭頭 SVG 標記 (`tracking.html`)**：
+  - 每台車自動依「已送達（依實際簽收時間由早到晚）→ 司機正在前往的導航目標站 → 其餘未送站（依原順序）」動態重排。
+  - 若司機現場跳站或調整順序（如先送麗水街、後送松江路），系統自動偵測並在車頭顯示 `⇄ 路線已調整`、於變動站點顯示 `⇄ 順序調整` 雙向互換箭頭 SVG 徽章（懸停可看原排車順序）。
+- **電腦版 3～4 台車並排 ＋ 手機左右滑動**：
+  - 桌機寬螢幕並排 4 台、中型螢幕 3 台、半螢幕 2 台、手機橫向滑動並排＋快速跳車膠囊列；外車獨立切頁，一般經銷客戶維持單車專注視圖。
+
+## 2026-11-27 V43.75：修復戰情室「✓ 00:00」假時間與下一站／後續站預估時間不顯示
+
+部署：@804（既有部署 ID）。
+- **修復「✓ 00:00」問題 (`Code.js` / `Dashboard.html`)**：
+  - 根因：1)《派送清單》有 62 筆 11/24 舊單「日期」欄空白，導致未封存且被前端誤當今天顯示；2) 該批舊單與部分今日單的「配送完成時間」為空或僅有日期無時分，`Dashboard.html` 舊寫法 `reduce(..., '00:00')` 直接印出假時間 `00:00`。
+  - 解法：`getWarRoomData_V11` 自動從單號 (`15MMDD...`) 或 `送貨日誌` 補推空白日期並過濾歷史舊單；同步從 `送貨日誌` 建立 `finishTimeMap` 補回真實 `HH:mm`；前端若仍無時間則顯示 `✓ 已送達` 不再印 `00:00`。
+- **修復預估到達時間 (`Dashboard.html`)**：
+  - 底部行程列 `renderVehicleSpace` 移除 `isNextTarget` 限制，所有未送站點只要有算出預估時間都會顯示 `約 HH:MM`（不再只顯示 `—`）。
+  - 地圖車輛卡片修正 `p.targetPreciseMin !== ''` 檢查，避免空字串被 `Number('')` 轉成 `0` 覆蓋 GPS 距離估算。
+
+## 2026-11-20 V43.74：二次深入 Code Review — 修正退回訂單複製至《業務配送清單》欄位對位
+
+部署：@803（既有部署 ID）。
+- **退回單跨表複製改為標題對位 (`Code.js`)**：
+  - 二次審查抓出 `returnTaskToSales_impl_`（L6093）與 `approveFreightQuote_V42_impl_`（L7432）在將退回單從《派送清單》（69 欄）複製至《業務配送清單》（54 欄）時，原本直接以 `salesSheet.appendRow(clonedRow)` 整列盲貼，兩表欄位數或順序不同時會錯位。現已全面改為依雙方第 1 列標題名稱 (`sHeaders.map`) 精準對位寫入。
+- **《業務配送清單》欄位同步整理 (`gsheets`)**：
+  - 同步將《業務配送清單》的 `聯絡人`、`聯絡電話` 移至 `送貨地址` 後方（第 6、7 欄），並隱藏技術與品項明細欄位，與《派送清單》視覺與順序完全一致。
+
+## 2026-11-20 V43.73：試算表全表瘦身對齊 ＋ 全專案 Code Review 修補
+
+部署：@801、@802（既有部署 ID）。
+- **設定介面與橫向捲動 (`Dashboard.html`)**：修正設定視窗底部裁切與橫向捲動條；`送貨日誌` 網頁端自動隱藏技術欄及全空破損／退貨欄。
+- **Google 試算表直接整理 (`gsheets`)**：
+  - 自動回填《送貨日誌》139 筆歷史空白 `車牌號碼`。
+  - 無損搬移《派送清單_封存區》全形 `品項６～９` 6 筆舊資料至半形欄後，同步刪除主表與封存區 11 個死欄位（8 欄全形重複品項＋`司機確認時間`＋`派遣車次`＋`運費分區`）。
+  - 主表與封存區同步將 `聯絡人`、`聯絡電話` 移至 `送貨地址` 後方（69 欄 100% 對齊，0 錯位）；隱藏 11 個背景／封存分頁與《派送清單》43 個系統內部欄，統一深藍凍結標題列與經緯度純數字格式。
+- **全專案 Code Review (`Code.js`)**：
+  - 抓出並修正 `submitFinalDelivery_impl_` 原本在重量／到貨時間為空時會退回硬編碼 `row[5]`/`row[9]`（搬移聯絡人後會誤抓聯絡人／司機）的暗坑，全面改為純標題對位。
+  - 全專案 16 個 `.js` 與 20 個 `.html` 檔通過 AST 語法、GAS 標籤跳脫、RPC 對應、SVG 洩漏與 Emoji 零殘留檢查（0 錯誤）。
+
+## 2026-11-20 V43.71：查貨介面（tracking.html）多車左右並排 ＋ 外車獨立切換
+
+部署：@800（既有部署 ID）。
+- **多車權限（KING／業務等，非 `free` 等級）(`tracking.html`)**：
+  - 桌機寬螢幕預設左右並排顯示 **最多 4 台自有專車**（平板 2 欄）；手機版改為**左右橫向滑動並排（scroll-snap）**＋上方車牌快速跳轉膠囊列。
+  - 外車／回頭車／未指派獨立歸類到 **`外車／其他 (M)`** 分頁鈕，預設先看自有專車，點選即可切到外車區。
+  - 頂部總進度圓環在多車權限下改計全車隊總送達進度（不再顯示 0 筆 0%）。
+- **一般經銷客戶（`free` 等級）**：
+  - 維持原本單欄專注視圖，且後端 `11_DealerAPI.js` 已嚴格過濾僅回傳載有該客戶貨物的車輛，不顯示其他車輛。
+
+## 2026-11-20 V43.70：設定介面載入動畫重設計 ＋ 分頁預載秒切 ＋ 行程表排版與照片按鈕 ＋ 車輛保養修復
+
+部署：@799（既有部署 ID）。
+- **載入動畫重新設計 (`Dashboard.html`)**：移除舊沙漏符號，改為科技藍 SVG 雙環旋轉動畫 ＋ 骨架漸層掃描條（`#settingLoading`）；同步清完殘留的 `⏰`/`⏳`/`⏱`/`⌛` 等符號。
+- **分頁切換提速 (`Settings.js` / `Dashboard.html`)**：
+  - 新增 `sysGetAllConfigTabs` 單次批次預載 5 個設定分頁，加上前端 `settingTabCache` 快取，在 `車輛管理`、`系統白名單`、`經銷商白名單`、`指送對照表`、`運費費率表` 間切換達 **0ms 秒開**（按「查詢」或儲存／刪除時自動重抓）。
+  - `sysGetDeliveryLog`（前 450 列）與 `sysGetItinerary`（前 300 列）不再全表掃描，大幅縮短讀取時間。
+- **每日行程表排版與照片修復 (`Dashboard.html`)**：
+  - 標題列與 `日期`/`車牌號碼`/`司機`/`起始里程`/`結束里程`/`當日總里程`/`上班時間`/`下班時間` 全改不換行（`nowrap` + 等寬數字），徹底解決數字與標題折行。
+  - `當日行程足跡` 給予寬敞欄寬不截斷；所有照片連結（含 `lh3.googleusercontent.com` 與 `加油發票照片`）一律改為點擊開啟的 SVG **`查看`** 按鈕，不再露出網址也不再把發票照片誤判成文字輸入框。
+- **車輛保養修復 (`Settings.js` / `Dashboard.html`)**：
+  - 車牌比對自動去連字號／空白，且即使尚無保養紀錄也會正常渲染完整 14 項保養零件勾選表單。
+
+## 2026-11-20 V43.69：設定視窗版位與全 8 頁寫回對位修復 ＋ 移除打包下載 ＋ 全介面 Emoji 換 SVG
+
+部署：@798（既有部署 ID）。
+- **設定視窗遮擋與寫回修復 (`Dashboard.html` / `Settings.js`)**：
+  - 配合 `OS.html` 上方 `-55px` 內嵌位移，將 `#settingsModal` 上距調整為 `66px`、高度改為 `calc(100vh - 84px)`，並支援點擊背景遮罩與 `ESC` 鍵關閉，標題列與「✕ 關閉」鈕完整可見。
+  - 修正 `sysGetDeliveryLog` 與 `sysGetItinerary` 在篩選／重排後未回傳真實列號 (`rowNums`) 導致寫回錯列的問題；同時修正 `sysGetDeliveryLog` 配合最新置頂順序取最新 300 筆。現全部 8 個設定分頁皆可安全寫回。
+- **移除主畫面右上角「打包下載」**：移除 `Dashboard.html` 工具列的 `#cmdBatchDl` 與 `#batchDlMenu`。
+- **全前端介面 Emoji 改為內嵌 SVG**：全面轉換 `Dashboard.html`、`DispatchSystem.html`、`Index.html`、`tracking.html`、`Warehouse.html`、`WebDashboard.html`、`Approve.html`、`Analytics.html` 的所有彩色 Emoji 為統一風格 inline SVG（純文字對話框／下拉選單／屬性內則乾淨移除），全專案 0 殘留彩色 Emoji、AST 與 GAS 標籤驗證 0 錯誤。
+
+## 2026-11-20 V43.67：後台管理補齊 ＋ 全表格式一鍵標準化 ＋ AI 排車第二階段回饋學習
+
+部署：@796（既有部署 ID）。
+- **1. 戰情室網頁後台（⚙️ 系統設定）補齊三大管理分頁 (`Settings.js` / `Dashboard.html`)**：
+  - 新增 `🤝 經銷商白名單` (`sysGetDealers`)、`📍 指送對照表` (`sysGetDirectMap`，讀寫《運費管理表》J–L 欄且不影響 A–H 欄，若空自動灌入預設清單)、`💰 運費費率表` (`sysGetFreight`，讀寫《運費管理表》A–H 欄)。
+  - 全部支援網頁新增、修改、刪除與自動稽核記錄，儲存後立即清除對應快取（`direct_map_v41` / `freight_rates_v1` / 戰情室快取），之後新增「中嶸貨運」等指送地點或調整經銷商／運費不需再進試算表。
+- **2. 試算表一鍵統一格式與分頁清理 (`Code.js` `menuFormatAndCleanAllSheets_V43`)**：
+  - 於試算表選單 `🚛 鈦傳速工具 → 🧹 維護` 新增 `✨ 一鍵統一全表格式＋鎖定經緯度＋隱藏背景分頁`。
+  - 統一全表字體（Noto Sans TC 10pt）、深藍凍結標題列、防呆格式（`緯度`/`經度` 鎖定 `0.000000` 並修復既有誤轉日期格；`單號`/`電話`/`車牌`/`userid` 鎖定純文字 `@`；`日期` 鎖定 `yyyy/mm/dd`；金額／重量／里程鎖定 `#,##0`）。
+  - 自動隱藏 10 個背景／快取／紀錄分頁，並安全清理廢棄的幽靈分頁（`KPI 統計`、`分公司代碼表`、已搬移的 `指送對照表`）。
+- **3. AI 排車第二階段真正回饋學習 ＋ 學習進度面板 (`DispatchLogic.js` / `DispatchSystem.html`)**：
+  - `getDispatchHabits_V41` 正式納入 `AI排車學習記錄`（`是否納入學習 !== '否'`）：主管改派的目標車 `+2.5`、原誤判車 `-1.5`、主管確認車 `+1`，並於每次 `recordAiDispatchFeedback_V42` 寫入後即時清除快取，下一批 AI 排車立即生效。
+  - `getAiDispatchLearningStats_V42` 與排車預覽視窗升級為可視化「🧠 AI 學習進度」狀態列，顯示近 30 天學習單數／批數、AI 命中率（紅黃綠燈）、已學會分區數與最常調整原因 Top 2。
+
+## 2026-11-20 V43.66：每日行程表改為最新日期在最上方
+
+部署：@795（既有部署 ID）。
+- **新增列置頂 (`Code.js`)**：
+  - 上下班打卡、收貨／退貨註記、加油登記寫入 `每日行程表` 時，全部由 `appendRow` 改為 `_prependRow_`（插入第 2 列，最新日期永遠在最上方）。
+- **讀取邏輯同步相容 (`Code.js` / `Settings.js`)**：
+  - `getWarRoomData_V11` 改為優先讀前 80 列（並保留尚未重排舊資料前的尾端 50 列過渡退路）。
+  - `getYesterdayMileage_V11p9` 改為比對實際日期取最新一筆里程（不再依賴列序由下往上）。
+  - `Settings.js` `sysGetItinerary` 改為依日期由新到舊取前 100 筆，篩選特定車／司機時改為全掃不提前 `break`。
+- **一鍵排序既有舊資料**：
+  - 試算表選單 `🚛 鈦傳速工具 → 🧹 維護` 新增 `📅 每日行程表依日期由新到舊排序` (`menuSortDailyScheduleDesc_V43`)，可一次把歷史舊列整理成由新到舊。
+
+## 2026-11-20 V43.65：自家據點／回公司免運規則補齊（方案 A）
+
+部署：@794（既有部署 ID）。
+- **後端與前端一致化判定 (`Code.js` / `Dashboard.html` / `DispatchSystem.html` / `WebDashboard.html`)**：
+  - 擴充 `_isHomeAddress_` 及三處前端內部免運判定：只要**地址欄本身**包含自家分公司或倉庫名（`喜悅納`、`安帝嘉`、`高雅瓷`、`漢樺`、`鶯歌倉`、`永安倉`），或全文含 `指送/回/載回 + 分公司名`、`載回鶯歌`、`回鶯歌`，一律判定為內部免費／`樣品免費 (sampleTo='home')`，不再誤標為 `樣品收費`。
+  - 送往外部客戶／貨運行的樣品單，維持預設 `樣品收費 (sampleTo='out')`（4～7 月特例規則維持不變）。
+
+## 2026-11-20 V43.64：戰情室抵達狀態統一為靜態綠色「已抵達」
+
+部署：@793（既有部署 ID）。
+- **戰情室地圖卡片與底部行程列 (`Dashboard.html`)**：
+  - 將 `computeVehicleETAs_` 與地圖車輛標籤的 `應已抵達` 統一改為 `已抵達`。
+  - 修正底部行程列 `renderVehicleSpace` 在已抵達時仍與 `前往中` 交替閃爍的邏輯矛盾：抵達後直接顯示靜態綠色 `已抵達`，僅於尚未抵達時才呈現 `前往中` ↔ `約 HH:MM` 閃爍。
+
+## 2026-11-20 V43.63：戰情室無行程司機預設隱藏
+
+部署：@792（既有部署 ID）。
+- **戰情室底部行程列 (`Dashboard.html`)**：
+  - 新增 `window.showEmptyDrivers = false`，司機檢視模式下無可顯示訂單（「無行程」）的司機／車輛預設不顯示，避免佔用底部版面。
+  - 若有被隱藏的無行程司機，行程列最下方顯示精簡切換列 `▼ 顯示無行程司機 (N)` / `▲ 隱藏無行程司機 (N)`，點擊可隨時展開或收合並自動重綁行程拖拽排序。
+
+## 2026-11-20 V43.62：全專案深入 Code Review 與安全性／效能／資料一致性修補
+
+部署：@790（既有部署 ID）。
+- **經銷商進度頁 (`11_DealerAPI.js` / `tracking.html`)**：
+  1. **補傳 `lat`、`lng` 座標**：原本 `11_DealerAPI.js` 回傳 `tasks` 時漏傳 `lat` 與 `lng`，導致 `tracking.html` 前端 `calculateLegMinutes` 計算距離永遠為 0、各站預估時間全部退回預設 10 分鐘。現已補齊 `lat`、`lng`。
+  2. **客戶名稱比對升級為 `cleanCustName_V11` 完全比對 + 後端欄位脫敏**：與 `12_DeliveryEta.js` (V43.60) 同步，將 `free` 等級經銷商的專屬單判定由雙向 `indexOf` 改為 `cleanCustName_V11` 清洗後完全相同 (`===`)，並於後端回傳 `isOwn` 旗標；非專屬單（同車其他客戶站點）在後端即遮蔽 `customer`、`boxes`、`size`、`weight`、`thumbnail`、`signPhoto`，防止短簡稱經銷商在前端看到其他客戶明細。
+- **到貨預估查詢 (`12_DeliveryEta.js`) 消除重複全表讀取**：
+  - V43.61 已於 `getWarRoomData_V11` 使用 `_etaNum_` 還原日期格式的緯度欄；`deliveryEtaQuery_` 改為直接沿用 `war.tasks` 已還原的座標，僅在快取中完全無有效座標 (`fromWarRoom === 0`) 時才退回讀取試算表，省去每次查詢重複讀整張《派送清單》3 個欄位的 I/O。
+- **GAS HTML `<script>` 結尾標籤跳脫與 `batchGeocodeAllTasks` 補強**：
+  - 修正 `Index.html`（3 處 `</svg>`、`</span>`）與 `Dashboard.html`（3 處 `</i>`）於 `<script>` 區塊內未跳脫的結尾標籤，全專案 20 個 HTML 與 16 個 JS 檔通過 AST 與標籤檢查 0 警告。
+  - `Code.js` `batchGeocodeAllTasks` 改用 `_etaNum_` + `_etaValidLL_` 檢查現有座標，並在寫入時強制設定 `.setNumberFormat("0.000000")`，避免緯度再次被 Google Sheets 自動轉成日期格式。
+- **排車與驗貨並行鎖與司機快取同步 (`DispatchLogic.js`)**：
+  - `recordDispatch_V3_impl_` 與 `cancelDispatch_V3_impl_` 補呼叫 `_clearDriverTasksCache_(plate)`，派車或撤回後司機端 App 立即生效。
+  - `recordDispatchOrder_impl_`、`cancelDispatch_V3_impl_`、`batchWarehouseSave_V3_impl_`、`verifyTask_V3_impl_`、`undoVerifyTask_V3_impl_` 全面補上 `LockService` 與 `_writeRowCells_` 批次儲存格寫入。
+- **公開函式權限守門員補強 (`Code.js` / `OcrEngine.js` / `11_DealerAPI.js`)**：
+  - 為 `callVisionAI`、`ensureSalesDeliverySheet_Core`、`sortSalesSheetByCompany_Core`、`updateScheduleTrace_V12`、`syncAllDriverValidationsByBranch`、`getMaintenanceHistory`、`getLastMaintRecord_V11`、`handleLineBotWebhook_V11`、`replyLineMessage_Core` 補上 `_requireCtx_()`（並在 `onEdit_V11` 入口設 `_asSystem_('ON_EDIT')`）。
+  - 為 `applyCorrectRow1Headers_V42`、`colorizeCarrierAndSampleRows_V42`、`warmDashboardCache_V11`、`warmWarRoomCache_V11` 補上 `_requireSystemContext_(e)`，並移除 `doGet` 未授權的 `?action=initHeaders` 入口，防止外部匿名呼叫消耗配額。
+
+## 2026-11-17 V43.58b：分析中心擴充至 2026/04/01 起 ＋ 4~7月樣品單僅留貨運行折扣計費 ＋ 批次改判秒開優化
+
+部署：@786、@789（既有部署 ID）。
+- **分析中心載入範圍與快選鈕 (`Code.js` / `WebDashboard.html`)**：
+  - 後端 `_computeDashboardDataCore_V11` 起始日由「近 186 天」擴充為 `2026/04/01` 起；前端時間範圍列新增「4~7月」與「4月至今」快選鈕。
+- **4~7 月樣品單計費規則 (`_annotateDocTypes_` / `_upgradeCachedSampleRule_V43_`)**：
+  - 2026/04/01～2026/07/31 期間的樣品單（未人工指定類型者），僅保留有標記「貨運行折扣」的單據為 `樣品收費 (sampleTo='out')`，其餘無貨運行折扣的樣品單一律自動歸為 `樣品免費 (sampleTo='home', $0)`。
+- **單筆/批次人工改判效能與快取修復 (`_updateDashboardSheetCacheBatch_`)**：
+  - 修正 `_updateDashboardSheetCacheItem_` 舊寫法只讀 `_分析中心快取_` A1 單格導致超過 4 萬字拆格後 `JSON.parse` 失敗、快取未更新的問題，改由 `_readDashboardSheetCache_(true)` 完整讀取。
+  - `batchSetDocTypeOverride_V42_impl_` 改為收集全部更新後只呼叫一次 `_updateDashboardSheetCacheBatch_`，前端 `WebDashboard.html` 改為樂觀更新（按下確定 0ms 立即更新畫面與金額，背景寫入雲端）。
+
+## 2026-11-05～11-06 V43.55b～V43.56b：排車即時運費報價、外車 1~10 台、分公司運費確認連動、成本與利潤試算分頁
+
+部署：@780、@781（既有部署 ID）。
+- **排車即時運費報價與分公司確認 (`DispatchSystem.html` / `DispatchLogic.js` / `Code.js` / `Accounts.js` / `Approve.html`)**：
+  - 排車卡片預先顯示公式運費，點擊可輸入指定報價並下拉選擇原因（路線不順、指定時間、下貨條件多、其它、新增永久記憶原因）。
+  - 外車擴充為 `外車-1 ~ 外車-10`（預設顯示 3 台，可按 `+` 展開至 10 台），派給外車預設狀態直接標為「已完成」。
+  - 指定運費時自動發送確認通知至各分公司群組（安帝嘉/高雅瓷/喜悅納發 Telegram 附同意/不同意按鈕；漢樺發 LINE 群組附審核連結）；小姐點「不同意」時自動將訂單改為「退回分公司」、複製至業務配送清單並發送 LINE 退單通知。
+- **分析中心「成本與利潤試算」分頁 (`WebDashboard.html` / `Code.js` / `AuditLog.js`)**：
+  - 新增第 4 分頁「成本與利潤試算」：支援 6 項月成本輸入（人事底薪、配送獎金獨立一格計入人事、APP 統計油資自動帶入、保養、罰單、折舊），按月（`YYYY-MM`）自動記憶於 `ScriptProperties['TTS_MONTHLY_COSTS_V43']`，切換新月份自動帶入上月數字。
+  - 支援重量級距、附加費與偏遠倍率即時調價試算（瀏覽器端 0 延遲重算各筆與四家分公司費用、漲跌幅、預估淨利與利潤率），並可一鍵套用為正式運費管理表設定。
+
 ## 2026-11-17 V43.61：戰情室讀不到任務座標（緯度欄是日期格式）
 
 部署：@787（到貨預估回傳座標診斷）、@788（修正）。既有部署 ID。
