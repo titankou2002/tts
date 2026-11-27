@@ -339,6 +339,8 @@
             <button class="btn-preset" data-key="lastMonth" onclick="setPreset('lastMonth')">上個月</button>
             <button class="btn-preset" data-key="90d" onclick="setPreset('90d')">近三個月</button>
             <button class="btn-preset" data-key="180d" onclick="setPreset('180d')">近半年</button>
+            <button class="btn-preset" data-key="aprToJul" onclick="setPreset('aprToJul')">4~7月</button>
+            <button class="btn-preset" data-key="fromApr" onclick="setPreset('fromApr')">4月至今</button>
         </div>
         <div class="filter-group">
             <label>自訂</label>
@@ -1128,6 +1130,12 @@
                 start = new Date(y, m, d - 89);
             } else if (key === '180d') {
                 start = new Date(y, m, d - 179);
+            } else if (key === 'aprToJul') {
+                start = new Date(2026, 3, 1);
+                end = new Date(2026, 6, 31);
+            } else if (key === 'fromApr') {
+                start = new Date(2026, 3, 1);
+                end = new Date(y, m, d);
             }
             document.getElementById('startDate').value = ymd(start);
             document.getElementById('endDate').value = ymd(end);
@@ -1504,19 +1512,23 @@
 
         function checkIsSample(o) {
             if (!o) return false;
-            const text = (String(o.customer || '') + ' ' + String(o.address || '') + ' ' + String(o.note || '')).replace(/\s/g, '');
+            const addrClean = String(o.address || '').replace(/\s/g, '');
+            const text = (String(o.customer || '') + ' ' + addrClean + ' ' + String(o.note || '')).replace(/\s/g, '');
             // V41.94: 1. 送去加工廠(棨新加工/噴砂)、營造工地(國原營造)一律屬客戶正常銷貨單據，絕非免費內部
             if (text.indexOf('加工') !== -1 || text.indexOf('噴砂') !== -1 || text.indexOf('營造') !== -1) return false;
             if (o.isSample || o.sampleTo === 'home') return true;
 
-            // 2. 指送安帝嘉、指送喜悅納 才是內部免費
-            if (text.indexOf('指送安帝嘉') !== -1 || text.indexOf('指送喜悅納') !== -1 || text.indexOf('指送高雅瓷') !== -1 || text.indexOf('指送漢樺') !== -1) return true;
+            // V43.65: 2. 地址欄本身即為自家分公司／倉庫（如喜悅納、安帝嘉、鶯歌倉、永安倉）一律內部免費
+            if (addrClean && (addrClean.indexOf('安帝嘉') !== -1 || addrClean.indexOf('喜悅納') !== -1 || addrClean.indexOf('高雅瓷') !== -1 || addrClean.indexOf('漢樺') !== -1 || addrClean.indexOf('鶯歌倉') !== -1 || addrClean.indexOf('永安倉') !== -1)) return true;
 
-            // 3. 官方總部完全吻合地址：高職東街13號 或 文化路三段535巷98號
+            // 3. 指送／回／載回 + 分公司名 才是內部免費
+            if (text.indexOf('指送安帝嘉') !== -1 || text.indexOf('指送喜悅納') !== -1 || text.indexOf('指送高雅瓷') !== -1 || text.indexOf('指送漢樺') !== -1 || text.indexOf('回安帝嘉') !== -1 || text.indexOf('回喜悅納') !== -1 || text.indexOf('回高雅瓷') !== -1 || text.indexOf('回漢樺') !== -1) return true;
+
+            // 4. 官方總部完全吻合地址：高職東街13號 或 文化路三段535巷98號
             if (text.indexOf('高職東街13號') !== -1 || text.indexOf('文化路三段535巷98號') !== -1) return true;
 
-            // 4. 明確標示「載回公司」、「回公司」、「倉內調貨」、「轉倉」
-            if (text.indexOf('載回公司') !== -1 || text.indexOf('回公司') !== -1 || text.indexOf('倉內調貨') !== -1 || text.indexOf('轉倉') !== -1) return true;
+            // 5. 明確標示「載回公司」、「回公司」、「載回鶯歌」、「回鶯歌」、「倉內調貨」、「轉倉」
+            if (text.indexOf('載回公司') !== -1 || text.indexOf('回公司') !== -1 || text.indexOf('載回鶯歌') !== -1 || text.indexOf('回鶯歌') !== -1 || text.indexOf('倉內調貨') !== -1 || text.indexOf('轉倉') !== -1) return true;
 
             return false;
         }
@@ -2098,23 +2110,24 @@
             }));
 
             ask(`確定將選取的 ${items.length} 筆單據批次改判為「${docType || '依規則判定'}」？`, () => {
+                items.forEach(it => {
+                    const o = rawData.orders.find(x => String(x.id) === String(it.id) && x.branch === it.branch);
+                    if (o) {
+                        o.docTypeManual = docType;
+                        if (docType === '樣品收費') { o.docType = '樣品'; o.sampleTo = 'out'; }
+                        else if (docType === '樣品免費') { o.docType = '樣品'; o.sampleTo = 'home'; }
+                        else if (docType) { o.docType = docType; o.sampleTo = ''; }
+                        else { o.docType = '銷貨'; o.sampleTo = ''; }
+                        o.isSample = (o.docType === '樣品' && o.sampleTo === 'home');
+                    }
+                });
+                updateDashboard();
+                notify(` 畫面已即時更新 ${items.length} 筆單據，雲端背景儲存中…`);
                 google.script.run.withSuccessHandler(res => {
                     if (res && res.success) {
-                        items.forEach(it => {
-                            const o = rawData.orders.find(x => String(x.id) === String(it.id) && x.branch === it.branch);
-                            if (o) {
-                                o.docTypeManual = docType;
-                                if (docType === '樣品收費') { o.docType = '樣品'; o.sampleTo = 'out'; }
-                                else if (docType === '樣品免費') { o.docType = '樣品'; o.sampleTo = 'home'; }
-                                else if (docType) { o.docType = docType; o.sampleTo = ''; }
-                                else { o.docType = '銷貨'; o.sampleTo = ''; }
-                                o.isSample = (o.docType === '樣品' && o.sampleTo === 'home');
-                            }
-                        });
-                        notify(res.message || `已批次修改 ${items.length} 筆單據！`);
-                        updateDashboard();
-                    } else notify('批次改判失敗：' + ((res && res.error) || ''), true);
-                }).withFailureHandler(err => notify('批次改判失敗：' + err.message, true)).batchSetDocTypeOverride_V42(items, ATOKEN());
+                        notify(res.message || ` 已成功寫入雲端 ${items.length} 筆單據！`);
+                    } else notify('雲端儲存失敗：' + ((res && res.error) || ''), true);
+                }).withFailureHandler(err => notify('雲端儲存失敗：' + err.message, true)).batchSetDocTypeOverride_V42(items, ATOKEN());
             });
         }
 
@@ -2677,24 +2690,25 @@
             }));
 
             ask(`確定將選取的 ${items.length} 筆單據批次改判為「${docType || '依規則判定'}」？`, () => {
+                items.forEach(it => {
+                    const o = rawData.orders.find(x => String(x.id) === String(it.id) && x.branch === it.branch);
+                    if (o) {
+                        o.docTypeManual = docType;
+                        if (docType === '樣品收費') { o.docType = '樣品'; o.sampleTo = 'out'; }
+                        else if (docType === '樣品免費') { o.docType = '樣品'; o.sampleTo = 'home'; }
+                        else if (docType) { o.docType = docType; o.sampleTo = ''; }
+                        else { o.docType = '銷貨'; o.sampleTo = ''; }
+                        o.isSample = (o.docType === '樣品' && o.sampleTo === 'home');
+                    }
+                });
+                updateDashboard();
+                openDrill(drillState.kind, drillState.branch);
+                notify(` 畫面已即時更新 ${items.length} 筆單據，雲端背景儲存中…`);
                 google.script.run.withSuccessHandler(res => {
                     if (res && res.success) {
-                        items.forEach(it => {
-                            const o = rawData.orders.find(x => String(x.id) === String(it.id) && x.branch === it.branch);
-                            if (o) {
-                                o.docTypeManual = docType;
-                                if (docType === '樣品收費') { o.docType = '樣品'; o.sampleTo = 'out'; }
-                                else if (docType === '樣品免費') { o.docType = '樣品'; o.sampleTo = 'home'; }
-                                else if (docType) { o.docType = docType; o.sampleTo = ''; }
-                                else { o.docType = '銷貨'; o.sampleTo = ''; }
-                                o.isSample = (o.docType === '樣品' && o.sampleTo === 'home');
-                            }
-                        });
-                        notify(res.message || `已批次修改 ${items.length} 筆單據！`);
-                        updateDashboard();
-                        openDrill(drillState.kind, drillState.branch);
-                    } else notify('批次改判失敗：' + ((res && res.error) || ''), true);
-                }).withFailureHandler(err => notify('批次改判失敗：' + err.message, true)).batchSetDocTypeOverride_V42(items, ATOKEN());
+                        notify(res.message || ` 已成功寫入雲端 ${items.length} 筆單據！`);
+                    } else notify('雲端儲存失敗：' + ((res && res.error) || ''), true);
+                }).withFailureHandler(err => notify('雲端儲存失敗：' + err.message, true)).batchSetDocTypeOverride_V42(items, ATOKEN());
             });
         }
 
@@ -2762,20 +2776,25 @@
             ask(`確定將 ${id} 改判為「${docType || '依規則判定'}」？`, () => overrideDocTypeDo(id, branch, docType));
         }
         function overrideDocTypeDo(id, branch, docType) {
+            const o = rawData.orders.find(x => String(x.id) === String(id) && x.branch === branch);
+            if (o) {
+                o.docTypeManual = docType;
+                if (docType === '樣品收費') { o.docType = '樣品'; o.sampleTo = 'out'; }
+                else if (docType === '樣品免費') { o.docType = '樣品'; o.sampleTo = 'home'; }
+                else if (docType) { o.docType = docType; o.sampleTo = ''; }
+                else { o.docType = '銷貨'; o.sampleTo = ''; }
+                o.isSample = (o.docType === '樣品' && o.sampleTo === 'home');
+            }
+            updateDashboard();
+            if (document.getElementById('drillPanel').classList.contains('open')) {
+                openDrill(drillState.kind, drillState.branch);
+            }
+            notify(` ${id} 已即時改為「${docType || '依規則判定'}」，雲端儲存中…`);
             google.script.run.withSuccessHandler(res => {
                 if (res && res.success) {
-                    const o = rawData.orders.find(x => String(x.id) === String(id) && x.branch === branch);
-                    if (o) {
-                        o.docTypeManual = docType;
-                        if (docType === '樣品收費') { o.docType = '樣品'; o.sampleTo = 'out'; }
-                        else if (docType === '樣品免費') { o.docType = '樣品'; o.sampleTo = 'home'; }
-                        else if (docType) { o.docType = docType; o.sampleTo = ''; }
-                        else { o.docType = '銷貨'; o.sampleTo = ''; }
-                        o.isSample = (o.docType === '樣品' && o.sampleTo === 'home');
-                    }
-                    notify(res.message); updateDashboard(); openDrill(drillState.kind, drillState.branch);
-                } else notify('改判失敗：' + ((res && res.error) || ''), true);
-            }).withFailureHandler(err => notify('改判失敗：' + err.message, true)).setDocTypeOverride_V41(id, branch, docType, ATOKEN());
+                    notify(res.message);
+                } else notify('雲端儲存失敗：' + ((res && res.error) || ''), true);
+            }).withFailureHandler(err => notify('雲端儲存失敗：' + err.message, true)).setDocTypeOverride_V41(id, branch, docType, ATOKEN());
         }
         function drillTsv() {
             const { rows, cols } = drillState;

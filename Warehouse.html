@@ -321,7 +321,7 @@
         .opt-checkbox.checked::after { content: "✓"; color: #000; font-weight: 900; font-size: 14px; }
         .opt-label { font-size: 16px; color: #fff; font-weight: 700; }
 
-        /* 🟡 同地址群組樣式 */
+        /* <svg viewBox="0 0 12 12" width="10" height="10" style="display:inline-block;vertical-align:-1px;" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="#eab308"/></svg> 同地址群組樣式 */
         .address-group {
             border: 2px solid #fbbf24;
             border-radius: 10px;
@@ -371,8 +371,8 @@
         <div class="header-top">
             <div class="header-title" style="display: flex; align-items: center; gap: 4px;">
                 鈦傳速｜倉庫驗貨
-                <button class="header-refresh-btn" id="searchToggleBtn" onclick="toggleSearch()" title="搜尋" style="margin-left: 8px;">🔍</button>
-                <button class="header-refresh-btn" onclick="refreshData()" title="重新整理" style="margin-left: 4px;">🔄</button>
+                <button class="header-refresh-btn" id="searchToggleBtn" onclick="toggleSearch()" title="搜尋" style="margin-left: 8px;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
+                <button class="header-refresh-btn" onclick="refreshData()" title="重新整理" style="margin-left: 4px;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></button>
             </div>
             <div id="whMeWrap" style="display:flex;align-items:center;gap:10px;">
                 <span id="meSlot"></span>
@@ -399,7 +399,7 @@
     </div>
 
     <div class="stats-bar" onclick="toggleStatsDetail()" style="cursor:pointer;">
-        <span id="statsSummary">📊 待裝車: <b id="statRemaining">0</b> / 已載走: <b id="statPickedUp" style="color:var(--success)">0</b> / 總筆: <b id="statTotal">0</b></span>
+        <span id="statsSummary"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg> 待裝車: <b id="statRemaining">0</b> / 已載走: <b id="statPickedUp" style="color:var(--success)">0</b> / 總筆: <b id="statTotal">0</b></span>
         <span id="statsToggle" style="color:var(--text-dim); font-size:11px;">▼</span>
     </div>
     <div id="statsDetail" style="display:none; padding: 8px 15px; background:rgba(0,0,0,0.2); font-size:13px;"></div>
@@ -418,11 +418,11 @@
 
     <div id="multiSelector" class="overlay" onclick="this.style.display='none'">
         <div class="multi-modal-content" style="max-width: 360px;" onclick="event.stopPropagation()">
-            <div style="font-size:18px;font-weight:900;text-align:center;color:#fff;margin-bottom:15px;">🔍 綜合篩選</div>
+            <div style="font-size:18px;font-weight:900;text-align:center;color:#fff;margin-bottom:15px;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg> 綜合篩選</div>
             <div style="max-height: 400px; overflow-y: auto; padding-right: 5px;">
-                <div style="color:var(--primary); font-size: 13px; font-weight: 900; margin-bottom: 8px;">🏢 所屬公司</div>
+                <div style="color:var(--primary); font-size: 13px; font-weight: 900; margin-bottom: 8px;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><line x1="9" y1="6" x2="9" y2="6.01"/><line x1="15" y1="6" x2="15" y2="6.01"/><line x1="9" y1="10" x2="9" y2="10.01"/><line x1="15" y1="10" x2="15" y2="10.01"/><line x1="9" y1="14" x2="9" y2="14.01"/><line x1="15" y1="14" x2="15" y2="14.01"/></svg> 所屬公司</div>
                 <div id="branchOptions" class="option-list" style="margin-top: 0;"></div>
-                <div style="color:var(--primary); font-size: 13px; font-weight: 900; margin-top: 20px; margin-bottom: 8px;">👤 配送司機</div>
+                <div style="color:var(--primary); font-size: 13px; font-weight: 900; margin-top: 20px; margin-bottom: 8px;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> 配送司機</div>
                 <div id="driverOptions" class="option-list" style="margin-top: 0;"></div>
             </div>
             <div style="display:flex; gap:10px; margin-top:15px;">
@@ -977,7 +977,7 @@
                                     <span style="font-size:11px; color:#94a3b8; font-weight:900; padding:2px 0;">免驗貨<\/span>
                                     ` : `
                                     <div style="flex:1; display:flex; gap:6px; align-items:center;">
-                                    ${!isVerified ? `<button class="wh-stage-btn ${whStatusVal === '已分配' ? 'active' : ''}" onclick="whToggleAssign('${gt.id}')" style="font-size:11px; padding:2px 8px; border-radius:4px; border:1px solid #38bdf8; background:${whStatusVal === '已分配' ? '#38bdf8' : 'transparent'}; color:${whStatusVal === '已分配' ? '#000' : '#38bdf8'}; cursor:pointer; font-weight:900;">${whStatusVal === '已分配' ? '✅ 完成分配' : '☐ 分配驗貨'}<\/button>` : `<span style="font-size:11px; color:#22c55e; font-weight:900;">✅ 倉管對點完成<\/span>`}
+                                    ${!isVerified ? `<button class="wh-stage-btn ${whStatusVal === '已分配' ? 'active' : ''}" onclick="whToggleAssign('${gt.id}')" style="font-size:11px; padding:2px 8px; border-radius:4px; border:1px solid #38bdf8; background:${whStatusVal === '已分配' ? '#38bdf8' : 'transparent'}; color:${whStatusVal === '已分配' ? '#000' : '#38bdf8'}; cursor:pointer; font-weight:900;">${whStatusVal === '已分配' ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/><\/svg> 完成分配' : '☐ 分配驗貨'}<\/button>` : `<span style="font-size:11px; color:#22c55e; font-weight:900;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/><\/svg> 倉管對點完成<\/span>`}
                                     ${!isAssigned ? `
                                     <select class="wh-driver-select" onchange="whSetDriver('${gt.id}',this.value)" style="background:#1e293b; color:#fbbf24; border:1px solid #fbbf24; border-radius:4px; padding:2px 5px; font-size:11px; font-weight:900; cursor:pointer;">
                                         <option value="">選司機<\/option>
@@ -997,7 +997,7 @@
                 if (isGroup) {
                     html += `
                         <div class="address-group">
-                            <div class="address-group-header">📍 同地址訂單 (${groupSize}筆)<\/div>
+                            <div class="address-group-header"> 同地址訂單 (${groupSize}筆)<\/div>
                             ${groupInnerHtml}
                         <\/div>`;
                 } else {
@@ -1014,7 +1014,7 @@
                     if (currentMatch && !nextMatch) {
                         html += `
                             <div class="driver-divider" style="margin: 15px 0; border-bottom: 2px dashed var(--accent); padding-bottom: 8px; text-align: center; color: var(--accent); font-weight: bold; font-size: 14px;">
-                                ⬇️ 以上為 ${getShortDriverName(activeSortDriver)} 的訂單，以下為其他訂單 ⬇️
+                                 以上為 ${getShortDriverName(activeSortDriver)} 的訂單，以下為其他訂單 
                             <\/div>
                         `;
                     }
@@ -1096,12 +1096,12 @@
                 };
             });
             var btn = document.getElementById('whBatchSaveBtn');
-            if (btn) { btn.disabled = true; btn.innerHTML = '⏳...'; }
+            if (btn) { btn.disabled = true; btn.innerHTML = '...'; }
             google.script.run
                 .withSuccessHandler(function(res) {
                     if (btn) { btn.disabled = false; }
                     if (res.success) {
-                        showToast('✅ 已儲存 ' + keys.length + ' 筆');
+                        showToast(' 已儲存 ' + keys.length + ' 筆');
                         payloads.forEach(function(p) {
                             var t = allTasks.find(function(x) { return x.id === p.id; });
                             if (t) {
@@ -1113,20 +1113,20 @@
                         _whClearAll();
                         renderList();
                     } else {
-                        showToast('❌ 失敗: ' + (res.error || ''));
+                        showToast(' 失敗: ' + (res.error || ''));
                     }
                 })
                 .withFailureHandler(function(err) {
                     if (btn) { btn.disabled = false; }
-                    showToast('❌ 連線錯誤: ' + err.message);
+                    showToast(' 連線錯誤: ' + err.message);
                 })
                 .batchWarehouseSave_V3(JSON.stringify(payloads), ATOKEN());
         }
 
         function refreshData() {
             selectedIds.clear();
-            document.getElementById('taskList').innerHTML = '<div style="text-align:center;padding:50px;color:var(--primary)">🔄 重新載入資料中...<\/div>';
-            showToast('🔄 正在同步最新雲端資料...');
+            document.getElementById('taskList').innerHTML = '<div style="text-align:center;padding:50px;color:var(--primary)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/><\/svg> 重新載入資料中...<\/div>';
+            showToast(' 正在同步最新雲端資料...');
             initData();
         }
 
@@ -1136,7 +1136,7 @@
 
             // 退貨/取加工 無需驗貨
             if (task.isNotWh) {
-                showToast('ℹ️ 退貨/取加工無需驗貨');
+                showToast('ℹ 退貨/取加工無需驗貨');
                 return;
             }
 
@@ -1145,7 +1145,7 @@
                     showToast('處理中...');
                     google.script.run.withSuccessHandler(res => {
                         if(res.success) {
-                            showToast('✅ 已恢復為待裝車');
+                            showToast(' 已恢復為待裝車');
                             initData();
                         } else {
                             alert('解除失敗：' + res.error);
@@ -1158,7 +1158,7 @@
             // V42.31: 拿掉「司機確認」關卡，分配驗貨完成後即可直接勾選裝車
             var effStatus = _whGet(id, 'whStatus', task.whStatus || '');
             if (effStatus !== '已分配') {
-                showToast('⚠️ 請先完成「分配驗貨」');
+                showToast(' 請先完成「分配驗貨」');
                 return;
             }
 
@@ -1186,7 +1186,7 @@
         function submitBatch() {
             const ids = Array.from(selectedIds);
             if (ids.length === 0) {
-                alert('⚠️ 請先勾選要裝車的訂單！');
+                alert(' 請先勾選要裝車的訂單！');
                 return;
             }
             if (!confirm(`確定要將這 ${ids.length} 筆訂單確認裝車？`)) {
@@ -1200,7 +1200,7 @@
                 google.script.run.withSuccessHandler(() => {
                     done++;
                     if(done === ids.length) {
-                        showToast('✅ 裝車完畢！');
+                        showToast(' 裝車完畢！');
                         selectedIds.clear(); 
                         updateBar(); 
                         initData();

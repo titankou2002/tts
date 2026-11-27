@@ -1,5 +1,5 @@
 <!-- 
-  🚚 派車工作站 V8.5 【UI & LOGIC 永久規範 - 嚴禁亂改】
+   派車工作站 V8.5 【UI & LOGIC 永久規範 - 嚴禁亂改】
   1. 卡片格式：2行制。
      - L1: [客戶] [A/E/S/W] (退)紅字 [地址] [司機車牌]
      - L2: [回鶯歌Btn] [尺寸] [箱數] [重量(放大樣式)] [待指派標] [時間] [日期]
@@ -22,7 +22,7 @@
         }
         body { margin: 0; font-family: "Microsoft JhengHei", sans-serif; background: var(--color-bg-deep); font-size: 13px; color: #fff; overflow: hidden; }
         
-        /* 📋 格式記憶鎖定：嚴格兩行 */
+        /* <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg> 格式記憶鎖定：嚴格兩行 */
         .task-card {
             padding: 6px 12px; background: var(--color-bg-card); border: 1px solid rgba(255,255,255,0.1);
             border-radius: 6px; cursor: pointer; position: relative; display: flex; flex-direction: column; gap: 4px; border-left: 4px solid #1e293b;
@@ -33,7 +33,7 @@
         .task-card.selected { border-width: 2px; border-color: var(--color-primary); background: rgba(56,189,248,0.1); opacity: 1 !important; }
         .task-card.same-address { border-left-color: var(--color-danger) !important; }
         
-        /* 🟡 同地址群組樣式 */
+        /* <svg viewBox="0 0 12 12" width="10" height="10" style="display:inline-block;vertical-align:-1px;" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="#eab308"/></svg> 同地址群組樣式 */
         .address-group {
             border: 2px solid #fbbf24;
             border-radius: 10px;
@@ -232,10 +232,10 @@
             <span id="dpMe" class="dp-me"></span>
             <button class="dp-close-mobile" onclick="closeDispatchModal()">✕</button>
             <div class="dp-header-btns">
-                <button class="dp-ai-btn" onclick="aiDispatchPlan_V41()" title="依路線熟悉度 + 載重 + 時段，把待指派的單分給司機 (先預覽再套用)">🤖 AI 排車</button>
-                <button id="batchReturnBtn" class="btn-pulse" onclick="openReturnModalFromSelection()" style="display:none; background:#a855f7; color:#fff; border:none; padding:8px 18px; border-radius:8px; font-weight:900; cursor:pointer;">🔴 批次退回分公司</button>
+                <button class="dp-ai-btn" onclick="aiDispatchPlan_V41()" title="依路線熟悉度 + 載重 + 時段，把待指派的單分給司機 (先預覽再套用)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8" y2="16.01"/><line x1="16" y1="16" x2="16" y2="16.01"/></svg> AI 排車</button>
+                <button id="batchReturnBtn" class="btn-pulse" onclick="openReturnModalFromSelection()" style="display:none; background:#a855f7; color:#fff; border:none; padding:8px 18px; border-radius:8px; font-weight:900; cursor:pointer;"><svg viewBox="0 0 12 12" width="10" height="10" style="display:inline-block;vertical-align:-1px;" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="#ef4444"/></svg> 批次退回分公司</button>
                 <button id="copyToLINEBtn" class="btn-pulse" onclick="copyToLINE()" style="background:var(--color-success); color:#fff; border:none; padding:8px 18px; border-radius:8px; font-weight:900; cursor:pointer;">已勾選清單</button>
-                <button id="copyToWarehouseBtn" class="btn-pulse dp-hide-mobile" onclick="copyToWarehouse()" style="background:var(--color-accent); color:#000; border:none; padding:8px 18px; border-radius:8px; font-weight:900; cursor:pointer;">📸 回鶯歌圖片</button>
+                <button id="copyToWarehouseBtn" class="btn-pulse dp-hide-mobile" onclick="copyToWarehouse()" style="background:var(--color-accent); color:#000; border:none; padding:8px 18px; border-radius:8px; font-weight:900; cursor:pointer;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg> 回鶯歌圖片</button>
                 <button class="dp-close-desktop" onclick="closeDispatchModal()" style="background:#475569; color:#fff; border:none; padding:8px 18px; border-radius:8px; cursor:pointer; font-weight:900;">✕ 關閉</button>
             </div>
         </div>
@@ -246,28 +246,28 @@
                 <div class="dp-filter-grid">
                     <select id="filterDate" onchange="applyFilters_V3()" style="background:#020617; color:#fff; border:1px solid #475569; padding:6px; border-radius:6px;"></select>
                     <select id="sortMode" onchange="applyFilters_V3()" style="background:#020617; color:#fff; border:1px solid #475569; padding:6px; border-radius:6px;">
-                        <option value="address" selected>📍 依收貨地址排序</option>
-                        <option value="driver">👤 依司機排序</option>
-                        <option value="time">⏰ 依送貨時間排序</option>
-                        <option value="customer">👤 依客戶名稱排序</option>
+                        <option value="address" selected>依收貨地址排序</option>
+                        <option value="driver">依司機排序</option>
+                        <option value="time"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> 依送貨時間排序</option>
+                        <option value="customer">依客戶名稱排序</option>
                     </select>
                     <select id="filterBranch" onchange="applyFilters_V3()" style="background:#020617; color:#fff; border:1px solid #475569; padding:6px; border-radius:6px;">
-                        <option value="all">🏢 所有公司</option>
+                        <option value="all">所有公司</option>
                         <option value="安帝嘉">A</option><option value="漢樺">W</option><option value="高雅瓷">E</option><option value="喜悅納">S</option>
                     </select>
                     <select id="filterDriver" onchange="applyFilters_V3()" style="background:#020617; color:#fff; border:1px solid #475569; padding:6px; border-radius:6px;">
-                        <option value="all">🔍 所有指派狀態</option>
-                        <option value="unassigned">🔴 待指派訂單</option>
+                        <option value="all">所有指派狀態</option>
+                        <option value="unassigned">待指派訂單</option>
                     </select>
                     <div style="grid-column: span 2;">
-                        <input type="text" id="searchQuery" oninput="applyFilters_V3()" placeholder="🔍 搜尋客戶、地址、單號..." style="width:100%; background:#020617; color:#fff; border:1px solid #475569; padding:8px; border-radius:6px;">
+                        <input type="text" id="searchQuery" oninput="applyFilters_V3()" placeholder=" 搜尋客戶、地址、單號..." style="width:100%; background:#020617; color:#fff; border:1px solid #475569; padding:8px; border-radius:6px;">
                     </div>
                 </div>
 
                 <!-- V39.26: 手機版濃縮篩選列 - 搜尋框常駐 + 一顆「篩選」按鈕收納其餘4個選單 -->
                 <div class="dp-mobile-only" style="padding:10px; background:#1e293b; gap:8px;">
-                    <input type="text" id="searchQueryMobile" oninput="document.getElementById('searchQuery').value=this.value; applyFilters_V3();" placeholder="🔍 搜尋客戶、地址、單號..." style="flex:1; background:#020617; color:#fff; border:1px solid #475569; padding:8px; border-radius:6px;">
-                    <button onclick="toggleMobileFilterSheet()" style="background:#334155; color:#fff; border:1px solid #475569; padding:8px 14px; border-radius:6px; font-weight:900; white-space:nowrap;">🔧 篩選</button>
+                    <input type="text" id="searchQueryMobile" oninput="document.getElementById('searchQuery').value=this.value; applyFilters_V3();" placeholder=" 搜尋客戶、地址、單號..." style="flex:1; background:#020617; color:#fff; border:1px solid #475569; padding:8px; border-radius:6px;">
+                    <button onclick="toggleMobileFilterSheet()" style="background:#334155; color:#fff; border:1px solid #475569; padding:8px 14px; border-radius:6px; font-weight:900; white-space:nowrap;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg> 篩選</button>
                 </div>
                 <div id="mobileFilterSheet" style="display:none; padding:10px; background:#1e293b; border-top:1px solid #334155; grid-template-columns:1fr 1fr; gap:8px;"></div>
 
@@ -294,13 +294,13 @@
             <div class="dp-right-panel">
                 <div style="flex:1; background:#000; margin:10px; border-radius:15px; display:flex; justify-content:center; align-items:center; border:2px solid #334155; overflow: hidden; position:relative;">
                     <img id="dispatchVoucherImg" style="display:none; max-width:100%; max-height:100%; object-fit: contain;">
-                    <div id="dispatchVoucherPlaceholder" style="color:#475569; font-size:16px;">🔍 點擊左側卡片預覽圖檔</div>
+                    <div id="dispatchVoucherPlaceholder" style="color:#475569; font-size:16px;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg> 點擊左側卡片預覽圖檔</div>
                 </div>
                 <!-- 司機分配載重 -->
                 <div style="height: 160px; padding:12px 20px; background:#1e293b; border-top:3px solid var(--color-primary); flex-shrink:0;">
                     <div style="display:flex; justify-content:space-between; margin-bottom:10px; align-items:center;">
-                        <span style="color:var(--color-primary); font-size:15px; font-weight:900;">🚛 司機分配載重
-                            <button onclick="aiDispatchPlan_V41()" title="依路線熟悉度 + 載重 + 時段，把待指派的單分給司機 (先預覽再套用)" style="margin-left:10px; background:linear-gradient(135deg,#7c3aed,#a855f7); color:#fff; border:0; padding:5px 12px; border-radius:8px; font-size:13px; font-weight:900; cursor:pointer; box-shadow:0 0 12px rgba(168,85,247,.45);">🤖 AI 排車</button>
+                        <span style="color:var(--color-primary); font-size:15px; font-weight:900;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg> 司機分配載重
+                            <button onclick="aiDispatchPlan_V41()" title="依路線熟悉度 + 載重 + 時段，把待指派的單分給司機 (先預覽再套用)" style="margin-left:10px; background:linear-gradient(135deg,#7c3aed,#a855f7); color:#fff; border:0; padding:5px 12px; border-radius:8px; font-size:13px; font-weight:900; cursor:pointer; box-shadow:0 0 12px rgba(168,85,247,.45);"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8" y2="16.01"/><line x1="16" y1="16" x2="16" y2="16.01"/></svg> AI 排車</button>
                         </span>
                         <div style="color:var(--color-gray); font-size:12px; display:flex; align-items:center; gap:10px;">
                             <span>已選: <span id="dispatchSelectedCount" style="color:var(--color-accent); font-weight:900;">0</span> 筆 | 共計 <span id="selWeightTotal" style="color:var(--color-success); font-weight:900;">0</span> kg</span>
@@ -319,7 +319,7 @@
 
         <!-- V39.26: 手機版浮動指派按鈕 -->
         <button id="mobileAssignFab" class="dp-mobile-only" onclick="openMobileDriverSheet()" style="position:fixed; right:16px; bottom:16px; z-index:9500; background:var(--color-primary); color:#fff; border:none; border-radius:30px; padding:14px 20px; font-weight:900; box-shadow:0 4px 20px rgba(0,0,0,0.5); align-items:center; gap:8px; cursor:pointer;">
-            🚛 指派司機 <span id="mobileAssignCount" style="background:rgba(255,255,255,0.25); border-radius:12px; padding:2px 8px; font-size:13px;">0</span>
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg> 指派司機 <span id="mobileAssignCount" style="background:rgba(255,255,255,0.25); border-radius:12px; padding:2px 8px; font-size:13px;">0</span>
         </button>
 
         <!-- V39.26: 手機版司機清單下滑面板 -->
@@ -391,8 +391,8 @@
                 <div id="copyManualHint" style="position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.7); color: #fbbf24; padding: 5px 10px; border-radius: 4px; font-size: 12px; font-weight: bold; pointer-events: none;">轉址版限制：請「點上方按鈕」或對圖「點右鍵」複製</div>
             </div>
             <div style="display:flex; gap:15px; margin-top:20px;">
-                <button id="finalOpenBtn" class="btn-pulse" style="flex:2; background:var(--color-success); color:#fff; padding:15px; border:none; border-radius:8px; font-weight:900; cursor:pointer; font-size:18px; display: flex; align-items: center; justify-content: center; gap: 8px;">📋 點我複製 (開啟新分頁)</button>
-                <button id="finalDownloadBtn" class="btn-pulse" style="flex:1; background:#334155; color:#fff; border:none; border-radius:8px; cursor:pointer; font-size:14px;">💾 下載圖片</button>
+                <button id="finalOpenBtn" class="btn-pulse" style="flex:2; background:var(--color-success); color:#fff; padding:15px; border:none; border-radius:8px; font-weight:900; cursor:pointer; font-size:18px; display: flex; align-items: center; justify-content: center; gap: 8px;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg> 點我複製 (開啟新分頁)</button>
+                <button id="finalDownloadBtn" class="btn-pulse" style="flex:1; background:#334155; color:#fff; border:none; border-radius:8px; cursor:pointer; font-size:14px;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> 下載圖片</button>
                 <button onclick="document.getElementById('imagePreviewModal').style.display='none'" style="width:80px; background:#1e293b; color:#94a3b8; border:1px solid #334155; border-radius:8px; cursor:pointer;">返回</button>
             </div>
         </div>
@@ -405,7 +405,7 @@
     <div id="freightQuoteModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:100002; align-items:center; justify-content:center; padding:16px;" onclick="if(event.target===this) closeFreightQuoteModal()">
         <div style="background:#1e293b; border:2px solid #22c55e; border-radius:16px; padding:20px; width:100%; max-width:500px; max-height:92vh; overflow-y:auto; display:flex; flex-direction:column; gap:14px; box-shadow:0 20px 50px rgba(0,0,0,0.6);">
             <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #334155; padding-bottom:10px;">
-                <h3 style="margin:0; color:#4ade80; font-size:18px; display:flex; align-items:center; gap:8px;">💰 即時運費報價 / 指定運費</h3>
+                <h3 style="margin:0; color:#4ade80; font-size:18px; display:flex; align-items:center; gap:8px;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg> 即時運費報價 / 指定運費</h3>
                 <button type="button" onclick="closeFreightQuoteModal()" style="background:transparent; border:none; color:#94a3b8; font-size:20px; cursor:pointer; line-height:1;">✕</button>
             </div>
 
@@ -449,8 +449,8 @@
             </label>
 
             <div style="display:flex; gap:10px; margin-top:4px;">
-                <button type="button" id="fqSaveBtn" onclick="submitFreightQuoteModal()" style="flex:1.6; background:#22c55e; color:#052e16; border:none; border-radius:10px; padding:12px; font-size:15px; font-weight:900; cursor:pointer;">✅ 確認指定運費</button>
-                <button type="button" id="fqResetBtn" onclick="resetFreightQuoteToFormula()" style="display:none; flex:1; background:#334155; color:#fca5a5; border:1px solid #ef4444; border-radius:10px; padding:12px; font-size:13px; font-weight:800; cursor:pointer;">↩️ 恢復公式</button>
+                <button type="button" id="fqSaveBtn" onclick="submitFreightQuoteModal()" style="flex:1.6; background:#22c55e; color:#052e16; border:none; border-radius:10px; padding:12px; font-size:15px; font-weight:900; cursor:pointer;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> 確認指定運費</button>
+                <button type="button" id="fqResetBtn" onclick="resetFreightQuoteToFormula()" style="display:none; flex:1; background:#334155; color:#fca5a5; border:1px solid #ef4444; border-radius:10px; padding:12px; font-size:13px; font-weight:800; cursor:pointer;">↩ 恢復公式</button>
                 <button type="button" onclick="closeFreightQuoteModal()" style="flex:0.8; background:#475569; color:#fff; border:none; border-radius:10px; padding:12px; font-size:14px; font-weight:800; cursor:pointer;">取消</button>
             </div>
         </div>
@@ -493,7 +493,7 @@
     function addExternalCarSlot(e) {
         if (e) e.stopPropagation();
         if (externalCarCount >= 10) {
-            showToast('⚠️ 外車最多支援 10 台 (外車-1 ~ 外車-10)');
+            showToast(' 外車最多支援 10 台 (外車-1 ~ 外車-10)');
             return;
         }
         externalCarCount++;
@@ -501,7 +501,7 @@
         updateDriverFilter();
         renderDriverDashboard_V7();
         renderMobileDriverList();
-        showToast('✅ 已新增 外車-' + externalCarCount);
+        showToast(' 已新增 外車-' + externalCarCount);
     }
 
     // V8.5.1: 新增日期格式化工具
@@ -678,10 +678,10 @@
                     }
                 }).getDrivers_V3(ATOKEN());
             } else {
-                if (listEl) listEl.innerHTML = '<div style="text-align:center; padding:60px 0; color:#ef4444;">❌ 載入失敗，請關閉後重新點擊「阿榮排車」<\/div>';
+                if (listEl) listEl.innerHTML = '<div style="text-align:center; padding:60px 0; color:#ef4444;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/><\/svg> 載入失敗，請關閉後重新點擊「阿榮排車」<\/div>';
             }
         }).withFailureHandler(err => {
-            if (listEl) listEl.innerHTML = '<div style="text-align:center; padding:60px 0; color:#ef4444;">❌ 連線失敗: ' + (err && err.message || err) + '<\/div>';
+            if (listEl) listEl.innerHTML = '<div style="text-align:center; padding:60px 0; color:#ef4444;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/><\/svg> 連線失敗: ' + (err && err.message || err) + '<\/div>';
         }).getUnDispatchedTasks_V3(ATOKEN());
     }
 
@@ -709,7 +709,7 @@
         const d = [...new Set(dispatchAllTasks.map(t => t.date))]
             .filter(x => !x || x >= todayStr)
             .sort();
-        let h = '<option value="all">📅 全部配送日期<\/option>';
+        let h = '<option value="all"> 全部配送日期<\/option>';
         d.forEach(x => {
             h += `<option value="${x}">${x}<\/option>`;
         });
@@ -719,12 +719,12 @@
 
     function updateDriverFilter() {
         const s = document.getElementById('filterDriver');
-        let h = '<option value="all">🔍 所有指派狀態<\/option><option value="unassigned">🔴 待指派訂單<\/option>';
+        let h = '<option value="all"> 所有指派狀態<\/option><option value="unassigned"> 待指派訂單<\/option>';
         dispatchDrivers.forEach(d => {
-            h += `<option value="${d.plate}">👤 ${d.name}<\/option>`;
+            h += `<option value="${d.plate}"> ${d.name}<\/option>`;
         });
         getExternalDriversList().forEach(d => {
-            h += `<option value="${d.plate}">🟣 ${d.plate}<\/option>`;
+            h += `<option value="${d.plate}"> ${d.plate}<\/option>`;
         });
         s.innerHTML = h;
     }
@@ -798,9 +798,9 @@
         const isAsg = t => (!!t.assignedDriver && t.assignedDriver !== "") || (t.status !== '待指派' && t.status !== '');
         const assignedCnt = filtered.filter(isAsg).length;
         if (dispatchTab === 'sample') {
-            document.getElementById('filterStats').innerHTML = `🧪 樣品回鶯歌：共 <span style="color:#fbbf24;">${sampleAll.length}<\/span> 筆 &nbsp;|&nbsp; 待回鶯歌: <span style="color:#fbbf24;">${samplePending.length}<\/span> &nbsp;|&nbsp; ✅ 已回鶯歌: <span style="color:#22c55e;">${sampleDone.length}<\/span> &nbsp;|&nbsp; 🔴 待分配: <span style="color:#ef4444;">${filtered.length - assignedCnt}<\/span>`;
+            document.getElementById('filterStats').innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 8a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-8V3"/><\/svg> 樣品回鶯歌：共 <span style="color:#fbbf24;">${sampleAll.length}<\/span> 筆 &nbsp;|&nbsp; 待回鶯歌: <span style="color:#fbbf24;">${samplePending.length}<\/span> &nbsp;|&nbsp; <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/><\/svg> 已回鶯歌: <span style="color:#22c55e;">${sampleDone.length}<\/span> &nbsp;|&nbsp; <svg viewBox="0 0 12 12" width="10" height="10" style="display:inline-block;vertical-align:-1px;" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="#ef4444"/><\/svg> 待分配: <span style="color:#ef4444;">${filtered.length - assignedCnt}<\/span>`;
         } else {
-            document.getElementById('filterStats').innerHTML = `🔎 篩選顯示：共 <span style="color:#38bdf8;">${filtered.length}<\/span> 筆 &nbsp;|&nbsp; 🟢 已分配: <span style="color:#22c55e;">${assignedCnt}<\/span> &nbsp;|&nbsp; 🔴 待分配: <span style="color:#ef4444;">${filtered.length - assignedCnt}<\/span>`;
+            document.getElementById('filterStats').innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><\/svg> 篩選顯示：共 <span style="color:#38bdf8;">${filtered.length}<\/span> 筆 &nbsp;|&nbsp; <svg viewBox="0 0 12 12" width="10" height="10" style="display:inline-block;vertical-align:-1px;" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="#22c55e"/><\/svg> 已分配: <span style="color:#22c55e;">${assignedCnt}<\/span> &nbsp;|&nbsp; <svg viewBox="0 0 12 12" width="10" height="10" style="display:inline-block;vertical-align:-1px;" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="#ef4444"/><\/svg> 待分配: <span style="color:#ef4444;">${filtered.length - assignedCnt}<\/span>`;
         }
         renderDispatchSections_V7(filtered);
         renderDriverDashboard_V7();
@@ -827,12 +827,12 @@
         dispatchSelectedIds.clear(); updateSelectedStats(); applyFilters_V3();   // 先更新畫面，背景存檔
         google.script.run
             .withSuccessHandler(res => {
-                if (!res || !res.success) { rollback('❌ 存檔失敗: ' + ((res && res.error) || '')); return; }
+                if (!res || !res.success) { rollback(' 存檔失敗: ' + ((res && res.error) || '')); return; }
                 prev.forEach(x => { x.t.backTime = res.time || ''; x.t.backBy = res.by || ''; });
                 applyFilters_V3();
-                showToast((done ? '✅ 已記錄回到鶯歌 ' : '↩️ 已取消標記 ') + ids.length + ' 筆');
+                showToast((done ? ' 已記錄回到鶯歌 ' : '↩ 已取消標記 ') + ids.length + ' 筆');
             })
-            .withFailureHandler(err => rollback('❌ 伺服器錯誤: ' + err))
+            .withFailureHandler(err => rollback(' 伺服器錯誤: ' + err))
             .markYinggeBack_V3(ids, !!done, ATOKEN());
         function rollback(msg) {
             prev.forEach(x => { x.t.backDone = x.b; x.t.backTime = x.tm; x.t.backBy = x.by; });
@@ -842,12 +842,14 @@
 
     function checkTaskIsFree(gt) {
         if (!gt) return false;
-        const text = (String(gt.customer || '') + ' ' + String(gt.address || '') + ' ' + String(gt.note || '')).replace(/\s/g, '');
+        const addrClean = String(gt.address || '').replace(/\s/g, '');
+        const text = (String(gt.customer || '') + ' ' + addrClean + ' ' + String(gt.note || '')).replace(/\s/g, '');
         if (text.indexOf('加工') !== -1 || text.indexOf('噴砂') !== -1 || text.indexOf('營造') !== -1) return false;
         if (gt.isSample || gt.sampleTo === 'home' || gt.docType === '樣品免費') return true;
-        if (text.indexOf('指送安帝嘉') !== -1 || text.indexOf('指送喜悅納') !== -1 || text.indexOf('指送高雅瓷') !== -1 || text.indexOf('指送漢樺') !== -1) return true;
+        if (addrClean && (addrClean.indexOf('安帝嘉') !== -1 || addrClean.indexOf('喜悅納') !== -1 || addrClean.indexOf('高雅瓷') !== -1 || addrClean.indexOf('漢樺') !== -1 || addrClean.indexOf('鶯歌倉') !== -1 || addrClean.indexOf('永安倉') !== -1)) return true;
+        if (text.indexOf('指送安帝嘉') !== -1 || text.indexOf('指送喜悅納') !== -1 || text.indexOf('指送高雅瓷') !== -1 || text.indexOf('指送漢樺') !== -1 || text.indexOf('回安帝嘉') !== -1 || text.indexOf('回喜悅納') !== -1 || text.indexOf('回高雅瓷') !== -1 || text.indexOf('回漢樺') !== -1) return true;
         if (text.indexOf('高職東街13號') !== -1 || text.indexOf('文化路三段535巷98號') !== -1) return true;
-        if (text.indexOf('載回公司') !== -1 || text.indexOf('回公司') !== -1 || text.indexOf('倉內調貨') !== -1 || text.indexOf('轉倉') !== -1) return true;
+        if (text.indexOf('載回公司') !== -1 || text.indexOf('回公司') !== -1 || text.indexOf('載回鶯歌') !== -1 || text.indexOf('回鶯歌') !== -1 || text.indexOf('倉內調貨') !== -1 || text.indexOf('轉倉') !== -1) return true;
         return false;
     }
 
@@ -862,16 +864,16 @@
             const stColor = st === '已同意' ? '#4ade80' : (st === '已退回' ? '#f87171' : '#fbbf24');
             const stHtml = st ? `<span style="font-size:10px; padding:0 4px; border-radius:3px; background:rgba(0,0,0,0.4); color:${stColor};">${escapeHTML(st)}<\/span>` : '';
             const rsnHtml = rsn ? `<span style="font-size:11px; color:#fde68a;">(${escapeHTML(rsn)})<\/span>` : '';
-            return `<button type="button" onclick="openFreightQuoteModal(event,'${escapeHTML(gt.id)}')" title="${detailTitle}" style="background:rgba(34,197,94,0.18); color:#4ade80; border:1px solid #22c55e; padding:2px 8px; border-radius:6px; font-size:12px; font-weight:900; cursor:pointer; display:inline-flex; align-items:center; gap:4px; white-space:nowrap;">💰指定$${adj}${rsnHtml}${stHtml}<\/button>`;
+            return `<button type="button" onclick="openFreightQuoteModal(event,'${escapeHTML(gt.id)}')" title="${detailTitle}" style="background:rgba(34,197,94,0.18); color:#4ade80; border:1px solid #22c55e; padding:2px 8px; border-radius:6px; font-size:12px; font-weight:900; cursor:pointer; display:inline-flex; align-items:center; gap:4px; white-space:nowrap;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/><\/svg>指定$${adj}${rsnHtml}${stHtml}<\/button>`;
         }
         if (checkTaskIsFree(gt)) {
-            return `<button type="button" onclick="openFreightQuoteModal(event,'${escapeHTML(gt.id)}')" title="${detailTitle}" style="background:rgba(148,163,184,0.12); color:#94a3b8; border:1px dashed #475569; padding:2px 7px; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer; white-space:nowrap;">💲免運/報價<\/button>`;
+            return `<button type="button" onclick="openFreightQuoteModal(event,'${escapeHTML(gt.id)}')" title="${detailTitle}" style="background:rgba(148,163,184,0.12); color:#94a3b8; border:1px dashed #475569; padding:2px 7px; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer; white-space:nowrap;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/><\/svg>免運/報價<\/button>`;
         }
-        return `<button type="button" onclick="openFreightQuoteModal(event,'${escapeHTML(gt.id)}')" title="${detailTitle}" style="background:rgba(56,189,248,0.12); color:#7dd3fc; border:1px solid rgba(56,189,248,0.35); padding:2px 8px; border-radius:6px; font-size:12px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:3px; white-space:nowrap;">💲公式$${est}<\/button>`;
+        return `<button type="button" onclick="openFreightQuoteModal(event,'${escapeHTML(gt.id)}')" title="${detailTitle}" style="background:rgba(56,189,248,0.12); color:#7dd3fc; border:1px solid rgba(56,189,248,0.35); padding:2px 8px; border-radius:6px; font-size:12px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:3px; white-space:nowrap;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/><\/svg>公式$${est}<\/button>`;
     }
 
     // V39.29: 手機版任務卡片 - 完全獨立設計，不需要編號(1,2,3)也不需要傳統checkbox，
-    // 整張卡片就是點擊區(重用既有的 toggleSelectionByCheckbox 邏輯)，右上角用 ✅ 表示已選取。
+    // 整張卡片就是點擊區(重用既有的 toggleSelectionByCheckbox 邏輯)，右上角用  表示已選取。
     function buildMobileTaskCardHtml(gt, isS, isAssigned, isExactDuplicate, custShort2, displayId, brObj) {
         const itemsDropdownHtml = (gt.items && gt.items.length > 0) ? `
             <div class="items-dropdown-content" id="items-${gt.id}" style="display:none; margin-top:8px; background:rgba(0,0,0,0.4); border-radius:8px; padding:8px 10px;" onclick="event.stopPropagation()">
@@ -903,11 +905,11 @@
                     <b style="font-size:16px; color:#60a5fa; flex-shrink:0;">${escapeHTML(custShort2)}<\/b>
                     <span class="id-box-disp" style="background:${brObj.color}; color:${brObj.textColor}; padding:2px 6px; border-radius:4px; font-size:12px; font-weight:700; flex-shrink:0;">${displayId}<\/span>
                     ${gt.shippingType && gt.shippingType !== '送貨' ? `<span style="background:#f59e0b; color:#000; padding:1px 6px; border-radius:4px; font-size:11px; font-weight:900; flex-shrink:0;">${gt.shippingType}<\/span>` : ''}
-                    ${isExactDuplicate ? '<span style="color:#ef4444; font-weight:900; font-size:11px; flex-shrink:0;">⚠️重複<\/span>' : ''}
+                    ${isExactDuplicate ? '<span style="color:#ef4444; font-weight:900; font-size:11px; flex-shrink:0;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/><\/svg>重複<\/span>' : ''}
                     <span style="margin-left:auto; flex-shrink:0; display:flex; align-items:center; gap:6px;">
                         ${gt.timeSlot ? `<span class="time-tag">${escapeHTML(gt.timeSlot)}<\/span>` : ''}
                         <span style="color:#fbbf24; font-weight:900; font-size:13px;">${gt.date.substring(5)}<\/span>
-                        <span style="font-size:19px; line-height:1;">${isS ? '✅' : ''}<\/span>
+                        <span style="font-size:19px; line-height:1;">${isS ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/><\/svg>' : ''}<\/span>
                     <\/span>
                 <\/div>
                 <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px; margin-top:5px;">
@@ -921,7 +923,7 @@
                     <button class="btn-yingge ${gt.isBackYingge ? 'active' : ''}" title="${gt.isBackYingge ? '回鶯歌' : '留永安'}" onclick="toggleYinggeRemote(event,'${gt.id}',${!gt.isBackYingge})">${gt.isBackYingge ? '回鶯歌' : '留永安'}<\/button>
                     ${gt.isSampleBack ? `<button class="btn-backdone ${gt.backDone ? 'done' : ''}" onclick="toggleYinggeBackDone(event,'${gt.id}',${!gt.backDone})">${gt.backDone ? '✓ 已回鶯歌' : '標記已回鶯歌'}<\/button>${gt.backDone && gt.backTime ? `<span class="backdone-time">${escapeHTML(gt.backTime.substring(5))} ${escapeHTML(gt.backBy || '')}<\/span>` : ''}` : ''}
                     ${gt.completed ? '<span class="done-tag">已完成<\/span>' : ''}
-                    ${gt.thumbnail ? `<button class="dp-voucher-icon-btn" style="display:inline-flex; background:transparent; border:1px solid #38bdf8; color:#38bdf8; padding:2px 7px; border-radius:4px; font-size:12px;" onclick="openMobileVoucher(event,'${gt.id}')">📷<\/button>` : ''}
+                    ${gt.thumbnail ? `<button class="dp-voucher-icon-btn" style="display:inline-flex; background:transparent; border:1px solid #38bdf8; color:#38bdf8; padding:2px 7px; border-radius:4px; font-size:12px;" onclick="openMobileVoucher(event,'${gt.id}')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/><\/svg><\/button>` : ''}
                     ${gt.items && gt.items.length > 0 ? `
                     <div class="items-dropdown-trigger" onclick="toggleItemsDropdown(event, '${gt.id}')" style="background: rgba(56,189,248,0.15); color: #38bdf8; border: 1px solid rgba(56,189,248,0.4); padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: bold; display: inline-flex; align-items: center; gap: 4px;">
                         明細 <span class="arrow-icon" id="arrow-${gt.id}" style="font-size: 9px; transition: transform 0.2s;">▼<\/span>
@@ -1063,7 +1065,7 @@
                             <span class="id-box-disp" style="background:${brObj.color}; color:${brObj.textColor}; padding: 2px 6px; border-radius: 4px; font-size: 13px; font-weight: 700; margin-left: 4px;">${displayId}<\/span>
                             <span class="addr-text ${gt.isReturn ? 'addr-return' : ''}">${formatAddrWithCarrierTag(gt.address)}<\/span>
                             ${(String(gt.wrapSeal || '').includes('封') || String(gt.note || '').includes('膠膜')) ? '<span class="wrap-tag" style="background:#22c55e; color:#000; padding:2px 6px; border-radius:4px; font-size:12px; font-weight:bold; margin-left:4px; box-shadow:0 0 6px rgba(34,197,94,0.4);">膠膜<\/span>' : ''}
-                            ${isExactDuplicate ? '<span style="color:#ef4444; font-weight:900; font-size:12px; border:1px solid #ef4444; padding:2px 6px; border-radius:4px; margin-left:4px; animation: pulse-light 2s infinite;">重複異常請注意‼️<\/span>' : ''}
+                            ${isExactDuplicate ? '<span style="color:#ef4444; font-weight:900; font-size:12px; border:1px solid #ef4444; padding:2px 6px; border-radius:4px; margin-left:4px; animation: pulse-light 2s infinite;">重複異常請注意‼<\/span>' : ''}
                             ${isAssigned && gt.status !== '退回分公司' ? `<span style="margin-left:auto; background:${getDriverColor(gt.assignedDriver)}; color:${getDriverTextColor(gt.assignedDriver)};" class="driver-name-tag">${escapeHTML(gt.assignedDriver)}${gt.isExternalDone ? ' (已完成)' : ''}<\/span>` : ''}
                         <\/div>
                         <div style="display:flex; align-items:center; gap:10px; margin-left:50px; margin-top:6px; flex-wrap:wrap;">
@@ -1071,7 +1073,7 @@
                             ${gt.isSampleBack ? `<button class="btn-backdone ${gt.backDone ? 'done' : ''}" onclick="toggleYinggeBackDone(event,'${gt.id}',${!gt.backDone})">${gt.backDone ? '✓ 已回鶯歌' : '標記已回鶯歌'}<\/button>${gt.backDone && gt.backTime ? `<span class="backdone-time">${escapeHTML(gt.backTime.substring(5))} ${escapeHTML(gt.backBy || '')}<\/span>` : ''}` : ''}
                             ${gt.completed ? '<span class="done-tag">已完成<\/span>' : ''}
                             <!-- V39.26: 手機版看圖小圖示，電腦版隱藏(電腦版點卡片即可看右側面板) -->
-                            ${gt.thumbnail ? `<button class="dp-voucher-icon-btn" onclick="openMobileVoucher(event,'${gt.id}')" style="background:transparent; border:1px solid #38bdf8; color:#38bdf8; padding:2px 7px; border-radius:4px; font-size:12px; cursor:pointer; align-items:center;">📷<\/button>` : ''}
+                            ${gt.thumbnail ? `<button class="dp-voucher-icon-btn" onclick="openMobileVoucher(event,'${gt.id}')" style="background:transparent; border:1px solid #38bdf8; color:#38bdf8; padding:2px 7px; border-radius:4px; font-size:12px; cursor:pointer; align-items:center;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/><\/svg><\/button>` : ''}
 
                             <!-- Expandable Dropdown Trigger instead of static Size/Boxes -->
                             ${gt.items && gt.items.length > 0 ? `
@@ -1084,7 +1086,7 @@
                             ${renderTaskFreightBadge(gt)}
                             ${gt.note ? `<span class="note-line-content" style="color: #fbbf24; font-weight: bold; font-size: 13px; line-height: 1.4; word-break: break-all; margin-left:4px;">${gt.note}<\/span>` : ''}
                             ${(gt.whStatus === '已上車' && gt.date === formatDate(new Date())) ? `
-                                <span style="color:var(--color-success); font-size:12px; margin-left:4px;" title="實載司機: ${gt.whDriver}">✅${(gt.whDriver && gt.whDriver !== gt.assignedDriver) ? `<span style="font-size:10px; opacity:0.8">(載:${gt.whDriver})<\/span>` : ''}<\/span>
+                                <span style="color:var(--color-success); font-size:12px; margin-left:4px;" title="實載司機: ${gt.whDriver}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/><\/svg>${(gt.whDriver && gt.whDriver !== gt.assignedDriver) ? `<span style="font-size:10px; opacity:0.8">(載:${gt.whDriver})<\/span>` : ''}<\/span>
                             ` : ''}
                             <div style="margin-left:auto;"><\/div>
                             ${!isAssigned ? `<span class="unassigned-badge">待指派<\/span>` : ''}
@@ -1124,8 +1126,8 @@
                     <div class="address-group">
                         <div class="address-group-header" style="flex-direction:column; align-items:stretch; gap:4px;">
                             <div style="display:flex; justify-content:space-between; align-items:center;">
-                                <span>📍 同地址訂單 (${groupSize}筆)<\/span>
-                                ${isPartiallySelected ? '<span style="color:#ef4444; font-weight:900;">⚠️ 建議一起勾選<\/span>' : ''}
+                                <span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/><\/svg> 同地址訂單 (${groupSize}筆)<\/span>
+                                ${isPartiallySelected ? '<span style="color:#ef4444; font-weight:900;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/><\/svg> 建議一起勾選<\/span>' : ''}
                             <\/div>
                             ${infoMsg ? infoMsg.replace('flex:1; margin-left:10px;', 'width:100%; margin-top:4px;') : ''}
                         <\/div>
@@ -1312,7 +1314,7 @@
                     }).join('') || '<div style="color:#64748b; text-align:center; padding:20px;">無行程<\/div>'}
                 <\/div>
                 <div style="display:flex; gap:12px; flex-shrink:0;">
-                    <button onclick="generateDriverImage('${n}','${driverName}')" style="flex:1.5; background:var(--color-success); color:#fff; padding:15px; border:none; border-radius:12px; font-weight:900; cursor:pointer;">📸 生成圖片<\/button>
+                    <button onclick="generateDriverImage('${n}','${driverName}')" style="flex:1.5; background:var(--color-success); color:#fff; padding:15px; border:none; border-radius:12px; font-weight:900; cursor:pointer;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/><\/svg> 生成圖片<\/button>
                     <button onclick="document.getElementById('driverDispatchModal').remove()" style="flex:1; background:#475569; color:#fff; padding:15px; border:none; border-radius:12px; font-weight:900; cursor:pointer;">返回<\/button>
                 <\/div>
             <\/div>`;
@@ -1446,7 +1448,7 @@
     }
 
     async function generateListImage(title, items, opts = {}) {
-        if (items.length === 0) return showToast("⚠️ 沒有資料可生成圖片");
+        if (items.length === 0) return showToast(" 沒有資料可生成圖片");
         
         let triggerBtn = null;
         let oldHtml = "";
@@ -1544,7 +1546,7 @@
             const area = tpl.firstElementChild;
             if (!area) return;
             
-            // 💡 強制鎖定尺寸與屬性，防止任何外部 CSS 干擾
+            //  強制鎖定尺寸與屬性，防止任何外部 CSS 干擾
             area.style.width = "600px";
             area.style.minWidth = "600px";
             area.style.display = "block";
@@ -1557,7 +1559,7 @@
                 allowTaint: false,
                 logging: true,
                 width: 600, // 固定寬度，不抓 offset
-                windowWidth: 1200, // 💡 關鍵！模擬大視窗環境繪製，絕不被手機寬度壓縮！
+                windowWidth: 1200, //  關鍵！模擬大視窗環境繪製，絕不被手機寬度壓縮！
                 x: 0,
                 y: 0,
                 scrollX: 0,
@@ -1568,14 +1570,14 @@
                     triggerBtn.disabled = false;
                 }
                 if (!canvas || canvas.width === 0 || canvas.height === 0) {
-                    showToast("❌ 圖片生成失敗：Canvas 大小異常");
+                    showToast(" 圖片生成失敗：Canvas 大小異常");
                     return;
                 }
                 
                 const modal = document.getElementById('imagePreviewModal');
                 const imgContainer = document.getElementById('previewImg').parentNode;
                 
-                // 🔥 革命性修復：直接把 Canvas 畫到畫面上，拒絕任何 base64 損毀風險！
+                //  革命性修復：直接把 Canvas 畫到畫面上，拒絕任何 base64 損毀風險！
                 imgContainer.innerHTML = ""; 
                 canvas.style.width = "100%";
                 canvas.style.maxWidth = "450px";
@@ -1588,7 +1590,7 @@
                 modal.style.display = 'flex';
                 tpl.style.display = "none";
                 
-                // 🚀 使用 ObjectURL 取代 Base64，避開所有安全性與長度限制
+                //  使用 ObjectURL 取代 Base64，避開所有安全性與長度限制
                 canvas.toBlob(blob => {
                     if (!blob) return;
                     const blobUrl = URL.createObjectURL(blob);
@@ -1605,14 +1607,14 @@
                     document.getElementById('finalOpenBtn').onclick = () => {
                         const w = window.open("");
                         if (!w) {
-                            showToast("⚠️ 瀏覽器阻擋了彈窗！請直接對畫面上的圖「點右鍵複製」即可！");
+                            showToast(" 瀏覽器阻擋了彈窗！請直接對畫面上的圖「點右鍵複製」即可！");
                             return;
                         }
                         w.document.write(`
                             <title>出車清單複製頁面<\/title>
                             <body style="margin:0; background:#0f172a; display:flex; flex-direction:column; justify-content:center; align-items:center; min-height:100vh; font-family:sans-serif; color:#fff; padding:20px; box-sizing:border-box;">
                                 <div style="margin-bottom:20px; background:rgba(56,189,248,0.1); padding:15px 25px; border-radius:12px; border:1px solid #38bdf8; text-align:center; box-shadow:0 4px 20px rgba(0,0,0,0.3); max-width:400px;">
-                                    <div style="font-size:18px; font-weight:900; color:#38bdf8; margin-bottom:8px;">📋 準備複製到 LINE<\/div>
+                                    <div style="font-size:18px; font-weight:900; color:#38bdf8; margin-bottom:8px;"> 準備複製到 LINE<\/div>
                                     <div style="font-size:14px; color:#cbd5e1;">對下方圖片「按右鍵」或「長按」 ➔ 選擇「複製圖片」<\/div>
                                 <\/div>
                                 <img src="${blobUrl}" style="max-width:100%; max-height:80vh; box-shadow:0 10px 40px rgba(0,0,0,0.5); border-radius:12px; border:1px solid rgba(255,255,255,0.1); object-fit:contain;">
@@ -1629,7 +1631,7 @@
                     triggerBtn.disabled = false;
                 }
                 console.error("html2canvas Error:", err);
-                showToast("❌ 繪製失敗: " + err.message);
+                showToast(" 繪製失敗: " + err.message);
             });
         }, 1000); // 增加延遲確保渲染完成
     }
@@ -1754,13 +1756,13 @@
         if (t) {
             t.isBackYingge = isB;
             t.isSampleBack = isSampleDocClient(t) && (!!isB || !!t.sampleHome); // V43.52: 標/取消回鶯歌會讓樣品進出樣品分頁
-            // 🔄 即時更新 UI，並在背景存檔
+            //  即時更新 UI，並在背景存檔
             google.script.run
                 .withSuccessHandler(res => {
-                    if(!res.success) showToast("❌ 存檔失敗: " + res.error);
+                    if(!res.success) showToast(" 存檔失敗: " + res.error);
                 })
                 .withFailureHandler(err => {
-                    showToast("❌ 伺服器錯誤: " + err);
+                    showToast(" 伺服器錯誤: " + err);
                     // 失敗時恢復 UI 狀態
                     t.isBackYingge = !isB;
                     t.isSampleBack = isSampleDocClient(t) && (!!t.isBackYingge || !!t.sampleHome);
@@ -1789,10 +1791,10 @@
     function aiDispatchPlan_V41() {
         const dv = document.getElementById('filterDate').value;
         const todo = dispatchAllTasks.filter(t => !t.assignedDriver && !t.vehicle && !t.isSampleBack && String(t.status || '').indexOf('退回') === -1 && (dv === 'all' || t.date === dv)); // V43.52: 樣品回鶯歌另外在樣品分頁處理
-        if (!todo.length) { showToast('✅ 沒有待指派的單'); return; }
+        if (!todo.length) { showToast(' 沒有待指派的單'); return; }
         const fleet = dispatchDrivers.filter(d => d.plate && d.name && !/外車|回頭車/.test(d.plate + d.name));
-        if (!fleet.length) { showToast('❌ 沒有可用車輛'); return; }
-        showToast('🤖 讀取排車習慣中…');
+        if (!fleet.length) { showToast(' 沒有可用車輛'); return; }
+        showToast(' 讀取排車習慣中…');
         loadDispatchHabits(() => {
             const cap = d => d.capacity || ((d.plate.includes('BX') || d.plate.includes('BND')) ? 6000 : 3500);
             const distOf = t => (String(t.address || '').match(/[\u4e00-\u9fff]{2,3}(區)/) || [''])[0] || '其他';
@@ -1808,12 +1810,13 @@
             const plan = {}; fleet.forEach(d => plan[d.plate] = { d, tasks: [], w: 0, why: [] });
             const taskWhy = {};
             gList.forEach(g => {
-                const fam = fleet.map(d => ({ d, n: (bd[g.d] && bd[g.d][d.plate]) || 0 })).sort((a, b) => b.n - a.n || (load[a.d.plate] + plan[a.d.plate].w) - (load[b.d.plate] + plan[b.d.plate].w));
+                const lb = (dispatchHabits && dispatchHabits.learnedDistrictBias && dispatchHabits.learnedDistrictBias[g.d]) || {};
+                const fam = fleet.map(d => ({ d, n: (bd[g.d] && bd[g.d][d.plate]) || 0, learned: lb[d.plate] || 0 })).sort((a, b) => b.n - a.n || (load[a.d.plate] + plan[a.d.plate].w) - (load[b.d.plate] + plan[b.d.plate].w));
                 let pick = fam.find(f => load[f.d.plate] + plan[f.d.plate].w + g.w <= cap(f.d));
                 let reason;
-                if (pick && pick.n > 0) reason = `${g.d} 近90天跑過 ${pick.n} 趟`;
+                if (pick && pick.n > 0) reason = `${g.d} 近90天加權 ${Math.round(pick.n * 10) / 10} 分${pick.learned > 0 ? '（含主管修正學習）' : ''}`;
                 else if (pick) reason = `${g.d} 無歷史，給目前最空的車`;
-                else { pick = fam.sort((a, b) => (load[a.d.plate] + plan[a.d.plate].w) - (load[b.d.plate] + plan[b.d.plate].w))[0]; reason = `⚠ 全部都超載，先給最空的車 (${g.d})`; }
+                else { pick = fam.sort((a, b) => (load[a.d.plate] + plan[a.d.plate].w) - (load[b.d.plate] + plan[b.d.plate].w))[0]; reason = ` 全部都超載，先給最空的車 (${g.d})`; }
                 plan[pick.d.plate].tasks.push(...g.tasks); plan[pick.d.plate].w += g.w; plan[pick.d.plate].why.push(reason);
                 g.tasks.forEach(t => taskWhy[t.id] = reason);
             });
@@ -1846,11 +1849,11 @@
         m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:10000;padding:16px;';
         m.innerHTML = `<div style="background:#1e293b;border:3px solid #7c3aed;border-radius:16px;padding:20px;max-width:1700px;width:100%;max-height:94vh;display:flex;flex-direction:column;">
             <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
-                <h3 style="margin:0;color:#e9d5ff;font-size:20px;">🤖 AI 排好了，請確認<\/h3>
+                <h3 style="margin:0;color:#e9d5ff;font-size:20px;"> AI 排好了，請確認<\/h3>
                 <span id="aiPlanStats" style="font-size:12px;color:#94a3b8;"><\/span>
                 <span style="flex:1"><\/span>
                 <button id="aiPlanCancelBtn" style="${aiBtnCss_('#334155', '#fff', '#334155')}padding:10px 16px;font-size:14px;">取消<\/button>
-                <button id="aiPlanApplyBtn" style="${aiBtnCss_('#7c3aed', '#fff', '#a855f7')}padding:10px 20px;font-size:15px;">✅ 沒問題，套用<\/button>
+                <button id="aiPlanApplyBtn" style="${aiBtnCss_('#7c3aed', '#fff', '#a855f7')}padding:10px 20px;font-size:15px;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/><\/svg> 沒問題，套用<\/button>
             <\/div>
             <div style="font-size:15px;color:#fde68a;margin-bottom:12px;">排錯了？按單子右邊的 <b style="color:#fff;background:#4f46e5;padding:1px 8px;border-radius:6px;">換車<\/b> 就好<\/div>
             <div id="aiPlanCols" class="custom-scroll" style="display:flex;gap:12px;overflow:auto;flex-wrap:wrap;align-content:flex-start;"><\/div>
@@ -1981,7 +1984,7 @@
                             ${t.shippingType && t.shippingType !== '送貨' ? `<span style="background:#f59e0b;color:#000;padding:1px 6px;border-radius:4px;font-size:12px;font-weight:900;">${escapeHTML(t.shippingType)}<\/span>` : ''}
                             <span style="color:#cbd5e1;font-size:13px;">${formatAddrWithCarrierTag(t.address)}<\/span>
                         <\/div>
-                        ${t.thumbnail ? `<button data-voucher="${tid}" title="看貨單" style="${aiBtnCss_('transparent', '#38bdf8', '#38bdf8')}padding:4px 8px;font-size:13px;">📷<\/button>` : ''}
+                        ${t.thumbnail ? `<button data-voucher="${tid}" title="看貨單" style="${aiBtnCss_('transparent', '#38bdf8', '#38bdf8')}padding:4px 8px;font-size:13px;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/><\/svg><\/button>` : ''}
                         ${moved ? `<button data-revert="${tid}" style="${aiBtnCss_('transparent', '#fbbf24', '#fbbf24')}padding:4px 8px;font-size:13px;">復原<\/button>` : ''}
                         <button data-open="${tid}" style="${aiBtnCss_(open ? '#312e81' : '#4f46e5', '#fff', '#818cf8')}padding:5px 12px;font-size:13px;white-space:nowrap;">換車<\/button>
                     <\/div>
@@ -1989,12 +1992,12 @@
                         ${items.length ? `<button data-items="${tid}" style="${aiBtnCss_('rgba(56,189,248,.15)', '#38bdf8', 'rgba(56,189,248,.4)')}padding:2px 8px;font-size:12px;">明細 ${itemsOpen ? '▲' : '▼'}<\/button>` : ''}
                         <span style="color:${getWeightColor(w)};font-weight:900;font-size:17px;white-space:nowrap;">${Math.round(w)} <span style="font-size:11px;">kg<\/span><\/span>
                         ${t.note ? `<span style="color:#fbbf24;font-weight:700;font-size:13px;word-break:break-all;">${escapeHTML(t.note)}<\/span>` : ''}
-                        ${t.specifiedArrive ? `<span style="color:#38bdf8;font-weight:700;font-size:13px;white-space:nowrap;">⏰${escapeHTML(t.specifiedArrive)}<\/span>` : ''}
+                        ${t.specifiedArrive ? `<span style="color:#38bdf8;font-weight:700;font-size:13px;white-space:nowrap;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/><\/svg>${escapeHTML(t.specifiedArrive)}<\/span>` : ''}
                         ${t.timeSlot ? `<span class="time-tag">${escapeHTML(t.timeSlot)}<\/span>` : ''}
                         ${moved ? `<span style="color:#fbbf24;font-size:12px;white-space:nowrap;">原本 ${escapeHTML(s.ai[t.id])}<\/span>` : ''}
                         ${moved ? (s.reasons[t.id] && s.reasons[t.id].reason
                             ? `<button data-rsnopen="${tid}" title="點一下可以改原因" style="${aiBtnCss_('#fbbf24', '#111827', '#fbbf24')}padding:2px 8px;font-size:12px;">原因：${escapeHTML(s.reasons[t.id].reason)}<\/button>`
-                            : `<button data-rsnopen="${tid}" style="${aiBtnCss_('#7f1d1d', '#fecaca', '#ef4444')}padding:2px 8px;font-size:12px;">⚠ 還沒選原因<\/button>`) : ''}
+                            : `<button data-rsnopen="${tid}" style="${aiBtnCss_('#7f1d1d', '#fecaca', '#ef4444')}padding:2px 8px;font-size:12px;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/><\/svg> 還沒選原因<\/button>`) : ''}
                     <\/div>
                     ${itemsBox}
                     ${moved && s.reasonOpen === String(t.id) ? `<div style="margin-top:8px;background:#422006;border:1px solid #f59e0b;border-radius:10px;padding:10px;">
@@ -2010,21 +2013,34 @@
             return `<div class="ai-plan-col" data-plate="${escapeHTML(d.plate)}" style="background:#0f172a;border:1px solid ${over ? '#ef4444' : '#334155'};border-radius:12px;padding:12px 14px;min-width:340px;flex:1;">
                 <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:6px;"><b style="color:${getDriverColor(d.name)};font-size:18px;">${escapeHTML(d.plate)}<\/b><span style="font-size:13px;color:#94a3b8;">${escapeHTML(d.name)}<\/span><\/div>
                 <div style="height:8px;background:#1e293b;border-radius:4px;overflow:hidden;margin-bottom:4px;"><div style="height:100%;width:${pct}%;background:${over ? '#ef4444' : pct > 85 ? '#fbbf24' : '#22c55e'};transition:width .2s;"><\/div><\/div>
-                <div style="font-size:12px;color:${over ? '#f87171' : '#94a3b8'};margin-bottom:6px;">${Math.round(tot)} / ${c} kg${over ? '　⚠ 超載' : ''}<\/div>
+                <div style="font-size:12px;color:${over ? '#f87171' : '#94a3b8'};margin-bottom:6px;">${Math.round(tot)} / ${c} kg${over ? '　<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/><\/svg> 超載' : ''}<\/div>
                 ${rows || '<div style="font-size:13px;color:#475569;padding:12px 0;text-align:center;">目前沒有單<\/div>'}
             <\/div>`;
         }).join('');
 
         const n = aiPlanMovedIds_V42().length;
         const btn = document.getElementById('aiPlanApplyBtn');
-        if (btn && !btn.disabled) btn.textContent = n ? `✅ 套用（換了 ${n} 張）` : '✅ 沒問題，套用';
+        if (btn && !btn.disabled) btn.textContent = n ? ` 套用（換了 ${n} 張）` : ' 沒問題，套用';
     }
 
     function renderAiPlanStats_V42(st) {
         const el = document.getElementById('aiPlanStats');
-        if (!el || !st || st.success === false || !st.total) return;
-        el.textContent = `AI 近 30 天被修改 ${Math.round(st.adjusted / st.total * 100)}%`;
-        el.title = `近 ${st.days} 天共 ${st.total} 張，修改 ${st.adjusted} 張`;
+        if (!el || !st || st.success === false) return;
+        if (!st.total) {
+            el.innerHTML = `<span style="background:rgba(139,92,246,0.18);border:1px solid rgba(167,139,250,0.45);color:#ddd6fe;padding:4px 10px;border-radius:999px;font-size:12px;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M8 8h2M14 8h2M7 12h3M14 12h3M8 16h2M14 16h2"/><\/svg> 學習模式已啟動（尚無歷史回饋，每次套用自動累積權重）<\/span>`;
+            return;
+        }
+        const acc = (st.accuracyPct != null) ? st.accuracyPct : Math.round(((st.total - st.adjusted) / st.total) * 100);
+        const accColor = acc >= 80 ? '#22c55e' : (acc >= 60 ? '#fbbf24' : '#f87171');
+        const topRsn = (st.topReasons || []).slice(0, 2).map(x => `${escapeHTML(x.reason)} ${x.count}`).join('、');
+        el.innerHTML = `<span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(15,23,42,0.85);border:1px solid rgba(167,139,250,0.45);padding:4px 12px;border-radius:999px;font-size:12px;color:#cbd5e1;">` +
+            `<span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M8 8h2M14 8h2M7 12h3M14 12h3M8 16h2M14 16h2"/><\/svg> 近${st.days}天學習 <b style="color:#fff;">${st.total}<\/b> 單（${st.batches || 0} 批）<\/span>` +
+            `<span style="opacity:0.4;">|<\/span>` +
+            `<span>命中率 <b style="color:${accColor};">${acc}%<\/b><\/span>` +
+            (st.learnedDistricts ? `<span style="opacity:0.4;">|<\/span><span>已學 <b style="color:#38bdf8;">${st.learnedDistricts}<\/b> 區<\/span>` : '') +
+            (topRsn ? `<span style="opacity:0.4;">|<\/span><span style="color:#fde68a;">主因：${topRsn}<\/span>` : '') +
+            `<\/span>`;
+        el.title = `近 ${st.days} 天共學習 ${st.total} 單，主管確認 ${st.total - st.adjusted} 單、修正 ${st.adjusted} 單（修正紀錄已自動回饋至分區配車權重）`;
     }
 
     function aiPlanApply_V42() {
@@ -2059,7 +2075,7 @@
                 <button id="aiReasonBack" style="${aiBtnCss_('#334155', '#fff', '#334155')}padding:10px 14px;font-size:14px;font-weight:400;">回去修改<\/button>
                 <span style="flex:1"><\/span>
                 <button id="aiReasonSkip" style="${aiBtnCss_('transparent', '#94a3b8', '#475569')}padding:10px 14px;font-size:14px;font-weight:400;">不選了，直接套用<\/button>
-                <button id="aiReasonOk" style="${aiBtnCss_('#f59e0b', '#111827', '#fbbf24')}padding:10px 20px;font-size:15px;">✅ 確定套用<\/button>
+                <button id="aiReasonOk" style="${aiBtnCss_('#f59e0b', '#111827', '#fbbf24')}padding:10px 20px;font-size:15px;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/><\/svg> 確定套用<\/button>
             <\/div>
         <\/div>`;
         document.body.appendChild(m);
@@ -2112,10 +2128,10 @@
             google.script.run
                 .withSuccessHandler(res => {
                     result[plate] = (res && res.success === false) ? '失敗' : '成功';
-                    if (res && res.success === false) showToast('❌ ' + plate + ' 寫入失敗：' + (res.error || ''));
+                    if (res && res.success === false) showToast(' ' + plate + ' 寫入失敗：' + (res.error || ''));
                     next();
                 })
-                .withFailureHandler(err => { result[plate] = '失敗'; showToast('❌ ' + plate + ' 寫入失敗：' + (err && err.message || err)); next(); })
+                .withFailureHandler(err => { result[plate] = '失敗'; showToast(' ' + plate + ' 寫入失敗：' + (err && err.message || err)); next(); })
                 .recordDispatch_V3(byPlate[plate], { plate: plate, name: nameOf(plate), source: adjusted ? 'AI排車+人工調整' : 'AI排車' }, ATOKEN());
         };
         const writeLearning = () => {
@@ -2152,9 +2168,9 @@
             const batchId = 'AI' + nd.getFullYear() + p2(nd.getMonth() + 1) + p2(nd.getDate()) + p2(nd.getHours()) + p2(nd.getMinutes()) + p2(nd.getSeconds());
             google.script.run
                 .withSuccessHandler(res => finish(res && res.success === false
-                    ? '✅ 排車完成，但學習記錄寫入失敗：' + (res.error || '')
-                    : '✅ AI 排車完成' + (adjustedCount ? `（已記錄 ${adjustedCount} 張調整）` : '')))
-                .withFailureHandler(err => finish('✅ 排車完成，但學習記錄寫入失敗：' + (err && err.message || err)))
+                    ? ' 排車完成，但學習記錄寫入失敗：' + (res.error || '')
+                    : ' AI 排車完成' + (adjustedCount ? `（已記錄 ${adjustedCount} 張調整）` : '')))
+                .withFailureHandler(err => finish(' 排車完成，但學習記錄寫入失敗：' + (err && err.message || err)))
                 .logAiDispatchLearning_V42(batchId, rows, ATOKEN());
         };
         next();
@@ -2164,13 +2180,13 @@
         const tasks = Array.from(dispatchSelectedIds).map(id => dispatchAllTasks.find(x => x.id === id)).filter(Boolean);
         if (tasks.length === 0) return;
         const isExt = String(plate || '').includes('外車') || String(name || '').includes('外車');
-        const extTip = isExt ? '\n📌 外車訂單將預設標記為「已完成」' : '';
-        if (!confirm(`⚠️ 防呆確認\n\n確定要將已選取的 ${tasks.length} 筆訂單，指派給「${name}」嗎？${extTip}\n\n(此確認用來防止原本訂單意外跑到同一個人身上)`)) return;
+        const extTip = isExt ? '\n 外車訂單將預設標記為「已完成」' : '';
+        if (!confirm(` 防呆確認\n\n確定要將已選取的 ${tasks.length} 筆訂單，指派給「${name}」嗎？${extTip}\n\n(此確認用來防止原本訂單意外跑到同一個人身上)`)) return;
         showToast("分派中...");
         google.script.run.withSuccessHandler(() => {
             dispatchSelectedIds.clear();
             openDispatchModal_V3();
-            showToast(isExt ? "✅ 已分派外車並預設完成" : "✅ 分派成功");
+            showToast(isExt ? " 已分派外車並預設完成" : " 分派成功");
         }).recordDispatch_V3(tasks, {
             plate: plate,
             name: name
@@ -2180,7 +2196,7 @@
     function cancelDispatchAction(id) {
         google.script.run.withSuccessHandler(() => {
             openDispatchModal_V3();
-            showToast("✅ 已撤回");
+            showToast(" 已撤回");
         }).cancelDispatch_V3(id, ATOKEN());
     }
 
@@ -2241,7 +2257,7 @@
         } else if (sel.value === '__ADD_MEMORY__') {
             wrap.style.display = 'flex';
             if (inp) { inp.value = ''; inp.placeholder = '請輸入要永久記憶的新條件名稱...'; inp.focus(); }
-            if (hint) hint.innerText = '✨ 儲存後將自動記住此條件，未來排車下拉選單會持續存在！';
+            if (hint) hint.innerText = ' 儲存後將自動記住此條件，未來排車下拉選單會持續存在！';
         } else {
             wrap.style.display = 'none';
         }
@@ -2255,7 +2271,7 @@
         google.script.run.withSuccessHandler(res => {
             if (res && res.reasons) dispatchCustomReasons = res.reasons;
             renderFreightReasonOptions();
-            showToast('🗑️ 已刪除記憶條件：' + reasonToRemove);
+            showToast(' 已刪除記憶條件：' + reasonToRemove);
         }).saveCustomFreightReasons_V43(dispatchCustomReasons, ATOKEN());
     }
 
@@ -2282,8 +2298,8 @@
                 `<b style="color:#fff; font-size:15px;">${escapeHTML(t.customer)}<\/b>` +
                 `<span style="color:${getWeightColor(t.weight)}; font-weight:900; margin-left:auto;">${Math.round(t.weight || 0)} kg<\/span>` +
                 `<\/div>` +
-                `<div style="color:#94a3b8; font-size:12px;">📍 ${formatAddrWithCarrierTag(t.address)}<\/div>` +
-                `<div style="color:#a855f7; font-size:12px; margin-top:2px;">🚚 指派狀態：<b>${escapeHTML(drvText)}<\/b>${t.feeConfirmStatus ? ` ｜ 目前確認狀態：<b style="color:#fbbf24;">${escapeHTML(t.feeConfirmStatus)}<\/b>` : ''}<\/div>`;
+                `<div style="color:#94a3b8; font-size:12px;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/><\/svg> ${formatAddrWithCarrierTag(t.address)}<\/div>` +
+                `<div style="color:#a855f7; font-size:12px; margin-top:2px;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/><\/svg> 指派狀態：<b>${escapeHTML(drvText)}<\/b>${t.feeConfirmStatus ? ` ｜ 目前確認狀態：<b style="color:#fbbf24;">${escapeHTML(t.feeConfirmStatus)}<\/b>` : ''}<\/div>`;
         }
         const estFee = Number(t.estFee || 0);
         if (estEl) estEl.innerText = '$' + estFee.toLocaleString();
@@ -2334,7 +2350,7 @@
 
         const newFee = parseFloat(inp ? inp.value : '');
         if (isNaN(newFee) || newFee <= 0) {
-            showToast('⚠️ 請輸入大於 0 的指定報價運費');
+            showToast(' 請輸入大於 0 的指定報價運費');
             return;
         }
         let reason = sel ? sel.value : '路線不順';
@@ -2343,19 +2359,19 @@
             rememberReason = (reason === '__ADD_MEMORY__');
             reason = String(customInp ? customInp.value : '').trim();
             if (!reason) {
-                showToast('⚠️ 請輸入指定運費原因');
+                showToast(' 請輸入指定運費原因');
                 if (customInp) customInp.focus();
                 return;
             }
         }
         const sendTelegram = !!(notifyCb && notifyCb.checked);
-        if (saveBtn) { saveBtn.disabled = true; saveBtn.innerText = '⏳ 處理中...'; }
+        if (saveBtn) { saveBtn.disabled = true; saveBtn.innerText = ' 處理中...'; }
 
         google.script.run
             .withSuccessHandler(res => {
-                if (saveBtn) { saveBtn.disabled = false; saveBtn.innerText = '✅ 確認指定運費'; }
+                if (saveBtn) { saveBtn.disabled = false; saveBtn.innerText = ' 確認指定運費'; }
                 if (!res || !res.success) {
-                    showToast('❌ 設定失敗：' + ((res && res.error) || '未知錯誤'));
+                    showToast(' 設定失敗：' + ((res && res.error) || '未知錯誤'));
                     return;
                 }
                 t.adjustedFee = res.adjustedFee;
@@ -2367,11 +2383,11 @@
                 if (document.getElementById('driverDispatchModal') && window._dispatchModalDriverPlate) {
                     showDriverDispatchList_V8(window._dispatchModalDriverPlate, window._dispatchModalDriverName);
                 }
-                showToast(res.message || '✅ 已設定指定運費 $' + newFee);
+                showToast(res.message || ' 已設定指定運費 $' + newFee);
             })
             .withFailureHandler(err => {
-                if (saveBtn) { saveBtn.disabled = false; saveBtn.innerText = '✅ 確認指定運費'; }
-                showToast('❌ 連線錯誤：' + (err && err.message || err));
+                if (saveBtn) { saveBtn.disabled = false; saveBtn.innerText = ' 確認指定運費'; }
+                showToast(' 連線錯誤：' + (err && err.message || err));
             })
             .setDispatchFreightQuote_V43({
                 taskId: t.id,
@@ -2390,9 +2406,9 @@
         if (rstBtn) { rstBtn.disabled = true; rstBtn.innerText = '處理中...'; }
         google.script.run
             .withSuccessHandler(res => {
-                if (rstBtn) { rstBtn.disabled = false; rstBtn.innerText = '↩️ 恢復公式'; }
+                if (rstBtn) { rstBtn.disabled = false; rstBtn.innerText = '↩ 恢復公式'; }
                 if (!res || !res.success) {
-                    showToast('❌ 恢復失敗：' + ((res && res.error) || ''));
+                    showToast(' 恢復失敗：' + ((res && res.error) || ''));
                     return;
                 }
                 t.adjustedFee = 0;
@@ -2403,11 +2419,11 @@
                 if (document.getElementById('driverDispatchModal') && window._dispatchModalDriverPlate) {
                     showDriverDispatchList_V8(window._dispatchModalDriverPlate, window._dispatchModalDriverName);
                 }
-                showToast('↩️ 已恢復為系統公式運費');
+                showToast('↩ 已恢復為系統公式運費');
             })
             .withFailureHandler(err => {
-                if (rstBtn) { rstBtn.disabled = false; rstBtn.innerText = '↩️ 恢復公式'; }
-                showToast('❌ 連線錯誤：' + (err && err.message || err));
+                if (rstBtn) { rstBtn.disabled = false; rstBtn.innerText = '↩ 恢復公式'; }
+                showToast(' 連線錯誤：' + (err && err.message || err));
             })
             .setDispatchFreightQuote_V43({
                 taskId: t.id,
@@ -2441,10 +2457,10 @@
     }
 
     // ==========================================
-    // 🔴 V11.20: 退回分公司邏輯組 (批次優化版)
+    //  V11.20: 退回分公司邏輯組 (批次優化版)
     // ==========================================
     function openReturnModalFromSelection() {
-        if(dispatchSelectedIds.size === 0) return showToast("⚠️ 請先勾選要退回的訂單");
+        if(dispatchSelectedIds.size === 0) return showToast(" 請先勾選要退回的訂單");
         
         pendingReturnSet.clear();
         dispatchSelectedIds.forEach(id => pendingReturnSet.add(id));
@@ -2525,7 +2541,7 @@
         // V11.23: 日期去掉年份
         const d = new Date();
         const dateStr = `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
-        let msg = `🌀 ${dateStr} 退回清單 🌀\n\n`;
+        let msg = ` ${dateStr} 退回清單 \n\n`;
         
         const byBranch = {};
         tasks.forEach(t => {
@@ -2540,11 +2556,11 @@
             byBranch[b].push(t);
         });
 
-        const colors = ["🟧", "🟩", "🟨", "🟪", "🟦", "🟥", "⬜"];
+        const colors = ["", "", "", "", "", "", ""];
         const lines = [];
         
         for(let b in byBranch) {
-            lines.push(`❌ 退回${b} ❌`);
+            lines.push(` 退回${b} `);
             byBranch[b].forEach((t, idx) => {
                 const color = colors[idx % colors.length];
                 
@@ -2586,7 +2602,7 @@
         const btn = document.getElementById('execReturnBtn');
         const originalText = btn.innerText;
         btn.disabled = true;
-        btn.innerText = "⏳ 處理中，請稍候...";
+        btn.innerText = " 處理中，請稍候...";
         btn.style.background = "#6b7280";
 
         google.script.run.withSuccessHandler(res => {
@@ -2600,9 +2616,9 @@
                 dispatchSelectedIds.clear();
                 closeReturnModal();
                 openDispatchModal_V3(); 
-                showToast("✅ 已完成退回並發送 LINE");
+                showToast(" 已完成退回並發送 LINE");
             } else {
-                showToast("❌ 錯誤: " + res.error);
+                showToast(" 錯誤: " + res.error);
             }
         }).adminBatchReturnTasks_V11(updates, ATOKEN());
     }

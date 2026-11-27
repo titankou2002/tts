@@ -205,28 +205,34 @@ function deliveryEtaQuery_(company, branch, dateStr, q) {
   // 今天的快取可能是戰情室不帶日期讀的 (含未來日期的單)，這裡一律只留指定日期
   var tasks = (war.tasks || []).filter(function (t) { return String(t.date || '') === dateStr; });
 
-  // 座標：緯度欄是日期格式，getWarRoomData 讀不到，這裡依列號自己讀一次 (只有當日主表的列才有 rowIndex 可對)
-  var llByRow = {};
-  try {
-    var sh = getSS_V11().getSheetByName(V11_PROD_CONFIG.SHEET_TASKS);
-    var hh = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(function (v) { return String(v).trim(); });
-    var cLat = hh.indexOf('緯度'), cLng = hh.indexOf('經度'), cId = hh.indexOf('單號'), lastRow = sh.getLastRow();
-    if (cLat >= 0 && cLng >= 0 && cId >= 0 && lastRow >= 2) {
-      var lats = sh.getRange(2, cLat + 1, lastRow - 1, 1).getValues(), lngs = sh.getRange(2, cLng + 1, lastRow - 1, 1).getValues(), ids = sh.getRange(2, cId + 1, lastRow - 1, 1).getValues();
-      for (var r = 0; r < lats.length; r++) {
-        var la = _etaNum_(lats[r][0]), lo = _etaNum_(lngs[r][0]);
-        if (_etaValidLL_(la, lo)) llByRow[(r + 2) + '|' + String(ids[r][0]).trim()] = { lat: la, lng: lo };
-      }
-    }
-  } catch (eLL) { console.error('讀座標失敗: ' + eLL.message); }
-  var gpsDiag = { total: tasks.length, fromWarRoom: 0, afterFix: 0 }; // 診斷：戰情室資料本身有座標的筆數、本檔還原後有座標的筆數
-  tasks.forEach(function (t) { if (_etaValidLL_(Number(t.lat), Number(t.lng))) gpsDiag.fromWarRoom++; });
+  // V43.62: getWarRoomData_V11 已在 V43.61 改用 _etaNum_ 還原座標；只有當快取裡所有任務都沒有有效座標時才退回重讀試算表
+  var gpsDiag = { total: tasks.length, fromWarRoom: 0, afterFix: 0 };
   tasks.forEach(function (t) {
-    var ll = llByRow[t.rowIndex + '|' + t.id];
-    if (ll) { t._lat = ll.lat; t._lng = ll.lng; }
-    else if (_etaValidLL_(Number(t.lat), Number(t.lng))) { t._lat = Number(t.lat); t._lng = Number(t.lng); }
+    var la = Number(t.lat), lo = Number(t.lng);
+    if (_etaValidLL_(la, lo)) {
+      gpsDiag.fromWarRoom++;
+      t._lat = la; t._lng = lo;
+    }
   });
-
+  if (tasks.length > 0 && gpsDiag.fromWarRoom === 0) {
+    try {
+      var llByRow = {};
+      var sh = getSS_V11().getSheetByName(V11_PROD_CONFIG.SHEET_TASKS);
+      var hh = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(function (v) { return String(v).trim(); });
+      var cLat = hh.indexOf('緯度'), cLng = hh.indexOf('經度'), cId = hh.indexOf('單號'), lastRow = sh.getLastRow();
+      if (cLat >= 0 && cLng >= 0 && cId >= 0 && lastRow >= 2) {
+        var lats = sh.getRange(2, cLat + 1, lastRow - 1, 1).getValues(), lngs = sh.getRange(2, cLng + 1, lastRow - 1, 1).getValues(), ids = sh.getRange(2, cId + 1, lastRow - 1, 1).getValues();
+        for (var r = 0; r < lats.length; r++) {
+          var la2 = _etaNum_(lats[r][0]), lo2 = _etaNum_(lngs[r][0]);
+          if (_etaValidLL_(la2, lo2)) llByRow[(r + 2) + '|' + String(ids[r][0]).trim()] = { lat: la2, lng: lo2 };
+        }
+      }
+      tasks.forEach(function (t) {
+        var ll = llByRow[t.rowIndex + '|' + t.id];
+        if (ll) { t._lat = ll.lat; t._lng = ll.lng; }
+      });
+    } catch (eLL) { console.error('讀座標失敗: ' + eLL.message); }
+  }
   tasks.forEach(function (t) { if (_etaValidLL_(t._lat, t._lng)) gpsDiag.afterFix++; });
   // 這家客戶的單 (名稱比對沿用經銷商查詢的規則)
   var key = cleanCustName_V11(company), rawKey = company;

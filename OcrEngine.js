@@ -25,6 +25,7 @@ function preprocessOcrText(rawText) {
  * V11.PROD.UTIL
  */
 function ensureSalesDeliverySheet_Core(ss) {
+    if (typeof _requireCtx_ === 'function') _requireCtx_();
     var targetName = "業務配送清單";
     var sheet = ss.getSheetByName(targetName);
     if (!sheet) {
@@ -50,6 +51,7 @@ function ensureSalesDeliverySheet_Core(ss) {
  * 對業務配送清單執行排序 (依照分公司 -> 日期排序)
  */
 function sortSalesSheetByCompany_Core(sheet) {
+    if (typeof _requireCtx_ === 'function') _requireCtx_();
     var range = sheet.getRange(2, 1, sheet.getLastRow() - 1, sheet.getLastColumn());
     var data = range.getValues();
     if (data.length <= 0) return;
@@ -795,6 +797,7 @@ function processVisionOcr_Backend(base64Image, loginBranch, token) {
  * 內部函式：呼叫 Google Cloud Vision API
  */
 function callVisionAI(base64Data) {
+    if (typeof _requireCtx_ === 'function') _requireCtx_();
     var apiKey = PropertiesService.getScriptProperties().getProperty('VISION_API_KEY');
     if (!apiKey) throw new Error("未設定 VISION_API_KEY，請聯繫管理員。");
 

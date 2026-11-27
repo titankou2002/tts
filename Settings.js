@@ -147,9 +147,13 @@ function sysGetDeliveryLog(carNo, driverName, token) {
     _requireViewer_(token); // V43.0: 業務可看不能改
     var ss = getSS_V11();
     var sheet = ss.getSheetByName(V11_PROD_CONFIG.SHEET_LOG);
-    if (!sheet) return { headers: [], data: [] };
-    var raw = sheet.getDataRange().getDisplayValues();
-    if (raw.length < 2) return { headers: raw[0] || [], data: [] };
+    if (!sheet) return { headers: [], data: [], rowNums: [] };
+    var lastRow = sheet.getLastRow();
+    var lastCol = sheet.getLastColumn();
+    if (lastRow < 2 || lastCol < 1) return { headers: lastRow >= 1 ? sheet.getRange(1, 1, 1, lastCol).getDisplayValues()[0] : [], data: [], rowNums: [] };
+    // V43.70: 送貨日誌最新在最上方，只讀前 450 列大幅縮短讀取時間
+    var readRows = Math.min(lastRow, 451);
+    var raw = sheet.getRange(1, 1, readRows, lastCol).getDisplayValues();
 
     var h = raw[0];
     var carIdx = h.indexOf('車牌號碼');
@@ -164,28 +168,32 @@ function sysGetDeliveryLog(carNo, driverName, token) {
     if (carNo) { keyIdx = carIdx; keyVal = carNo; }
     else if (driverName) { keyIdx = driverIdx; keyVal = driverName; }
 
+    // V43.69: 送貨日誌已改為最新置頂，統一依日期由新到舊取最新 300 筆並回傳真實列號 rowNums (0-based data row)
+    var indexed = [];
+    for (var i = 1; i < raw.length; i++) {
+        if (keyVal && String(raw[i][keyIdx]).trim() !== keyVal) continue;
+        var dt = dateIdx >= 0 ? (Date.parse(String(raw[i][dateIdx] || '').replace(/\//g, '-')) || 0) : 0;
+        indexed.push({ rowIdx: i - 1, row: raw[i], ts: dt });
+    }
+    indexed.sort(function (a, b) { return (b.ts - a.ts) || (a.rowIdx - b.rowIdx); });
+
     if (!keyVal) {
-        return { headers: h, data: raw.slice(Math.max(1, raw.length - 300)).reverse() };
+        var top300 = indexed.slice(0, 300);
+        return {
+            headers: h,
+            data: top300.map(function (x) { return x.row; }),
+            rowNums: top300.map(function (x) { return x.rowIdx; })
+        };
     }
 
-    var latestDate = _findLatestDate(raw, keyIdx, dateIdx, keyVal);
-    if (!latestDate) return { headers: h, data: [] };
-
-    var threshold = new Date(latestDate.getTime());
-    threshold.setDate(threshold.getDate() - 30);
-
-    var resultData = [];
-    for (var i = raw.length - 1; i >= 1; i--) {
-        if (String(raw[i][keyIdx]).trim() !== keyVal) continue;
-        var d = new Date(String(raw[i][dateIdx]).trim());
-        if (isNaN(d.getTime())) { resultData.push(raw[i]); continue; }
-        if (d >= threshold && d <= latestDate) {
-            resultData.push(raw[i]);
-        } else if (d < threshold) {
-            break;
-        }
-    }
-    return { headers: h, data: resultData };
+    var latestTs = indexed.length ? indexed[0].ts : 0;
+    var thresholdTs = latestTs ? (latestTs - 30 * 86400000) : 0;
+    var filtered = indexed.filter(function (x) { return !thresholdTs || !x.ts || x.ts >= thresholdTs; }).slice(0, 300);
+    return {
+        headers: h,
+        data: filtered.map(function (x) { return x.row; }),
+        rowNums: filtered.map(function (x) { return x.rowIdx; })
+    };
 }
 
 // ──────────────────────────────
@@ -195,9 +203,13 @@ function sysGetItinerary(carNo, driverName, token) {
     _requireViewer_(token); // V43.0: 業務可看不能改
     var ss = getSS_V11();
     var sheet = ss.getSheetByName(V11_PROD_CONFIG.SHEET_SCHEDULE);
-    if (!sheet) return { headers: [], data: [], footprint: [] };
-    var raw = sheet.getDataRange().getDisplayValues();
-    if (raw.length < 2) return { headers: raw[0] || [], data: [], footprint: [] };
+    if (!sheet) return { headers: [], data: [], rowNums: [], footprint: [] };
+    var lastRow = sheet.getLastRow();
+    var lastCol = sheet.getLastColumn();
+    if (lastRow < 2 || lastCol < 1) return { headers: lastRow >= 1 ? sheet.getRange(1, 1, 1, lastCol).getDisplayValues()[0] : [], data: [], rowNums: [], footprint: [] };
+    // V43.70: 每日行程表最新在最上方，只讀前 300 列大幅縮短讀取時間
+    var readRows = Math.min(lastRow, 301);
+    var raw = sheet.getRange(1, 1, readRows, lastCol).getDisplayValues();
 
     var h = raw[0];
     var carIdx = h.indexOf('車牌號碼');
@@ -211,22 +223,34 @@ function sysGetItinerary(carNo, driverName, token) {
     else if (driverName) { keyIdx = driverIdx; keyVal = driverName; }
 
     var resultData = [];
+    var resultRowNums = [];
     var latestDateStr = '';
 
     if (!keyVal) {
-        resultData = raw.slice(Math.max(1, raw.length - 100)).reverse();
+        // V43.69: 依日期由新到舊取最新 100 筆並回傳真實列號 rowNums，確保編輯寫回完全對位
+        var indexed = [];
+        for (var i = 1; i < raw.length; i++) {
+            var ts = dateIdx >= 0 ? (Date.parse(String(raw[i][dateIdx] || '').replace(/\//g, '-')) || 0) : 0;
+            indexed.push({ rowIdx: i - 1, row: raw[i], ts: ts });
+        }
+        indexed.sort(function (a, b) { return (b.ts - a.ts) || (a.rowIdx - b.rowIdx); });
+        var top100 = indexed.slice(0, 100);
+        resultData = top100.map(function (x) { return x.row; });
+        resultRowNums = top100.map(function (x) { return x.rowIdx; });
     } else {
         var latestDate = _findLatestDate(raw, keyIdx, dateIdx, keyVal);
-        if (!latestDate) return { headers: h, data: [], footprint: [] };
+        if (!latestDate) return { headers: h, data: [], rowNums: [], footprint: [] };
         latestDateStr = Utilities.formatDate(latestDate, 'GMT+8', 'yyyy/MM/dd');
-        for (var i = raw.length - 1; i >= 1; i--) {
+        for (var i = 1; i < raw.length; i++) {
             if (String(raw[i][keyIdx]).trim() !== keyVal) continue;
             var dStr = String(raw[i][dateIdx]).trim();
             var d = new Date(dStr);
             if (!isNaN(d.getTime())) {
                 var dFmt = Utilities.formatDate(d, 'GMT+8', 'yyyy/MM/dd');
-                if (dFmt === latestDateStr) resultData.push(raw[i]);
-                else if (d < latestDate) break;
+                if (dFmt === latestDateStr) {
+                    resultData.push(raw[i]);
+                    resultRowNums.push(i - 1);
+                }
             }
         }
     }
@@ -237,7 +261,7 @@ function sysGetItinerary(carNo, driverName, token) {
         footprint = _buildFootprint(ss, carNo, driverName, latestDateStr);
     }
 
-    return { headers: h, data: resultData, footprint: footprint, dateStr: latestDateStr };
+    return { headers: h, data: resultData, rowNums: resultRowNums, footprint: footprint, dateStr: latestDateStr };
 }
 
 /** 行程足跡建構（從送貨日誌抓當日打卡點，依時間排序後抽路名） */
@@ -311,18 +335,30 @@ function _extractRoad(addr) {
 function sysGetMaintenance(carNo, token) {
     _requireAdmin_(token);
     var ss = getSS_V11();
+    var defHeaders = [
+        '保養日期', '車牌號碼', '保養人員',
+        '本次里程(km)', '下次保養里程(km)', '距上次間隔(天)',
+        '變速箱油', '方向機油',
+        '前輪碟盤', '後輪碟盤', '前輪來令片', '後輪來令片',
+        '空氣濾芯', '冷氣濾網',
+        '右前輪胎', '右後輪胎', '左前輪胎', '左後輪胎',
+        '火星塞', '皮帶', '備註'
+    ];
     var sheet = ss.getSheetByName(V11_PROD_CONFIG.SHEET_MAINT);
-    if (!sheet) return { headers: [], data: [] };
+    if (!sheet) return { headers: defHeaders, data: [] };
     var raw = sheet.getDataRange().getDisplayValues();
-    if (raw.length < 2) return { headers: raw[0] || [], data: [] };
+    if (raw.length < 1 || !String(raw[0][0] || '').trim()) return { headers: defHeaders, data: [] };
+    if (raw.length < 2) return { headers: raw[0], data: [] };
 
     var h = raw[0];
     var carIdx = h.indexOf('車牌號碼');
     if (carIdx < 0) carIdx = h.indexOf('車牌');
+    var normPlate = function (s) { return String(s || '').replace(/[-\s]/g, '').toUpperCase(); };
+    var targetCar = normPlate(carNo);
 
     var resultData = [];
     for (var i = raw.length - 1; i >= 1; i--) {
-        if (!carNo || String(raw[i][carIdx]).trim() === carNo) {
+        if (!targetCar || (carIdx >= 0 && normPlate(raw[i][carIdx]) === targetCar)) {
             resultData.push(raw[i]);
         }
     }
@@ -330,7 +366,88 @@ function sysGetMaintenance(carNo, token) {
 }
 
 // ──────────────────────────────
-// 6. 儲存修改（白名單 / 車輛管理 / 日誌 / 行程）+ Audit Trail
+// 5e. 一次預載全部設定分頁（讓前端切換 0ms 秒開, V43.70）
+// ──────────────────────────────
+function sysGetAllConfigTabs(token) {
+    _requireAdmin_(token);
+    return {
+        vehicles: sysGetVehicles(token),
+        whitelist: sysGetWhitelist_impl_(token),
+        dealers: sysGetDealers(token),
+        directmap: sysGetDirectMap(token),
+        freight: sysGetFreight(token)
+    };
+}
+
+// ──────────────────────────────
+// 5b. 經銷商白名單 (V43.67)
+// ──────────────────────────────
+function sysGetDealers(token) {
+    _requireAdmin_(token);
+    var ss = getSS_V11();
+    var sheetName = (typeof DEALER_WHITELIST_CONFIG !== 'undefined' && DEALER_WHITELIST_CONFIG.SHEET_NAME)
+        ? DEALER_WHITELIST_CONFIG.SHEET_NAME : '經銷商白名單';
+    var sheet = ss.getSheetByName(sheetName);
+    if (!sheet) return { headers: ['公司名稱', '姓名', 'userid', '等級', '備註'], data: [] };
+    var raw = sheet.getDataRange().getDisplayValues();
+    if (raw.length < 1) return { headers: [], data: [] };
+    return { headers: raw[0], data: raw.slice(1) };
+}
+
+// ──────────────────────────────
+// 5c. 指送地點對照表 (運費管理表 J–L 欄, V43.67)
+// ──────────────────────────────
+function sysGetDirectMap(token) {
+    _requireAdmin_(token);
+    var ss = getSS_V11();
+    var sheet = ss.getSheetByName(V11_PROD_CONFIG.SHEET_FREIGHT);
+    var defHeaders = ['指送簡稱 (逗號分隔)', '全名', '完整地址'];
+    if (!sheet) return { headers: defHeaders, data: [] };
+    var lastRow = Math.max(sheet.getLastRow(), 2);
+    var hasJL = sheet.getLastColumn() >= 12;
+    var rows = [];
+    if (hasJL) {
+        var raw = sheet.getRange(1, 10, lastRow, 3).getDisplayValues();
+        if (String(raw[0][0] || '').trim()) defHeaders = raw[0];
+        for (var i = 1; i < raw.length; i++) {
+            if (raw[i].some(function (v) { return String(v || '').trim() !== ''; })) {
+                rows.push(raw[i]);
+            }
+        }
+    }
+    // 若 J–L 欄尚未初始化，自動從 getDirectMapDefault_V20() 灌入起手式方便網頁直接編輯
+    if (!rows.length && typeof getDirectMapDefault_V20 === 'function') {
+        var defs = getDirectMapDefault_V20();
+        sheet.getRange(1, 10, 1, 3).setValues([defHeaders]).setBackground('#1e3a5f').setFontColor('#ffffff').setFontWeight('bold');
+        rows = defs.map(function (d) { return [d.key, d.fullName, d.address]; });
+        if (rows.length) sheet.getRange(2, 10, rows.length, 3).setValues(rows);
+        try { CacheService.getScriptCache().remove('direct_map_v41'); } catch (e) { }
+    }
+    return { headers: defHeaders, data: rows };
+}
+
+// ──────────────────────────────
+// 5d. 運費費率與附加費 (運費管理表 A–H 欄, V43.67)
+// ──────────────────────────────
+function sysGetFreight(token) {
+    _requireAdmin_(token);
+    var ss = getSS_V11();
+    var sheet = ss.getSheetByName(V11_PROD_CONFIG.SHEET_FREIGHT);
+    if (!sheet) return { headers: [], data: [] };
+    var cols = Math.min(8, Math.max(1, sheet.getLastColumn()));
+    var lastRow = Math.max(sheet.getLastRow(), 1);
+    var raw = sheet.getRange(1, 1, lastRow, cols).getDisplayValues();
+    if (raw.length < 1) return { headers: [], data: [] };
+    // 去掉尾部全空白列（避免因為 J–L 欄較長而出現一堆空白列）
+    var data = raw.slice(1);
+    while (data.length && data[data.length - 1].every(function (v) { return String(v || '').trim() === ''; })) {
+        data.pop();
+    }
+    return { headers: raw[0], data: data };
+}
+
+// ──────────────────────────────
+// 6. 儲存修改（白名單 / 車輛管理 / 日誌 / 行程 / 經銷商 / 指送對照 / 運費）+ Audit Trail
 // ──────────────────────────────
 function sysSaveEdits_impl_(tabKey, updates, newRows, token) {
     _requireAdmin_(token);
@@ -339,6 +456,45 @@ function sysSaveEdits_impl_(tabKey, updates, newRows, token) {
     var sheetName = _getSheetNameByTab(tabKey);
     var sheet = ss.getSheetByName(sheetName);
     if (!sheet) throw new Error('找不到對應的工作表：' + sheetName);
+
+    // V43.67: directmap (J–L 欄, colOffset=9) 與 freight (A–H 欄, colOffset=0) 共用運費管理表，分區讀寫互不干擾
+    if (tabKey === 'directmap' || tabKey === 'freight') {
+        var colOffset = (tabKey === 'directmap') ? 9 : 0;
+        var colWidth = (tabKey === 'directmap') ? 3 : Math.min(8, Math.max(1, sheet.getLastColumn()));
+        var secHeaders = sheet.getRange(1, colOffset + 1, 1, colWidth).getValues()[0];
+        if (updates && updates.length > 0) {
+            updates.forEach(function (u) {
+                if (u.col < 0 || u.col >= colWidth) return;
+                var rng = sheet.getRange(u.row + 2, colOffset + u.col + 1);
+                var before = rng.getValue();
+                rng.setValue(u.val);
+                _logAudit(ss, tabKey, '修改', u.row + 2, secHeaders[u.col] || ('欄' + (colOffset + u.col + 1)), before, u.val);
+            });
+        }
+        if (newRows && newRows.length > 0) {
+            // 找該區塊最後一個非空列，寫在下一列（不影響另一區）
+            var secLast = 1;
+            var maxR = Math.max(sheet.getLastRow(), 2);
+            var colVals = sheet.getRange(2, colOffset + 1, maxR - 1, colWidth).getDisplayValues();
+            for (var r = 0; r < colVals.length; r++) {
+                if (colVals[r].some(function (v) { return String(v || '').trim() !== ''; })) secLast = r + 2;
+            }
+            newRows.forEach(function (row) {
+                secLast++;
+                var padded = [];
+                for (var c = 0; c < colWidth; c++) padded.push(row[c] != null ? row[c] : '');
+                sheet.getRange(secLast, colOffset + 1, 1, colWidth).setValues([padded]);
+                _logAudit(ss, tabKey, '新增', secLast, '整列', '', padded.join(' | '));
+            });
+        }
+        try {
+            var sc = CacheService.getScriptCache();
+            if (tabKey === 'directmap') sc.remove('direct_map_v41');
+            else sc.remove('freight_rates_v1');
+        } catch (e) { }
+        try { if (typeof _clearWarRoomCache_ === 'function') _clearWarRoomCache_(); } catch (e) { }
+        return { ok: true };
+    }
 
     var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
 
@@ -372,6 +528,31 @@ function sysDeleteRows_impl_(tabKey, rowIdxs, token) {
     var sheetName = _getSheetNameByTab(tabKey);
     var sheet = ss.getSheetByName(sheetName);
     if (!sheet) throw new Error('找不到對應的工作表：' + sheetName);
+
+    // V43.67: directmap / freight 共用運費管理表，刪除時只移位該區塊欄位，不動另一區
+    if (tabKey === 'directmap' || tabKey === 'freight') {
+        var colOffset = (tabKey === 'directmap') ? 9 : 0;
+        var colWidth = (tabKey === 'directmap') ? 3 : Math.min(8, Math.max(1, sheet.getLastColumn()));
+        var maxR = Math.max(sheet.getLastRow(), 2);
+        var vals = sheet.getRange(2, colOffset + 1, maxR - 1, colWidth).getValues();
+        var delSet = {};
+        rowIdxs.forEach(function (idx) {
+            if (idx >= 0 && idx < vals.length) {
+                delSet[idx] = true;
+                _logAudit(ss, tabKey, '刪除', idx + 2, '整列', vals[idx].join(' | '), '');
+            }
+        });
+        var kept = vals.filter(function (_, idx) { return !delSet[idx]; });
+        while (kept.length < vals.length) kept.push(new Array(colWidth).fill(''));
+        sheet.getRange(2, colOffset + 1, kept.length, colWidth).setValues(kept);
+        try {
+            var sc = CacheService.getScriptCache();
+            if (tabKey === 'directmap') sc.remove('direct_map_v41');
+            else sc.remove('freight_rates_v1');
+        } catch (e) { }
+        try { if (typeof _clearWarRoomCache_ === 'function') _clearWarRoomCache_(); } catch (e) { }
+        return { ok: true, deleted: Object.keys(delSet).length };
+    }
 
     // 先記錄被刪除的內容
     rowIdxs.forEach(function (idx) {
@@ -422,12 +603,17 @@ function _logAudit(ss, tabKey, opType, rowNum, colName, before, after) {
 // 工具：分頁 key → 工作表名稱
 // ──────────────────────────────
 function _getSheetNameByTab(tabKey) {
+    var dealerSheet = (typeof DEALER_WHITELIST_CONFIG !== 'undefined' && DEALER_WHITELIST_CONFIG.SHEET_NAME)
+        ? DEALER_WHITELIST_CONFIG.SHEET_NAME : '經銷商白名單';
     var map = {
         'whitelist': V11_PROD_CONFIG.SHEET_WHITELIST,
         'vehicles': V11_PROD_CONFIG.SHEET_VEHICLE,
         'logs': V11_PROD_CONFIG.SHEET_LOG,
         'itinerary': V11_PROD_CONFIG.SHEET_SCHEDULE,
-        'maintenance': V11_PROD_CONFIG.SHEET_MAINT
+        'maintenance': V11_PROD_CONFIG.SHEET_MAINT,
+        'dealers': dealerSheet,
+        'directmap': V11_PROD_CONFIG.SHEET_FREIGHT,
+        'freight': V11_PROD_CONFIG.SHEET_FREIGHT
     };
     if (!map.hasOwnProperty(tabKey)) throw new Error('不允許的分頁鍵: ' + tabKey);
     return map[tabKey];

@@ -501,8 +501,8 @@
             filter: grayscale(1) opacity(0.3);
         }
 
-        /* 📋 Dispatch Card V1.1 Specs (Robust) */
-        /* 🚚 派遣 CSS 已遷移 */
+        /* <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg> Dispatch Card V1.1 Specs (Robust) */
+        /* <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg> 派遣 CSS 已遷移 */
 
         .dispatch-card:hover {
             transform: translateY(-3px);
@@ -2122,7 +2122,7 @@
             padding: 15px;
         }
 
-        /* ⚡️ V5.6.4: 強制隱藏所有舊版浮動關閉按鈕 */
+        /*  V5.6.4: 強制隱藏所有舊版浮動關閉按鈕 */
         div[id*="close"],
         button[id*="close"],
         .close-btn,
@@ -2801,7 +2801,7 @@
             <button class="btn-rounded-outline" onclick="toggleDispatchModal()" title="阿榮排車">排車</button>
             <button class="btn-rounded-outline" onclick="refreshData(true)" title="從試算表重新同步">同步</button>
             <button class="btn-rounded-outline" onclick="openSettingsModal()" title="系統設定"
-                style="padding:6px 10px !important;">⚙️</button>
+                style="padding:6px 10px !important;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
         </div>
         <input type="file" id="aiOcrFile" accept="image/*" multiple style="display:none"
             onchange="handleAiOcrUpload(event)">
@@ -2816,17 +2816,6 @@
                 <button class="cmd-btn active" id="cmdAM" onclick="toggleTodayAM()" title="顯示／隱藏今天「上午」時段的訂單"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>今日上午</span></button>
                 <button class="cmd-btn active" id="cmdPM" onclick="toggleTodayPM()" title="顯示／隱藏今天「下午」時段的訂單"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 18a5 5 0 0 0-10 0"/><path d="M12 2v7M4.2 10.2l1.4 1.4M1 18h2M21 18h2M18.4 11.6l1.4-1.4M23 22H1M8 6l4-4 4 4"/></svg><span>今日下午</span></button>
                 <button class="cmd-btn" id="cmdTmr" onclick="toggleTmr()" title="顯示／隱藏明天以後（未來日期）的訂單"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M10 16h6M13 13l3 3-3 3"/></svg><span>未來訂單</span></button>
-                <button class="cmd-btn" id="cmdBatchDl" onclick="toggleBatchDlMenu(event)" title="選分公司，把今天的簽收單一次打包下載"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8v13H3V8M1 3h22v5H1zM12 11v7M9 15l3 3 3-3"/></svg><span>打包下載</span></button>
-            </div>
-
-            <!-- V37.21: 打包下載分公司選單 -->
-            <div id="batchDlMenu" style="display:none; position:absolute; top:60px; right:15px; z-index:2000; background:#1e293b; border:1px solid rgba(251,191,36,0.5); border-radius:10px; padding:8px; min-width:140px; box-shadow:0 8px 24px rgba(0,0,0,0.6);">
-                <div style="color:#fbbf24; font-size:11px; font-weight:900; padding:4px 8px 8px; border-bottom:1px solid rgba(255,255,255,0.1); margin-bottom:6px;">📦 打包下載簽收單</div>
-                <div class="bdl-opt" onclick="runBatchDl('全部')">全部分公司</div>
-                <div class="bdl-opt" onclick="runBatchDl('安帝嘉')">安帝嘉</div>
-                <div class="bdl-opt" onclick="runBatchDl('高雅瓷')">高雅瓷</div>
-                <div class="bdl-opt" onclick="runBatchDl('喜悅納')">喜悅納</div>
-                <div class="bdl-opt" onclick="runBatchDl('漢樺')">漢樺</div>
             </div>
         </div>
 
@@ -2902,7 +2891,7 @@
             <div style="margin-bottom:8px; padding:6px 10px; border:1px solid rgba(239,68,68,0.4); border-radius:8px; background:rgba(239,68,68,0.06);">
                 <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:#f87171; font-weight:900; font-size:13px;">
                     <input id="tForceArrive" type="checkbox" style="width:18px; height:18px; accent-color:#ef4444; cursor:pointer;" onchange="toggleForceArrive('tForceArrive','tForceArriveWrap')">
-                    ⏰ 指定到貨時間-強制
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> 指定到貨時間-強制
                 </label>
                 <div id="tForceArriveWrap" style="display:none; margin-top:8px; flex-direction:column; gap:6px;">
                     <div style="display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap;">
@@ -2920,7 +2909,7 @@
 
             <!-- V39.24: 即時預估運費 (地址/重量/指定時間 任一變動就重算) -->
             <div id="tFreightEstBox" style="margin-bottom:8px; padding:8px 12px; border:1px solid rgba(56,189,248,0.3); border-radius:8px; background:rgba(56,189,248,0.06); font-size:13px; color:#94a3b8;">
-                💰 預估運費：<span id="tFreightEstVal" style="color:#38bdf8; font-weight:900;">--</span>
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg> 預估運費：<span id="tFreightEstVal" style="color:#38bdf8; font-weight:900;">--</span>
                 <span id="tFreightEstDetail" style="font-size:11px; color:#64748b; margin-left:6px;"></span>
             </div>
 
@@ -3013,7 +3002,7 @@
             <!-- Modal Header -->
             <div style="padding:16px 24px; background:linear-gradient(135deg, #1e293b, #0f172a); border-bottom:1px solid #334155; display:flex; justify-content:space-between; align-items:center;">
                 <div style="display:flex; align-items:center; gap:10px;">
-                    <div style="background:linear-gradient(135deg, #0284c7, #38bdf8); color:#fff; width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:18px;">✨</div>
+                    <div style="background:linear-gradient(135deg, #0284c7, #38bdf8); color:#fff; width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:18px;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
                     <div>
                         <h3 style="margin:0; color:#38bdf8; font-size:18px; font-weight:900;">鈦傳速 V42.06 新功能模擬介面帶領指南</h3>
                         <div style="font-size:12px; color:#94a3b8; margin-top:2px;">依操作情境提供 1:1 介面示意圖，指明各按鈕位置與功能差異</div>
@@ -3024,10 +3013,10 @@
 
             <!-- Tab Switcher -->
             <div style="display:flex; background:#020617; border-bottom:1px solid #334155; padding:0 10px; overflow-x:auto;">
-                <button class="guide-tab active" onclick="switchGuideTab('tab1', this)" style="padding:12px 18px; background:transparent; border:none; border-bottom:3px solid #38bdf8; color:#38bdf8; font-weight:bold; font-size:13px; cursor:pointer; white-space:nowrap;">📷 1. 掃描錄單與常用點</button>
-                <button class="guide-tab" onclick="switchGuideTab('tab2', this)" style="padding:12px 18px; background:transparent; border:none; border-bottom:3px solid transparent; color:#94a3b8; font-weight:bold; font-size:13px; cursor:pointer; white-space:nowrap;">🚚 2. 派車退單與載回指派</button>
-                <button class="guide-tab" onclick="switchGuideTab('tab3', this)" style="padding:12px 18px; background:transparent; border:none; border-bottom:3px solid transparent; color:#94a3b8; font-weight:bold; font-size:13px; cursor:pointer; white-space:nowrap;">📱 3. 司機 App 現場異常</button>
-                <button class="guide-tab" onclick="switchGuideTab('tab4', this)" style="padding:12px 18px; background:transparent; border:none; border-bottom:3px solid transparent; color:#94a3b8; font-weight:bold; font-size:13px; cursor:pointer; white-space:nowrap;">💰 4. 運費調整與歷史修改</button>
+                <button class="guide-tab active" onclick="switchGuideTab('tab1', this)" style="padding:12px 18px; background:transparent; border:none; border-bottom:3px solid #38bdf8; color:#38bdf8; font-weight:bold; font-size:13px; cursor:pointer; white-space:nowrap;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg> 1. 掃描錄單與常用點</button>
+                <button class="guide-tab" onclick="switchGuideTab('tab2', this)" style="padding:12px 18px; background:transparent; border:none; border-bottom:3px solid transparent; color:#94a3b8; font-weight:bold; font-size:13px; cursor:pointer; white-space:nowrap;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg> 2. 派車退單與載回指派</button>
+                <button class="guide-tab" onclick="switchGuideTab('tab3', this)" style="padding:12px 18px; background:transparent; border:none; border-bottom:3px solid transparent; color:#94a3b8; font-weight:bold; font-size:13px; cursor:pointer; white-space:nowrap;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg> 3. 司機 App 現場異常</button>
+                <button class="guide-tab" onclick="switchGuideTab('tab4', this)" style="padding:12px 18px; background:transparent; border:none; border-bottom:3px solid transparent; color:#94a3b8; font-weight:bold; font-size:13px; cursor:pointer; white-space:nowrap;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg> 4. 運費調整與歷史修改</button>
             </div>
 
             <!-- Modal Content Area -->
@@ -3082,7 +3071,7 @@
                     <div style="display:flex; flex-direction:column; gap:10px;">
                         <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(16,185,129,0.3); border-radius:8px; padding:12px;">
                             <b style="color:#10b981;">❶ 【＋ 常用點】按鈕</b>：位於表頭右側。點擊彈窗填寫指送簡稱、全名與完整地址，<b>自動寫入後台《運費管理表》J, K, L 欄</b>。
-                            <div style="color:#fbbf24; font-size:11px; margin-top:4px;">⚠️ 醒目提示：需確認現場備有【全程堆高機下貨】才可新增為常用點 (運費5折計)。若已記錄過則自動抓取帶入。</div>
+                            <div style="color:#fbbf24; font-size:11px; margin-top:4px;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> 醒目提示：需確認現場備有【全程堆高機下貨】才可新增為常用點 (運費5折計)。若已記錄過則自動抓取帶入。</div>
                         </div>
                         <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(249,115,22,0.3); border-radius:8px; padding:12px;">
                             <b style="color:#f97316;">❸ 【☐ 堆高機】按鈕</b>：原「貨運」更名為「堆高機」。點擊亮起 <span style="color:#10b981; font-weight:bold;">☑ 堆高機</span>，代表現場堆高機下貨（司機免搬運），運費自動打 5 折。
@@ -3107,7 +3096,7 @@
                         <!-- Mockup Return Modal -->
                         <div style="background:#0f172a; border:1px solid #a855f7; border-radius:8px; padding:14px; font-size:12px;">
                             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                                <span style="color:#a855f7; font-weight:bold; font-size:14px;">🔴 批次退回分公司</span>
+                                <span style="color:#a855f7; font-weight:bold; font-size:14px;"><svg viewBox="0 0 12 12" width="10" height="10" style="display:inline-block;vertical-align:-1px;" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="#ef4444"/></svg> 批次退回分公司</span>
                                 <div style="display:flex; gap:8px;">
                                     <span style="background:#1e293b; border:1px solid #a855f7; color:#fbbf24; padding:3px 8px; border-radius:4px; font-size:11px; font-weight:bold;">❻ 載回司機：▼ 羅昭軒</span>
                                     <span style="background:#1e293b; border:1px solid #475569; color:#fff; padding:3px 8px; border-radius:4px; font-size:11px;">原因：選擇原因 ▼</span>
@@ -3120,10 +3109,10 @@
                                 </div>
                             </div>
                             <div style="background:rgba(168,85,247,0.1); border:1px dashed #a855f7; border-radius:6px; padding:8px; font-family:monospace; color:#cbd5e1; font-size:11px;">
-                                ❌ 退回高雅瓷 ❌<br>
-                                🟧 辰照精品建材<br>
-                                🟧 150918021<br>
-                                🟧 原因：此單不接，載回鶯歌，請分公司業務自理 (由羅昭軒載回)
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> 退回高雅瓷 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg><br>
+                                <svg viewBox="0 0 12 12" width="10" height="10" style="display:inline-block;vertical-align:-1px;" aria-hidden="true"><rect x="1" y="1" width="10" height="10" rx="2" fill="#f97316"/></svg> 辰照精品建材<br>
+                                <svg viewBox="0 0 12 12" width="10" height="10" style="display:inline-block;vertical-align:-1px;" aria-hidden="true"><rect x="1" y="1" width="10" height="10" rx="2" fill="#f97316"/></svg> 150918021<br>
+                                <svg viewBox="0 0 12 12" width="10" height="10" style="display:inline-block;vertical-align:-1px;" aria-hidden="true"><rect x="1" y="1" width="10" height="10" rx="2" fill="#f97316"/></svg> 原因：此單不接，載回鶯歌，請分公司業務自理 (由羅昭軒載回)
                             </div>
                         </div>
                     </div>
@@ -3154,12 +3143,12 @@
                             <div style="color:#fff; font-size:14px; font-weight:bold; margin-bottom:10px;">辰照精品建材有限公司 (150918021)</div>
                             
                             <div style="background:rgba(249,115,22,0.1); border:1px solid rgba(249,115,22,0.3); border-radius:6px; padding:10px;">
-                                <div style="color:#f97316; font-weight:bold; margin-bottom:6px;">🚨 ❾ 現場收退貨異常回報 (運費連動與通報)</div>
+                                <div style="color:#f97316; font-weight:bold; margin-bottom:6px;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> ❾ 現場收退貨異常回報 (運費連動與通報)</div>
                                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; color:#cbd5e1; font-size:11px;">
-                                    <div>[☑] 📦 數量過多 (運費自動 x2)</div>
-                                    <div>[☑] 📍 距離過遠 (運費自動 x2)</div>
-                                    <div>[☑] 🚫 取消空跑 (計基本趟費)</div>
-                                    <div>[☑] ⏳ 等候過久 [ 超時1小時 ▼ ]</div>
+                                    <div>[☑] <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg> 數量過多 (運費自動 x2)</div>
+                                    <div>[☑] <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> 距離過遠 (運費自動 x2)</div>
+                                    <div>[☑] <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg> 取消空跑 (計基本趟費)</div>
+                                    <div>[☑] <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> 等候過久 [ 超時1小時 ▼ ]</div>
                                 </div>
                             </div>
                         </div>
@@ -3229,7 +3218,7 @@
             <div style="padding:14px 24px; background:#020617; border-top:1px solid #334155; display:flex; justify-content:space-between; align-items:center;">
                 <div style="font-size:12px; color:#64748b;">鈦傳速智慧物流派車神器 ‧ 系統模擬介面帶領指南</div>
                 <button class="btn" onclick="closeNewFeatureGuideModal()" style="background:linear-gradient(135deg, #0284c7, #0369a1); color:#fff; border:none; padding:10px 32px; border-radius:8px; font-weight:900; font-size:14px; cursor:pointer; box-shadow:0 4px 14px rgba(2,132,199,0.4);">
-                    🚀 我知道了，開啟系統
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg> 我知道了，開啟系統
                 </button>
             </div>
 
@@ -3248,7 +3237,7 @@
             <div id="aiOcrModalHeader"
                 style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; cursor:move; padding-bottom:5px; border-bottom:1px solid #334155;">
                 <div>
-                    <h3 style="margin:0; color:#0ea5e9;">📝 AI 智慧圖像辨識</h3>
+                    <h3 style="margin:0; color:#0ea5e9;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> AI 智慧圖像辨識</h3>
                     <div style="font-size:11px; color:#94a3b8;">(按住此列可拖曳視窗)</div>
                 </div>
                 <button class="btn" style="width:auto; background:#475569; padding:5px 15px;"
@@ -3260,7 +3249,7 @@
                 ondrop="handleDropBatch(event)"
                 style="border:2px dashed #334155; border-radius:12px; padding:20px 20px; text-align:center; margin-bottom:10px; background:rgba(14,165,233,0.05); cursor:pointer; transition: 0.3s;"
                 onclick="document.getElementById('aiOcrFile').click()">
-                <div style="font-size:36px; margin-bottom:10px; pointer-events: none;">📥</div>
+                <div style="font-size:36px; margin-bottom:10px; pointer-events: none;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div>
                 <div style="color:#e2e8f0; font-size:16px; font-weight:bold; pointer-events: none;">點擊此處 或 拖曳多張單據圖片至此
                 </div>
                 <div style="color:#94a3b8; font-size:12px; margin-top:5px; pointer-events: none;">(支援 JPG/PNG，最多可批次辨識 50
@@ -3270,7 +3259,7 @@
                 <button id="batchStartBtn" class="btn"
                     style="background:linear-gradient(135deg,#7c3aed,#0ea5e9); color:white; width:auto; padding:10px 32px; font-size:15px; font-weight:bold; border-radius:30px; letter-spacing:1px;"
                     onclick="handleBatchBtnClick()">
-                    ⚡ 批次辨識（最多 50 張）
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> 批次辨識（最多 50 張）
                 </button>
             </div>
 
@@ -3315,7 +3304,7 @@
             </div>
             <div style="display:flex; flex-direction:column; gap:12px;">
                 <div style="background:rgba(245,158,11,0.15); border:1px solid rgba(245,158,11,0.4); color:#fbbf24; padding:8px 12px; border-radius:6px; font-size:12px; line-height:1.4;">
-                    ⚠️ <b>新增前請確認</b>：請務必確認此地點現場備有<b>【全程堆高機下貨】</b>（司機免搬運），才可新增為常用點 (運費自動以 5 折計算)。
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> <b>新增前請確認</b>：請務必確認此地點現場備有<b>【全程堆高機下貨】</b>（司機免搬運），才可新增為常用點 (運費自動以 5 折計算)。
                 </div>
                 <div>
                     <label style="color:#94a3b8; font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">指送簡稱 (多個請用逗號分隔)</label>
@@ -3346,16 +3335,16 @@
     </div>
 
     <!-- 系統設定 Modal (V2631.14) - 可拖拉 / 可捲動 / 全功能管理 -->
-    <div id="settingsModal" class="modal"
-        style="display:none; justify-content:center; align-items:flex-start; padding-top:1vh; z-index:99000; overflow-y:auto;">
+    <div id="settingsModal" class="modal" onclick="if(event.target===this) closeSettingsModal()"
+        style="display:none; justify-content:center; align-items:flex-start; padding:66px 12px 18px 12px; box-sizing:border-box; z-index:99000; overflow:hidden;">
         <div id="settingsModalBody" class="modal-body"
-            style="width:95vw; max-width:1500px; min-height:90vh; max-height:97vh; display:flex; flex-direction:column; padding:0; background:#0f172a; border:1px solid #334155; border-radius:12px; overflow:hidden;">
+            style="width:96vw; max-width:1500px; height:calc(100vh - 100px); max-height:calc(100vh - 100px); min-height:0; display:flex; flex-direction:column; padding:0; background:#0f172a; border:1px solid #334155; border-radius:12px; overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,0.75);">
 
             <!-- 可拖拉的標題列 -->
             <div id="settingsModalHeader"
                 style="display:flex; justify-content:space-between; align-items:center; padding:12px 20px; background:#1e293b; border-bottom:2px solid #fbbf24; cursor:move; user-select:none; flex-shrink:0;">
                 <div style="display:flex; align-items:center; gap:12px;">
-                    <span style="font-size:18px;">⚙️</span>
+                    <span style="font-size:18px;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
                     <div>
                         <div style="font-size:15px; font-weight:bold; color:#fbbf24;">系統設定與歷史記錄查詢</div>
                         <div style="font-size:11px; color:#64748b; margin-top:2px;">按住此列可拖移視窗</div>
@@ -3368,15 +3357,21 @@
             <!-- 分頁列 -->
             <div
                 style="display:flex; gap:8px; padding:10px 20px; background:#0f172a; border-bottom:1px solid #334155; overflow-x:auto; flex-shrink:0;">
-                <button id="tab-vehicles" class="setting-tab-btn" onclick="switchSettingTab('vehicles')">🚛
+                <button id="tab-vehicles" class="setting-tab-btn" onclick="switchSettingTab('vehicles')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
                     車輛管理</button>
-                <button id="tab-logs" class="setting-tab-btn" onclick="switchSettingTab('logs')">📦 送貨日誌</button>
-                <button id="tab-itinerary" class="setting-tab-btn" onclick="switchSettingTab('itinerary')">🗓️
+                <button id="tab-logs" class="setting-tab-btn" onclick="switchSettingTab('logs')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg> 送貨日誌</button>
+                <button id="tab-itinerary" class="setting-tab-btn" onclick="switchSettingTab('itinerary')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
                     每日行程表</button>
-                <button id="tab-maintenance" class="setting-tab-btn" onclick="switchSettingTab('maintenance')">🔧
+                <button id="tab-maintenance" class="setting-tab-btn" onclick="switchSettingTab('maintenance')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
                     車輛保養</button>
-                <button id="tab-whitelist" class="setting-tab-btn" onclick="switchSettingTab('whitelist')">🔐
+                <button id="tab-whitelist" class="setting-tab-btn" onclick="switchSettingTab('whitelist')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                     系統白名單</button>
+                <button id="tab-dealers" class="setting-tab-btn" onclick="switchSettingTab('dealers')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    經銷商白名單</button>
+                <button id="tab-directmap" class="setting-tab-btn" onclick="switchSettingTab('directmap')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    指送對照表</button>
+                <button id="tab-freight" class="setting-tab-btn" onclick="switchSettingTab('freight')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    運費費率表</button>
             </div>
 
             <!-- 工具列 (動態顯示) -->
@@ -3387,9 +3382,9 @@
                     <button class="btn" style="width:auto; background:#22c55e; padding:6px 14px; font-size:13px;"
                         onclick="settingAddRow()">＋ 新增一筆</button>
                     <button class="btn" style="width:auto; background:#ef4444; padding:6px 14px; font-size:13px;"
-                        onclick="settingDeleteSelected()">🗑 刪除勾選</button>
+                        onclick="settingDeleteSelected()"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> 刪除勾選</button>
                     <button class="btn" style="width:auto; background:#0ea5e9; padding:6px 14px; font-size:13px;"
-                        onclick="settingSaveAll()">💾 儲存所有修改</button>
+                        onclick="settingSaveAll()"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> 儲存所有修改</button>
                 </div>
                 <!-- 送貨日誌 篩選列 (車號 + 司機並列) -->
                 <div id="toolbar-logs" style="display:none; align-items:center; gap:10px; flex-wrap:wrap;">
@@ -3399,13 +3394,14 @@
                     <label style="color:#cbd5e1; font-size:13px; font-weight:bold;">司機：</label>
                     <select id="logsDriverSelect"
                         style="padding:6px; border-radius:4px; border:1px solid #334155; background:#0f172a; color:white; min-width:120px; font-size:13px;"></select>
+                <!-- 查詢鈕強制重抓最新資料 -->
                     <button class="btn" style="width:auto; background:#0ea5e9; padding:5px 12px; font-size:13px;"
-                        onclick="refreshCurrentSettingTab()">查詢</button>
+                        onclick="refreshCurrentSettingTab(true)">查詢</button>
                     <div id="logs-edit-tools" style="display:none; align-items:center; gap:8px;">
                         <button class="btn" style="width:auto; background:#ef4444; padding:5px 12px; font-size:13px;"
-                            onclick="settingDeleteSelected()">🗑 刪除勾選</button>
+                            onclick="settingDeleteSelected()"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> 刪除勾選</button>
                         <button class="btn" style="width:auto; background:#0ea5e9; padding:5px 12px; font-size:13px;"
-                            onclick="settingSaveAll()">💾 儲存修改</button>
+                            onclick="settingSaveAll()"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> 儲存修改</button>
                     </div>
                 </div>
                 <!-- 每日行程表 篩選列 -->
@@ -3416,14 +3412,15 @@
                     <label style="color:#cbd5e1; font-size:13px; font-weight:bold;">車號：</label>
                     <select id="itinerary-car-select"
                         style="padding:6px; border-radius:4px; border:1px solid #334155; background:#0f172a; color:white; min-width:130px; font-size:13px;"></select>
+                <!-- 查詢鈕強制重抓最新資料 -->
                     <button class="btn" style="width:auto; background:#0ea5e9; padding:5px 12px; font-size:13px;"
-                        onclick="refreshCurrentSettingTab()">查詢</button>
+                        onclick="refreshCurrentSettingTab(true)">查詢</button>
                     <button id="settingsPrintBtn" class="btn"
                         style="display:none; width:auto; background:#7c3aed; padding:5px 12px; font-size:13px;"
-                        onclick="printItinerary()">🖨️ 列印結帳用報表</button>
+                        onclick="printItinerary()"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg> 列印結帳用報表</button>
                     <div id="itinerary-edit-tools" style="display:none; align-items:center; gap:8px;">
                         <button class="btn" style="width:auto; background:#0ea5e9; padding:5px 12px; font-size:13px;"
-                            onclick="settingSaveAll()">💾 儲存加油資訊</button>
+                            onclick="settingSaveAll()"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> 儲存加油資訊</button>
                     </div>
                 </div>
                 <!-- 車輛保養 篩選列 -->
@@ -3431,26 +3428,50 @@
                     <label style="color:#cbd5e1; font-size:13px; font-weight:bold;">車號：</label>
                     <select id="maintCarSelect"
                         style="padding:6px; border-radius:4px; border:1px solid #334155; background:#0f172a; color:white; min-width:130px; font-size:13px;"></select>
+                <!-- 查詢鈕強制重抓最新資料 -->
                     <button class="btn" style="width:auto; background:#0ea5e9; padding:5px 12px; font-size:13px;"
-                        onclick="refreshCurrentSettingTab()">查詢</button>
+                        onclick="refreshCurrentSettingTab(true)">查詢</button>
                 </div>
             </div>
             <!-- 資料呈現區 -->
-            <div id="settingContentContainer" style="overflow-y:auto; overflow-x:auto; flex-grow:1; padding:15px;">
-                <div id="settingLoading"
-                    style="display:none; text-align:center; padding:40px; color:#cbd5e1; font-size:15px;">⏳ 載入中...
+            <style>
+                #settingContentContainer::-webkit-scrollbar { width: 10px; height: 10px; }
+                #settingContentContainer::-webkit-scrollbar-track { background: #0f172a; }
+                #settingContentContainer::-webkit-scrollbar-thumb { background: #475569; border-radius: 5px; border: 2px solid #0f172a; }
+                #settingContentContainer::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
+            </style>
+            <div id="settingContentContainer" style="overflow:auto; flex:1 1 auto; min-height:0; min-width:0; padding:15px; scrollbar-color:#475569 #0f172a; scrollbar-width:auto;">
+                <div id="settingLoading" style="display:none; padding:36px 24px;">
+                    <style>
+                        @keyframes ttsSpin { to { transform: rotate(360deg); } }
+                        @keyframes ttsShimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+                        .tts-skel-row { height: 34px; border-radius: 6px; margin-bottom: 8px; background: linear-gradient(90deg, rgba(30,41,59,0.7) 25%, rgba(56,189,248,0.14) 50%, rgba(30,41,59,0.7) 75%); background-size: 200% 100%; animation: ttsShimmer 1.3s ease-in-out infinite; }
+                    </style>
+                    <div style="display:flex; flex-direction:column; align-items:center; gap:12px; margin-bottom:22px;">
+                        <svg viewBox="0 0 40 40" width="38" height="38" style="animation: ttsSpin 0.85s linear infinite;" aria-hidden="true">
+                            <circle cx="20" cy="20" r="16" fill="none" stroke="rgba(56,189,248,0.18)" stroke-width="3.5"/>
+                            <path d="M20 4 A16 16 0 0 1 36 20" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
+                        </svg>
+                        <div style="color:#94a3b8; font-size:13px; font-weight:700; letter-spacing:1px;">正在同步資料...</div>
+                    </div>
+                    <div style="max-width:960px; margin:0 auto;">
+                        <div class="tts-skel-row" style="height:28px; opacity:0.85;"></div>
+                        <div class="tts-skel-row"></div>
+                        <div class="tts-skel-row" style="opacity:0.75;"></div>
+                        <div class="tts-skel-row" style="opacity:0.5;"></div>
+                    </div>
                 </div>
                 <!-- 行程足跡時間軸 -->
                 <div id="footprintBar"
                     style="display:none; margin-bottom:14px; background:linear-gradient(90deg,#0f2942,#1e3a5f); border-radius:8px; padding:12px 16px; border-left:4px solid #0ea5e9;">
-                    <div style="font-size:12px; color:#94a3b8; margin-bottom:6px;">🛣️ 當日行程足跡</div>
+                    <div style="font-size:12px; color:#94a3b8; margin-bottom:6px;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M4 19L8 5M16 5l4 14M12 6v2M12 11v2M12 16v2"/></svg> 當日行程足跡</div>
                     <div id="footprintContent" style="display:flex; flex-wrap:wrap; gap:4px; align-items:center;">
                     </div>
                 </div>
                 <!-- 車輛保養專用表單區 -->
                 <div id="maintFormArea"
                     style="display:none; background:#1e293b; padding:15px; border-radius:8px; margin-bottom:15px; border:1px solid #334155;">
-                    <h4 style="margin:0 0 10px 0; color:#cbd5e1;">🔧 新增保養紀錄</h4>
+                    <h4 style="margin:0 0 10px 0; color:#cbd5e1;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg> 新增保養紀錄</h4>
                     <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
                         <input type="date" id="maintDate"
                             style="padding:6px; border-radius:4px; border:1px solid #334155; background:#0f172a; color:white;">
@@ -3478,7 +3499,7 @@
                 </table>
                 <!-- 密碼驗證區 -->
                 <div id="settingAuthArea" style="display:none; text-align:center; padding:60px 40px;">
-                    <div style="font-size:20px; margin-bottom:20px;">🔐</div>
+                    <div style="font-size:20px; margin-bottom:20px;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
                     <div style="font-size:15px; margin-bottom:20px; color:#fbbf24;">此區域為高權限功能，請輸入管理員密碼：</div>
                     <input type="password" id="settingPwdInput"
                         style="padding:10px 15px; font-size:16px; border-radius:8px; background:#1e293b; color:white; border:1px solid #334155; width:200px;"
@@ -3501,7 +3522,7 @@
         <div id="pickCarBody"
             style="background:#1e293b; width:340px; border-radius:15px; padding:20px; border:1px solid #334155; box-shadow:0 20px 50px rgba(0,0,0,0.7);"
             onclick="event.stopPropagation()">
-            <h4 style="margin:0 0 15px; color:var(--accent);">⚡ 選擇指派車輛</h4>
+            <h4 style="margin:0 0 15px; color:var(--accent);"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> 選擇指派車輛</h4>
             <div id="pickCarList"></div>
             <button class="btn" style="width:100%; background:#334155; margin-top:10px;"
                 onclick="closePickCar()">取消</button>
@@ -3537,7 +3558,7 @@
                 <input id="appDialogInput" type="text" readonly style="width:100%; padding:10px 12px; background:#1e293b; border:1px solid #475569; border-radius:8px; color:#38bdf8; font-size:13px; font-family:monospace; box-sizing:border-box; outline:none;">
             </div>
             <div style="display:flex; justify-content:flex-end; gap:10px;">
-                <button id="appDialogCopyBtn" type="button" style="display:none; padding:8px 16px; background:#0284c7; color:white; border:none; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer;">📋 複製內容</button>
+                <button id="appDialogCopyBtn" type="button" style="display:none; padding:8px 16px; background:#0284c7; color:white; border:none; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg> 複製內容</button>
                 <button id="appDialogOkBtn" type="button" style="padding:8px 20px; background:#3b82f6; color:white; border:none; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer;">確認</button>
             </div>
         </div>
@@ -3739,7 +3760,7 @@
             document.getElementById('ocrStream').textContent = '── 所有單據辨識完成 ──';
             document.getElementById('scanTitle').textContent = '辨識完成';
             document.getElementById('scanSub').textContent = `共完成 ${aiScanTotal} 張，請確認資料後批次建立`;
-            document.getElementById('scanFile').textContent = '✅ 點擊「全部建立訂單」完成作業';
+            document.getElementById('scanFile').textContent = ' 點擊「全部建立訂單」完成作業';
             document.getElementById('completeBadge').style.display = 'block';
 
             // 延遲關閉
@@ -3793,7 +3814,7 @@
             showToast('正在準備儀表板...');
             google.script.run.withSuccessHandler(url => {
                 if (url) window.open(url + '?p=analytics', '_blank');
-                else showToast('❌ 無法獲取系統連結');
+                else showToast(' 無法獲取系統連結');
             }).getScriptUrl();
         }
 
@@ -3859,7 +3880,7 @@
         function toggleSymbols() {
             showBranchIcons = !showBranchIcons;
             renderMarkers();
-            showToast(showBranchIcons ? '✅ 已顯示分公司符號' : '👻 已隱藏分公司符號');
+            showToast(showBranchIcons ? ' 已顯示分公司符號' : ' 已隱藏分公司符號');
         }
 
         function toggleNightMode(isDark) {
@@ -3977,7 +3998,7 @@
 
             if (points.length < 2) {
                 if (futureTasks.length > 0) {
-                    showToast('📍 今日任務不足，自動開啟未來排程預覽');
+                    showToast(' 今日任務不足，自動開啟未來排程預覽');
                     if (!layerShowsTmr) toggleTmr();
                     selectCar(carName);
                     switchTab('itinerary');
@@ -4042,7 +4063,7 @@
             const sel = document.getElementById('sidebarFilterDriver');
             if (!sel) return;
             const current = sel.value;
-            let html = '<option value="all">👤 所有司機<\/option><option value="unassigned">🔴 未指派<\/option>';
+            let html = '<option value="all"> 所有司機<\/option><option value="unassigned"> 未指派<\/option>';
 
             // 從 carPositions 取得所有司機
             const drvs = carPositions.filter(p => !p.vehicle.includes('倉庫')).map(p => ({ id: p.vehicle, name: p.driver }));
@@ -4298,19 +4319,19 @@
             try { if (t) localStorage.setItem(ADMIN_TOKEN_KEY, t); else localStorage.removeItem(ADMIN_TOKEN_KEY); } catch (e) { }
             try { if (t) sessionStorage.setItem(ADMIN_TOKEN_KEY, t); else sessionStorage.removeItem(ADMIN_TOKEN_KEY); } catch (e) { }
         }
-        /** 後端回傳 🔒 AUTH_REQUIRED 時：清 token、回到登入畫面。回傳 true 代表已處理 */
+        /** 後端回傳  AUTH_REQUIRED 時：清 token、回到登入畫面。回傳 true 代表已處理 */
         function handleAuthError(msgOrErr) {
             const msg = String((msgOrErr && msgOrErr.message) || msgOrErr || '');
             if (msg.indexOf('AUTH_REQUIRED') === -1 && msg.indexOf('AUTH_FORBIDDEN') === -1) return false;
             // V43.0: 沒權限 (例如業務帳號只能看) → 提示就好，不要登出
             if (msg.indexOf('AUTH_FORBIDDEN') !== -1) {
                 const t0 = document.getElementById('toast');
-                if (t0) { t0.innerText = '🔒 ' + (msg.split('：')[1] || '權限不足'); t0.style.display = 'block'; setTimeout(() => { t0.style.display = 'none'; }, 3000); }
+                if (t0) { t0.innerText = ' ' + (msg.split('：')[1] || '權限不足'); t0.style.display = 'block'; setTimeout(() => { t0.style.display = 'none'; }, 3000); }
                 return true;
             }
             setAdminToken('');
             const t = document.getElementById('toast');
-            if (t) { t.innerText = '🔒 登入已逾時，請重新驗證'; t.style.display = 'block'; setTimeout(() => { t.style.display = 'none'; }, 3000); }
+            if (t) { t.innerText = ' 登入已逾時，請重新驗證'; t.style.display = 'block'; setTimeout(() => { t.style.display = 'none'; }, 3000); }
             showLoginOverlay();
             return true;
         }
@@ -4396,6 +4417,7 @@
             window.isDirty = false;
             window.lastClickedTaskId = null; // 追蹤最後點擊的任務 ID
             window.itineraryViewMode = 'driver'; // V36.7: 預設司機別檢視
+            window.showEmptyDrivers = false; // V43.63: 沒有訂單的司機預設不顯示
 
             // V36.6: ESC 鍵關閉所有彈窗
             document.addEventListener('keydown', (e) => {
@@ -4404,6 +4426,7 @@
                     if (typeof closeAiOcrModal === 'function') closeAiOcrModal();
                     if (typeof closeDispatchModal === 'function') closeDispatchModal();
                     if (typeof closePreview === 'function') closePreview();
+                    if (typeof closeSettingsModal === 'function') closeSettingsModal();
                     if (document.getElementById('imagePreviewModal')) document.getElementById('imagePreviewModal').style.display = 'none';
                     if (document.getElementById('ocrImagePreviewModal')) document.getElementById('ocrImagePreviewModal').style.display = 'none';
                     if (document.getElementById('driverDispatchModal')) document.getElementById('driverDispatchModal').remove();
@@ -4452,14 +4475,14 @@
             layerShowsTodayAM = !layerShowsTodayAM;
             document.getElementById('cmdAM').classList.toggle('active', layerShowsTodayAM);
             renderMarkers(); renderAllTasks();
-            showToast(layerShowsTodayAM ? '✅ 上午班次已顯示' : '🚫 上午班次已隱藏');
+            showToast(layerShowsTodayAM ? ' 上午班次已顯示' : ' 上午班次已隱藏');
         }
 
         function toggleTodayPM() {
             layerShowsTodayPM = !layerShowsTodayPM;
             document.getElementById('cmdPM').classList.toggle('active', layerShowsTodayPM);
             renderMarkers(); renderAllTasks(); renderVehicleSpace();
-            showToast(layerShowsTodayPM ? '✅ 下午班次已顯示' : '🚫 下午班次已隱藏');
+            showToast(layerShowsTodayPM ? ' 下午班次已顯示' : ' 下午班次已隱藏');
         }
 
         // V7.0: 快速切換今日開關 (連動 AM/PM)
@@ -4486,20 +4509,20 @@
             renderMarkers();
             renderAllTasks();
             renderVehicleSpace();
-            showToast((layerShowsTodayAM || layerShowsTodayPM) ? '📅 今日任務模式' : '📅 預覽明日行程模式');
+            showToast((layerShowsTodayAM || layerShowsTodayPM) ? ' 今日任務模式' : ' 預覽明日行程模式');
         }
 
         function toggleTmr() {
             layerShowsTmr = !layerShowsTmr;
             document.getElementById('cmdTmr').classList.toggle('active', layerShowsTmr);
             renderMarkers(); renderAllTasks(); renderVehicleSpace();
-            showToast(layerShowsTmr ? '✅ 未來行程已顯示' : '🚫 未來行程已隱藏');
+            showToast(layerShowsTmr ? ' 未來行程已顯示' : ' 未來行程已隱藏');
         }
 
         function toggleDayNight() {
             const isDark = !document.body.classList.contains('light-mode');
             toggleNightMode(!isDark);
-            showToast(isDark ? '🌞 切換日間模式' : '🌙 切換夜間模式');
+            showToast(isDark ? ' 切換日間模式' : ' 切換夜間模式');
         }
 
         function toggleLassoMode() {
@@ -4508,11 +4531,11 @@
             if (isMapLassoMode) {
                 btn.classList.add('active');
                 map.dragging.disable();
-                showToast('📐 進入地圖圈選模式');
+                showToast(' 進入地圖圈選模式');
             } else {
                 btn.classList.remove('active');
                 map.dragging.enable();
-                showToast('🤚 恢復地圖平移模式');
+                showToast(' 恢復地圖平移模式');
             }
         }
 
@@ -4522,7 +4545,7 @@
             const isHidden = panel.style.display === 'none';
             panel.style.display = isHidden ? 'flex' : 'none';
             document.getElementById('cmdFleet').classList.toggle('active', isHidden);
-            showToast(isHidden ? '🚛 車隊面板已顯示' : '🚛 車隊面板已隱藏');
+            showToast(isHidden ? ' 車隊面板已顯示' : ' 車隊面板已隱藏');
         }
 
         // V7.1: 修正與 DispatchSystem 的對接，定義通用切換函式
@@ -4532,14 +4555,14 @@
             } else if (typeof window.openDispatchModal_V3 === 'function') {
                 window.openDispatchModal_V3();
             } else {
-                showToast("🤖 派車引擎載入中，請稍候...");
+                showToast(" 派車引擎載入中，請稍候...");
                 console.warn("openDispatchModal_V3 is not defined yet.");
             }
         }
 
         function resetMapBase() {
             map.setView([25.04, 121.55], 11);
-            showToast('🎯 地圖已重置至台北');
+            showToast(' 地圖已重置至台北');
         }
 
         function startHeaderClock() {
@@ -4609,7 +4632,7 @@
             // V43.56: 背景分頁不輪詢；上一次請求還沒回來(45 秒內)不再疊加新請求，避免後端變慢時越堆越多
             if (!force && document.hidden) return;
             if (!force && window.__rdBusy && Date.now() - window.__rdBusy < 45000) return;
-            if (force) showToast("🔄 正在從試算表強制同步最新資料...");
+            if (force) showToast(" 正在從試算表強制同步最新資料...");
             if (!ATOKEN()) { showLoginOverlay(); return; }
             window.__rdBusy = Date.now();
 
@@ -4622,10 +4645,10 @@
                 allTasks = Array.isArray(res.tasks) ? res.tasks : [];
                 vehicles = Array.isArray(res.vehicles) ? res.vehicles : [];
                 carPositions = Array.isArray(res.vehiclePositions) ? res.vehiclePositions : [];
-                window.branchSalesMap = res.branchSalesMap || {}; // 📥 接收後端抓取的白名單業務對照圖
+                window.branchSalesMap = res.branchSalesMap || {}; //  接收後端抓取的白名單業務對照圖
                 updateDriverFilterList();
 
-                if (force) showToast("✅ 同步完成！");
+                if (force) showToast(" 同步完成！");
 
                 if (res.kpi) {
                     const k_o = document.getElementById('kpi-orders'); if (k_o) k_o.innerText = res.kpi.totalOrders;
@@ -4665,6 +4688,14 @@
             if (driverTab) driverTab.classList.toggle('active', mode === 'driver');
             if (branchTab) branchTab.classList.toggle('active', mode === 'branch');
             renderVehicleSpace();
+            initSortableItinerary();
+        }
+
+        // V43.63: 切換顯示／隱藏無行程司機
+        function toggleEmptyDrivers() {
+            window.showEmptyDrivers = !window.showEmptyDrivers;
+            renderVehicleSpace();
+            initSortableItinerary();
         }
 
         function renderVehicleSpace() {
@@ -4706,7 +4737,10 @@
                 }));
             }
 
-            container.innerHTML = renderGroups.map(group => {
+            let emptyDriverCount = 0;
+            let renderedRowCount = 0;
+
+            const rowsHTML = renderGroups.map(group => {
                 const isSelected = (selectedCar === group.id);
                 const carPos = (group.type === 'driver') ? carPositions.find(p => p.vehicle === group.id) : null;
                 const vehicleETAs = {};
@@ -4745,9 +4779,9 @@
                 let signalBadge = '';
                 if (group.type === 'driver' && pendingTasks.some(t => !t.date || t.date === dToday)) {
                     const sa = carPos ? carPosAge_(carPos, nowD) : { updTime: null };
-                    if (!sa.updTime || !sa.isToday) signalBadge = `<div style="font-size:10px; color:#fbbf24; margin-top:3px;" title="司機今天還沒打開 App 或沒開定位">📵 今天還沒定位<\/div>`;
-                    else if (sa.ageMin > ETA_MAX_AGE_MIN) signalBadge = `<div style="font-size:10px; color:#f87171; font-weight:900; margin-top:3px;" title="超過 ${ETA_MAX_AGE_MIN} 分鐘沒回報位置，到貨時間無法估算，建議聯絡司機">📵 ${sa.ageMin} 分沒定位<\/div>`;
-                    else if (sa.ageMin > 20) signalBadge = `<div style="font-size:10px; color:#94a3b8; margin-top:3px;" title="司機可能正在用 Google 地圖導航，到貨時間從最後回報時間推算">🕒 ${sa.ageMin} 分前定位<\/div>`;
+                    if (!sa.updTime || !sa.isToday) signalBadge = `<div style="font-size:10px; color:#fbbf24; margin-top:3px;" title="司機今天還沒打開 App 或沒開定位"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="2" y1="2" x2="22" y2="22"/><\/svg> 今天還沒定位<\/div>`;
+                    else if (sa.ageMin > ETA_MAX_AGE_MIN) signalBadge = `<div style="font-size:10px; color:#f87171; font-weight:900; margin-top:3px;" title="超過 ${ETA_MAX_AGE_MIN} 分鐘沒回報位置，到貨時間無法估算，建議聯絡司機"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="2" y1="2" x2="22" y2="22"/><\/svg> ${sa.ageMin} 分沒定位<\/div>`;
+                    else if (sa.ageMin > 20) signalBadge = `<div style="font-size:10px; color:#94a3b8; margin-top:3px;" title="司機可能正在用 Google 地圖導航，到貨時間從最後回報時間推算"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/><\/svg> ${sa.ageMin} 分前定位<\/div>`;
                 }
 
                 let itineraryHTML = "";
@@ -4836,7 +4870,7 @@
                     if (curDate === lastDate && visibleIdx > 0) {
                         // V41.20: 通往下一站的箭頭改成三段推進閃爍
                         itineraryHTML += isNextTarget
-                            ? `<span class="itin-arrow active"><i>›</i><i>›</i><i>›</i><\/span>`
+                            ? `<span class="itin-arrow active"><i>›<\/i><i>›<\/i><i>›<\/i><\/span>`
                             : `<span class="itin-arrow" style="margin:0 4px; opacity:0.3">→<\/span>`;
                     }
                     lastDate = curDate;
@@ -4897,8 +4931,10 @@
                     // 第三行時間 (以群組中第一筆為準)
                     let timeRow = '';
                     if (isDone) {
-                        const lastFinish = group.tasks.reduce((max, t) => (t.finishTime > max ? t.finishTime : max), '00:00');
-                        timeRow = `<div style="font-size:10px; color:#22c55e; font-weight:700; line-height:1.2;">✓ ${lastFinish}<\/div>`;
+                        const lastFinish = group.tasks.reduce((max, t) => ((t.finishTime && t.finishTime !== '00:00' && t.finishTime > max) ? t.finishTime : max), '');
+                        timeRow = `<div style="font-size:10px; color:#22c55e; font-weight:700; line-height:1.2;">✓ ${lastFinish || '已送達'}<\/div>`;
+                    } else if (isNextTarget && vehicleETAs[firstTask.id] === '已抵達') {
+                        timeRow = `<div style="font-size:10px; color:#22c55e; font-weight:900; line-height:1.2;">已抵達<\/div>`;
                     } else if (isNextTarget && carPos && carPos.startTime && carPos.targetAddr && (
                         group.tasks.some(t => {
                             if (t.address === carPos.targetAddr) return true;
@@ -4913,8 +4949,10 @@
                                 <span class="eta-blink-a" style="position:absolute; left:0; color:#38bdf8;">前往中<\/span>
                                 ${etaText ? `<span class="eta-blink-b" style="position:absolute; left:0; color:#f59e0b;">${etaText}<\/span>` : ''}
                             <\/div>`;
-                    } else if (isNextTarget && vehicleETAs[firstTask.id]) {
-                        timeRow = `<div style="font-size:10px; color:#f59e0b; font-weight:700; line-height:1.2;">${/^\d/.test(vehicleETAs[firstTask.id]) ? '約 ' : ''}${vehicleETAs[firstTask.id]}<\/div>`;
+                    } else if (vehicleETAs[firstTask.id]) {
+                        const etaColor = isNextTarget ? '#f59e0b' : '#94a3b8';
+                        const etaWeight = isNextTarget ? '700' : '600';
+                        timeRow = `<div style="font-size:10px; color:${etaColor}; font-weight:${etaWeight}; line-height:1.2;">${/^\d/.test(vehicleETAs[firstTask.id]) ? '約 ' : ''}${vehicleETAs[firstTask.id]}<\/div>`;
                     } else {
                         timeRow = `<div style="font-size:10px; color:#475569; line-height:1.2;">—<\/div>`;
                     }
@@ -4923,13 +4961,20 @@
                         `<div class="itinerary-point${isNextTarget ? ' next-target' : ''}" data-id="${escapeHTML(firstTask.id)}" style="flex-direction:column; align-items:flex-start; padding:4px 8px; min-width:64px; cursor:grab;"`,
                         ` onmouseover="hoverTask('${escapeHTML(firstTask.id)}')" onmouseout="unhoverTask('${escapeHTML(firstTask.id)}')"`,
                         ` onclick="event.stopPropagation(); itinPointClick('${escapeHTML(firstTask.id)}');" ondblclick="event.stopPropagation();"${custTitle ? ` title="${escapeHTML(custTitle)}"` : ''}>`,
-                        `<div style="font-size:11px; font-weight:900; line-height:1.3; ${isDone ? 'text-decoration:line-through; opacity:0.6;' : ''}">${branchesHTML}<span style="color:#e2e8f0; margin-left:4px;">${customersHTML}<\/span>${isBack ? ' <span style="font-size:10px; color:#f97316;" title="回鶯歌">🔙<\/span>' : ''}<\/div>`,
+                        `<div style="font-size:11px; font-weight:900; line-height:1.3; ${isDone ? 'text-decoration:line-through; opacity:0.6;' : ''}">${branchesHTML}<span style="color:#e2e8f0; margin-left:4px;">${customersHTML}<\/span>${isBack ? ' <span style="font-size:10px; color:#f97316;" title="回鶯歌"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/><\/svg><\/span>' : ''}<\/div>`,
                         `<div style="font-size:11px; color:#94a3b8; line-height:1.3; ${isDone ? 'text-decoration:line-through; opacity:0.6;' : ''}">${escapeHTML(road)}<\/div>`,
                         timeRow,
                         `<\/div>`
                     ].join('');
                 });
 
+                // V43.63: 司機模式下，無行程司機預設不顯示（除非已展開或為目前選取車輛）
+                if (group.type === 'driver' && !itineraryHTML) {
+                    emptyDriverCount++;
+                    if (!window.showEmptyDrivers && !isSelected) return '';
+                }
+
+                renderedRowCount++;
                 return [
                     `<div class="fleet-row ${isSelected ? 'active' : ''}" data-type="${group.type}" data-id="${escapeHTML(group.id)}" onclick="${group.type === 'driver' ? `driverRowClick('${escapeHTML(group.id)}')` : ''}">`,
                     `<div class="fleet-col-info" style="flex:0 0 100px;">`,
@@ -4943,18 +4988,27 @@
                     `<\/div>`
                 ].join('');
             }).join('');
+
+            let toggleEmptyHTML = '';
+            if (window.itineraryViewMode !== 'branch' && emptyDriverCount > 0) {
+                const toggleLabel = window.showEmptyDrivers
+                    ? `▲ 隱藏無行程司機 (${emptyDriverCount})`
+                    : `${renderedRowCount === 0 ? '目前無排程司機・' : ''}▼ 顯示無行程司機 (${emptyDriverCount})`;
+                toggleEmptyHTML = `<div class="empty-drivers-toggle" onclick="toggleEmptyDrivers()" style="display:flex; align-items:center; justify-content:center; gap:6px; padding:6px 16px; font-size:11px; color:#64748b; cursor:pointer; user-select:none; transition:0.15s;" onmouseover="this.style.color='#cbd5e1'; this.style.background='rgba(255,255,255,0.03)'" onmouseout="this.style.color='#64748b'; this.style.background='transparent'">${toggleLabel}<\/div>`;
+            }
+            container.innerHTML = rowsHTML + toggleEmptyHTML;
         }
 
         // V6.5: 複製司機專屬登入連結 (管理端功能)
         function copyDriverLink(name) {
             if (!name) return;
-            showToast(`⚙️ 正在產生 ${name} 的專屬連結...`);
+            showToast(` 正在產生 ${name} 的專屬連結...`);
             google.script.run
                 .withSuccessHandler(res => {
                     if (res && res.paramUrl) {
                         if (navigator.clipboard && navigator.clipboard.writeText) {
                             navigator.clipboard.writeText(res.paramUrl)
-                                .then(() => showToast(`✅ 已複製 ${name} 的連結！`))
+                                .then(() => showToast(` 已複製 ${name} 的連結！`))
                                 .catch(() => {
                                     showAppPrompt(`請複製下方 ${name} 的專屬連結：`, res.paramUrl);
                                 });
@@ -4962,10 +5016,10 @@
                             showAppPrompt(`請複製下方 ${name} 的專屬連結：`, res.paramUrl);
                         }
                     } else if (res && res.error) {
-                        showAppAlert("產生失敗: " + res.error, "❌ 錯誤");
+                        showAppAlert("產生失敗: " + res.error, " 錯誤");
                     }
                 })
-                .withFailureHandler(err => showAppAlert("系統錯誤: " + err, "❌ 系統錯誤"))
+                .withFailureHandler(err => showAppAlert("系統錯誤: " + err, " 系統錯誤"))
                 .generateParamUrlForDriver(name, ATOKEN());
         }
 
@@ -5000,23 +5054,23 @@
                 };
             });
 
-            showToast(`🔄 正在更新 ${vehicleName} 的行程順序...`);
+            showToast(` 正在更新 ${vehicleName} 的行程順序...`);
             google.script.run
                 .withSuccessHandler(res => {
-                    showToast(`✅ 順序已更新！`);
+                    showToast(` 順序已更新！`);
                     // 局部更新本地資料以防萬一
                     newSeqData.forEach(d => {
                         const t = allTasks.find(tk => String(tk.id) === String(d.id));
                         if (t) t.seq = d.seq;
                     });
                 })
-                .withFailureHandler(err => showToast(`❌ 更新失敗: ${err.message}`))
+                .withFailureHandler(err => showToast(` 更新失敗: ${err.message}`))
                 .adminUpdateSequence_V11(newSeqData, vehicleName, ATOKEN());
         }
 
         function selectCar(name, opts) {
             if (window.isDirty) {
-                showToast("⚠️ 尚有未儲存的排序，請先儲存或重新載入");
+                showToast(" 尚有未儲存的排序，請先儲存或重新載入");
                 return;
             }
             // V41.22: 「再點同一列 = 取消選取」改由呼叫端明確告知 (setTimeout 內沒有全域 event)
@@ -5136,7 +5190,7 @@
                 routeLine = L.polyline(road, { color: color, weight: 5, opacity: 0.85 }).addTo(map);
                 const totalMin = Math.round((json.routes[0].duration || 0) / 60);
                 const totalKm = ((json.routes[0].distance || 0) / 1000).toFixed(1);
-                if (totalMin) showToast(`🛣️ ${carName} 剩餘路線 ${totalKm} km，約 ${totalMin} 分鐘 (不含卸貨)`);
+                if (totalMin) showToast(` ${carName} 剩餘路線 ${totalKm} km，約 ${totalMin} 分鐘 (不含卸貨)`);
             } catch (e) {
                 console.warn('OSRM 路線取得失敗，維持直線:', e.message);
             }
@@ -5394,7 +5448,7 @@
                 }
 
                 if (e) { mouseX = e.clientX || mouseX; mouseY = e.clientY || mouseY; }
-                showToast('📍 再次點擊執行派車');
+                showToast(' 再次點擊執行派車');
                 return;
             }
 
@@ -5430,17 +5484,17 @@
             const maxWeight = parseFloat(v.capacity) || 0;
 
             if (maxWeight > 0 && currentLoad + taskWeight > maxWeight) {
-                showAppAlert(`🚛 車輛耐重：${maxWeight} kg\n📦 目前已載：${currentLoad.toFixed(0)} kg\n➕ 此單重量：${taskWeight} kg\n\n⚠️ 總重達 ${(currentLoad + taskWeight).toFixed(0)} kg，已超重！`, "❌ 指派失敗：超過防呆載重限制！");
+                showAppAlert(` 車輛耐重：${maxWeight} kg\n 目前已載：${currentLoad.toFixed(0)} kg\n➕ 此單重量：${taskWeight} kg\n\n 總重達 ${(currentLoad + taskWeight).toFixed(0)} kg，已超重！`, " 指派失敗：超過防呆載重限制！");
                 return;
             }
 
             const drvName = v.driver;
             showActionBubble(
-                `<b>⚠️ 任務指派<\/b><br>確定要將 <span style="color:var(--accent)">${escapeHTML(id)}<\/span><br>指派給 <span style="color:var(--accent)">👤 ${escapeHTML(drvName)}<\/span> 嗎？`,
+                `<b><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/><\/svg> 任務指派<\/b><br>確定要將 <span style="color:var(--accent)">${escapeHTML(id)}<\/span><br>指派給 <span style="color:var(--accent)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/><\/svg> ${escapeHTML(drvName)}<\/span> 嗎？`,
                 () => {
                     showToast(`指派中...`);
                     google.script.run
-                        .withFailureHandler(err => showToast("❌ 錯誤: " + err.message))
+                        .withFailureHandler(err => showToast(" 錯誤: " + err.message))
                         .withSuccessHandler(res => {
                             showToast(res);
                             refreshData();
@@ -5460,11 +5514,11 @@
             // Weight check removed as per user request.
 
             showActionBubble(
-                `<b>⚠️ 轉單確認<\/b><br>此單目前屬於 👤 ${escapeHTML(orgDrvName)}<br>確定要轉交給 <span style="color:var(--accent)">👤 ${escapeHTML(targetDrvName)}<\/span> 嗎？`,
+                `<b><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/><\/svg> 轉單確認<\/b><br>此單目前屬於 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/><\/svg> ${escapeHTML(orgDrvName)}<br>確定要轉交給 <span style="color:var(--accent)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/><\/svg> ${escapeHTML(targetDrvName)}<\/span> 嗎？`,
                 () => {
                     showToast(`轉單中... ${targetDrvName}`);
                     google.script.run
-                        .withFailureHandler(err => showToast("❌ 錯誤: " + err.message))
+                        .withFailureHandler(err => showToast(" 錯誤: " + err.message))
                         .withSuccessHandler(res => {
                             showToast(res);
                             refreshData();
@@ -5496,7 +5550,7 @@
                     return `<button class="btn" style="margin-bottom:8px; display:block; width:100%; background:#0f172a; border:1px solid ${getCarColor(v.name)}; color:#fff; text-align:left; padding:12px; border-radius:8px;" onclick="closePickCar(); openDispatchConfirm('${id}', '${v.name}');">
                         <div style="display:flex; justify-content:space-between; align-items:flex-start;">
                             <div style="display:flex; flex-direction:column; align-items:flex-start;">
-                                <span style="font-size:16px;"><b style="color:${getCarColor(v.name)}">👤 ${escapeHTML(v.driver)}<\/b> <span style="font-size:13px; color:#94a3b8; margin-left:4px;">(${allTasks.filter(t => t.vehicle === v.name && t.status !== '已完成').length}單)<\/span><\/span>
+                                <span style="font-size:16px;"><b style="color:${getCarColor(v.name)}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/><\/svg> ${escapeHTML(v.driver)}<\/b> <span style="font-size:13px; color:#94a3b8; margin-left:4px;">(${allTasks.filter(t => t.vehicle === v.name && t.status !== '已完成').length}單)<\/span><\/span>
                                 <span style="font-size:12px; color:#94a3b8; margin-top:4px;">${escapeHTML(v.name)}<\/span>
                             <\/div>
                             <div style="display:flex; flex-direction:column; align-items:flex-end;">
@@ -5528,10 +5582,10 @@
                 const roadDisplay = targetAddr ? `<br><span style="color:#25d366">➡ 正前往：${formatRoad(targetAddr)}<\/span>` : '';
 
                 google.script.run.withSuccessHandler(eta => {
-                    showETABubble(`<b>🚛 任務詳情<\/b><br>單號：${id}<br>司機：${drvName}${roadDisplay}<br><span style="color:var(--accent)">🏁 到達時間：${eta}<\/span>`);
+                    showETABubble(`<b><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/><\/svg> 任務詳情<\/b><br>單號：${id}<br>司機：${drvName}${roadDisplay}<br><span style="color:var(--accent)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/><\/svg> 到達時間：${eta}<\/span>`);
                 }).calculateSimpleETA(pos.lat, pos.lng, task.lat, task.lng, ATOKEN());
             } else {
-                showETABubble(`<b>🚛 任務詳情<\/b><br>單號：${id}<br>司機：${drvName}<br>狀態：${task.status}`);
+                showETABubble(`<b><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/><\/svg> 任務詳情<\/b><br>單號：${id}<br>司機：${drvName}<br>狀態：${task.status}`);
             }
         }
 
@@ -5542,9 +5596,9 @@
             showToast('取消指派中...');
             const t = allTasks.find(x => x.id === id);
             const branch = t ? t.branch : "";
-            if (!branch) { showToast("❌ 無法取得分公司資訊，取消失敗"); return; }
+            if (!branch) { showToast(" 無法取得分公司資訊，取消失敗"); return; }
             google.script.run
-                .withFailureHandler(err => showToast("❌ 取消失敗: " + err.message))
+                .withFailureHandler(err => showToast(" 取消失敗: " + err.message))
                 .withSuccessHandler(res => {
                     showToast(res);
                     refreshData();
@@ -5558,7 +5612,7 @@
             const t = allTasks.find(x => x.id === id);
             const branch = t ? t.branch : "";
             google.script.run
-                .withFailureHandler(err => showToast("❌ 刪除失敗: " + err.message))
+                .withFailureHandler(err => showToast(" 刪除失敗: " + err.message))
                 .withSuccessHandler(res => {
                     showToast(res);
                     refreshData();
@@ -5659,7 +5713,7 @@
                     // 已經過了預估到達時間 (人應該在卸貨)，下一段最早也只能從現在出發
                     departAt = Math.max(now.getTime(), arrival + SERVICE_MIN * 60000);
                 }
-                out[t.id] = arrival < now.getTime() - 60000 ? '應已抵達' : fmt(new Date(arrival));
+                out[t.id] = arrival < now.getTime() - 60000 ? '已抵達' : fmt(new Date(arrival));
                 prevArrival = arrival;
                 lat = t.lat; lng = t.lng;
             });
@@ -5717,7 +5771,7 @@
                     setTimeout(() => icon.style.filter = '', 1500);
                 }
             } else {
-                showToast("ℹ️ 此站尚無座標，無法在地圖定位");
+                showToast("ℹ 此站尚無座標，無法在地圖定位");
             }
         }
         function handleItineraryClick(id) { itinPointClick(id); } // 舊呼叫點相容
@@ -5734,11 +5788,11 @@
         }
         function focusDriverOnMap(vehicle) {
             const pos = carPositions.find(p => p.vehicle === vehicle && p.lat && p.lng);
-            if (!pos) { showToast("ℹ️ 目前沒有這台車的定位訊號"); return; }
+            if (!pos) { showToast("ℹ 目前沒有這台車的定位訊號"); return; }
             if (selectedCar !== vehicle) selectCar(vehicle);
             map.flyTo([pos.lat, pos.lng], 15, { duration: 0.8 });
             const drv = getDriverName(vehicle);
-            showToast(`📍 ${drv !== vehicle ? drv + ' (' + vehicle + ')' : vehicle}${pos.targetAddr ? ' → ' + formatRoad(pos.targetAddr) : ''}`);
+            showToast(` ${drv !== vehicle ? drv + ' (' + vehicle + ')' : vehicle}${pos.targetAddr ? ' → ' + formatRoad(pos.targetAddr) : ''}`);
         }
 
         // V37.20: 統一轉換 Google Drive 網址為 lh3 格式，確保 <img> 可正常載入
@@ -5785,7 +5839,7 @@
                 dateStr = d.getFullYear() + '/' + String(d.getMonth()+1).padStart(2,'0') + '/' + String(d.getDate()).padStart(2,'0');
             }
             const branchLabel = (!branch || branch === '全部') ? '全部分公司' : branch;
-            showToast('📦 整理中：' + branchLabel + '，請稍候…');
+            showToast(' 整理中：' + branchLabel + '，請稍候…');
             google.script.run
                 .withSuccessHandler(function(res) {
                     if (res && res.success) {
@@ -5795,17 +5849,17 @@
                         card.id = 'batchDlCard';
                         card.style.cssText = 'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#1e293b;border:2px solid #fbbf24;color:#f8fafc;padding:14px 20px;border-radius:12px;z-index:99999;font-size:13px;font-weight:700;max-width:90%;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,0.6);';
                         card.innerHTML =
-                            '<div style="color:#fbbf24;font-size:15px;margin-bottom:8px;">📁 ' + res.folderName + '（共 ' + res.count + ' 張）<\/div>' +
+                            '<div style="color:#fbbf24;font-size:15px;margin-bottom:8px;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><\/svg> ' + res.folderName + '（共 ' + res.count + ' 張）<\/div>' +
                             '<a href="' + res.folderUrl + '" target="_blank" style="display:inline-block;background:#fbbf24;color:#0f172a;padding:8px 22px;border-radius:8px;text-decoration:none;font-weight:900;margin-right:8px;">開啟 Drive 資料夾<\/a>' +
                             '<span onclick="document.getElementById(\'batchDlCard\').remove()" style="cursor:pointer;color:#94a3b8;font-size:20px;vertical-align:middle;">✕<\/span>' +
                             '<div style="font-size:11px;color:#94a3b8;margin-top:8px;">在資料夾內選取全部 → 右鍵下載，即可取得 ZIP<\/div>';
                         document.body.appendChild(card);
                     } else {
-                        showToast('⚠️ ' + (res ? res.error : '打包失敗'));
+                        showToast(' ' + (res ? res.error : '打包失敗'));
                     }
                 })
                 .withFailureHandler(function(err) {
-                    showToast('❌ 打包失敗: ' + String(err));
+                    showToast(' 打包失敗: ' + String(err));
                 })
                 .createTodaySignPhotoZip(dateStr, branch || '全部', ATOKEN());
         }
@@ -5817,9 +5871,9 @@
             window.hideFinishedTasks = !window.hideFinishedTasks;
             const btn = document.getElementById('cmdHideDone');
             if (btn) btn.classList.toggle('active', window.hideFinishedTasks);
-            showToast(window.hideFinishedTasks ? "👻 已隱藏已完成點位" : "✅ 已顯示所有點位");
+            showToast(window.hideFinishedTasks ? " 已隱藏已完成點位" : " 已顯示所有點位");
 
-            // ⚡️ V15.0: 強制刷新所有圖層
+            //  V15.0: 強制刷新所有圖層
             renderMarkers();
         }
 
@@ -5893,8 +5947,8 @@
                 });
 
                 let tooltipText = t.customer;
-                if (t.size) tooltipText += ` | 📐 ${t.size}`;
-                if (t.boxes) tooltipText += ` | 📦 ${t.boxes}`;
+                if (t.size) tooltipText += ` |  ${t.size}`;
+                if (t.boxes) tooltipText += ` |  ${t.boxes}`;
 
                 const m = L.marker([t.lat, t.lng], { icon: triangleIcon })
                     .bindTooltip(tooltipText, { permanent: false, direction: 'top' })
@@ -5977,12 +6031,12 @@
                     // V42.59: 超過 60 分鐘沒定位 → 不再估時間，改成紅字提醒主管聯絡司機
                     const lost = ageMin > ETA_MAX_AGE_MIN;
                     let etaMin = null;
-                    // Google 回傳的分鐘數是「從回報位置出發」算的，要扣掉已經過去的時間
-                    if (navT && p.targetPreciseMin !== null && p.targetPreciseMin !== undefined) etaMin = Number(p.targetPreciseMin) - ageMin;
+                    // Google 回傳的分鐘數是「從回報位置出發」算的，要扣掉已經過去的時間（V43.75: 排除空字串避免 Number('')=0 覆蓋 GPS 距離估算）
+                    if (navT && p.targetPreciseMin !== null && p.targetPreciseMin !== undefined && p.targetPreciseMin !== '' && !isNaN(Number(p.targetPreciseMin))) etaMin = Number(p.targetPreciseMin) - ageMin;
                     else if (nextT && nextT.lat && nextT.lng && !stale) etaMin = Math.round((getDistance_V24(p.lat, p.lng, nextT.lat, nextT.lng) / 35) * 60);
                     const nextRoad = navT ? formatRoad(p.targetAddr) : (nextT ? formatRoad(nextT.address) : '');
                     const etaHtml = (lost || etaMin === null) ? ''
-                        : etaMin > 0 ? ` <b style="color:#fbbf24;">${etaMin}分<\/b>` : ' <b style="color:#22c55e;">應已抵達<\/b>';
+                        : etaMin > 0 ? ` <b style="color:#fbbf24;">${etaMin}分<\/b>` : ' <b style="color:#22c55e;">已抵達<\/b>';
                     const nextLine = nextRoad
                         ? `<span style="color:#38bdf8;">→ ${escapeHTML(nextRoad)}<\/span>${etaHtml}`
                         : (stopsAll.size && doneCnt >= stopsAll.size ? '<span style="color:#22c55e;">✓ 今日完成<\/span>' : '<span style="color:#64748b;">待出發<\/span>');
@@ -5991,7 +6045,7 @@
                         html: `<div class="car-card${stale ? ' stale' : ''}" style="border-color:${carColor}; ${cardOffsetStyle}">
                                  <div class="car-card-name"><span class="car-card-dot" style="background:${carColor}; box-shadow:0 0 8px ${carColor};"><\/span>${escapeHTML(driverName)} <span class="car-card-prog" title="已完成站數 / 總站數 (同地點多單算一站)">${doneCnt}/${stopsAll.size}<\/span><\/div>
                                  <div class="car-card-next">${nextLine}<\/div>
-                                 ${lost ? `<div class="car-card-age" style="color:#f87171;font-weight:900;">📵 ${ageMin} 分鐘沒定位<\/div>` : stale ? `<div class="car-card-age">最後回報 ${ageMin} 分前<\/div>` : ''}
+                                 ${lost ? `<div class="car-card-age" style="color:#f87171;font-weight:900;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="2" y1="2" x2="22" y2="22"/><\/svg> ${ageMin} 分鐘沒定位<\/div>` : stale ? `<div class="car-card-age">最後回報 ${ageMin} 分前<\/div>` : ''}
                                <\/div>
                                <div class="glowing-dot${stale ? ' stale' : ''}" style="background:${carColor}; box-shadow:0 0 20px ${carColor}"><\/div>`,
                         iconSize: [14, 14], iconAnchor: [7, 7]
@@ -6011,12 +6065,12 @@
                         let etaInfo = "";
 
                         // V36.9: 增加最後更新時間與 ETA 對位邏輯
-                        const updateDesc = p.lastUpdate ? `<div style="margin-top:8px; border-top: 1px solid rgba(255,255,255,0.1); padding-top:8px; color:#94a3b8; font-size:12px;">💡 訊號更新：${p.lastUpdate}<\/div>` : "";
+                        const updateDesc = p.lastUpdate ? `<div style="margin-top:8px; border-top: 1px solid rgba(255,255,255,0.1); padding-top:8px; color:#94a3b8; font-size:12px;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.74V17h8v-2.26A7 7 0 0 0 12 2z"/><\/svg> 訊號更新：${p.lastUpdate}<\/div>` : "";
 
                         if (p.targetAddr) {
                             targetActionDesc = `正前往：${formatRoad(p.targetAddr)}`;
 
-                            // ⚡️ V5.6.9: 直接從任務資料中抓取「發車時間（打卡）」
+                            //  V5.6.9: 直接從任務資料中抓取「發車時間（打卡）」
                             const driverTasks = allTasks.filter(t => t.vehicle === p.vehicle && t.departureTime);
                             const firstTask = driverTasks.length > 0 ? driverTasks[0] : null;
                             const clockInTime = firstTask ? firstTask.departureTime : "";
@@ -6027,24 +6081,24 @@
                                 if (displayTime.includes('1899')) displayTime = "等待中";
 
                                 etaInfo = `<div style="margin-top:10px; padding:10px; background:rgba(34, 197, 94, 0.15); border:2px solid var(--green); border-radius:10px; text-align:center;">
-                                    <div style="color:var(--green); font-size:14px; font-weight:800;">⏱️ 發車打卡時間<\/div>
-                                    <div style="color:#fff; font-size:24px; font-weight:900; margin:4px 0;">🕰️ ${displayTime}<\/div>
+                                    <div style="color:var(--green); font-size:14px; font-weight:800;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/><\/svg> 發車打卡時間<\/div>
+                                    <div style="color:#fff; font-size:24px; font-weight:900; margin:4px 0;"> ${displayTime}<\/div>
                                 <\/div>`;
                             } else {
                                 etaInfo = `<div style="margin-top:10px; padding:8px; background:rgba(255, 255, 255, 0.05); border:1px solid rgba(255,255,255,0.2); border-radius:10px; text-align:center; color:#94a3b8;">
-                                    ⌛ 尚未看到發車打卡紀錄
+                                     尚未看到發車打卡紀錄
                                 <\/div>`;
                             }
                         } else if (nextTaskToday) {
                             targetActionDesc = `預計往：${formatRoad(nextTaskToday.address)}`;
                         } else {
-                            targetActionDesc = `<span style="color:var(--accent); font-weight:bold;">✨ 今日行程已結案<\/span>`;
+                            targetActionDesc = `<span style="color:var(--accent); font-weight:bold;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/><\/svg> 今日行程已結案<\/span>`;
                             if (firstTaskTmr) {
-                                targetActionDesc += `<br><small style="color:#94a3b8; font-size:11px;">📅 明日首站：${formatRoad(firstTaskTmr.address)} (${firstTaskTmr.timeSlot || "全天"})<\/small>`;
+                                targetActionDesc += `<br><small style="color:#94a3b8; font-size:11px;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><\/svg> 明日首站：${formatRoad(firstTaskTmr.address)} (${firstTaskTmr.timeSlot || "全天"})<\/small>`;
                             }
                         }
 
-                        showETABubble(`<div style="line-height:1.6;"><b>🚚 車輛：${p.vehicle}<\/b><br>司機：${driverName}<br>${targetActionDesc}${etaInfo}${updateDesc}<\/div>`);
+                        showETABubble(`<div style="line-height:1.6;"><b><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/><\/svg> 車輛：${p.vehicle}<\/b><br>司機：${driverName}<br>${targetActionDesc}${etaInfo}${updateDesc}<\/div>`);
                     });
                     m.__vehicle = p.vehicle;
                     if (selectedCar && p.vehicle === selectedCar) {
@@ -6066,15 +6120,15 @@
 
 
         function doDispatch() {
-            if (!selectedCar) return showToast("⚠️ 請先挑選車輛");
+            if (!selectedCar) return showToast(" 請先挑選車輛");
             const checks = Array.from(document.querySelectorAll('input[name="tCheck"]:checked'));
             // P1: 批次指派也加入狀態快照，供樂觀鎖檢查
             const tasksData = checks.map(c => {
                 const t = allTasks.find(x => x.id === c.value);
                 return { id: c.value, branch: t ? t.branch : "", v: t ? (t.vehicle || "") : "", s: t ? t.status : "", r: t ? t.rowIndex : -1 };
             });
-            if (tasksData.some(tk => !tk.branch)) return showAppAlert("有勾選單據缺少分公司資訊，請重整頁面後再試。", "❌ 錯誤");
-            if (tasksData.length === 0) return showToast("⚠️ 請勾選任務");
+            if (tasksData.some(tk => !tk.branch)) return showAppAlert("有勾選單據缺少分公司資訊，請重整頁面後再試。", " 錯誤");
+            if (tasksData.length === 0) return showToast(" 請勾選任務");
 
             // 批次超重檢查 (V11.12.3)
             const v = vehicles.find(vh => vh.name === selectedCar);
@@ -6084,16 +6138,16 @@
 
             let overWeightWarning = "";
             if (maxWeight > 0 && currentLoad + taskWeight > maxWeight) {
-                overWeightWarning = `<div style="color:#ef4444; font-weight:bold; margin:10px 0; padding:8px; background:rgba(239,68,68,0.1); border-radius:8px;">⚠️ 警報：載重超過上限！<br><small>車輛耐重：${maxWeight} kg | 目前已載：${currentLoad.toFixed(0)} kg | 欲加：${taskWeight.toFixed(0)} kg<\/small><\/div>`;
+                overWeightWarning = `<div style="color:#ef4444; font-weight:bold; margin:10px 0; padding:8px; background:rgba(239,68,68,0.1); border-radius:8px;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/><\/svg> 警報：載重超過上限！<br><small>車輛耐重：${maxWeight} kg | 目前已載：${currentLoad.toFixed(0)} kg | 欲加：${taskWeight.toFixed(0)} kg<\/small><\/div>`;
             }
 
             const drvName = getDriverName(selectedCar);
             showActionBubble(
-                `${overWeightWarning}確定要將勾選的 <b>${checks.length}<\/b> 張訂單<br>批次指派給 <span style="color:var(--accent)">👤 ${escapeHTML(drvName)}<\/span> 嗎？`,
+                `${overWeightWarning}確定要將勾選的 <b>${checks.length}<\/b> 張訂單<br>批次指派給 <span style="color:var(--accent)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/><\/svg> ${escapeHTML(drvName)}<\/span> 嗎？`,
                 () => {
                     showToast(`批次指派中...`);
                     google.script.run
-                        .withFailureHandler(err => showToast("❌ 指派失敗: " + err.message))
+                        .withFailureHandler(err => showToast(" 指派失敗: " + err.message))
                         .withSuccessHandler(res => {
                             document.querySelectorAll('input[name="tCheck"]:checked').forEach(c => c.checked = false);
                             updateStats();
@@ -6110,7 +6164,7 @@
             });
             setLoading(true);
             google.script.run
-                .withFailureHandler(err => { setLoading(false); showToast("❌ 排序失敗: " + err.message); })
+                .withFailureHandler(err => { setLoading(false); showToast(" 排序失敗: " + err.message); })
                 .withSuccessHandler(res => {
                     setLoading(false);
                     showToast(res);
@@ -6228,11 +6282,11 @@
             };
 
             if (!data.customer || !data.address) {
-                showToast("⚠️ 請填入客戶名稱與送貨地址");
+                showToast(" 請填入客戶名稱與送貨地址");
                 return;
             }
 
-            // 🌟 進入提交動畫狀態
+            //  進入提交動畫狀態
             const originalHTML = btn.innerHTML;
             const originalBg = btn.style.background;
             btn.disabled = true;
@@ -6243,14 +6297,14 @@
                     // 復原按鈕
                     btn.disabled = false;
                     btn.innerHTML = originalHTML;
-                    showToast("❌ 新增失敗: " + err.message);
+                    showToast(" 新增失敗: " + err.message);
                 })
                 .withSuccessHandler(res => {
-                    // 🎯 成功動畫演繹：切換按鈕為綠色勾勾
+                    //  成功動畫演繹：切換按鈕為綠色勾勾
                     btn.style.background = "#22c55e";
                     btn.style.borderColor = "#22c55e";
                     btn.style.boxShadow = "0 0 15px rgba(34,197,94,0.5)";
-                    btn.innerHTML = '<span style="font-weight:bold;">✅ 發布成功<\/span>';
+                    btn.innerHTML = '<span style="font-weight:bold;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/><\/svg> 發布成功<\/span>';
 
                     // 僅在背景執行 Toast
                     showToast(res);
@@ -6302,7 +6356,7 @@
             if (tSalesSel) tSalesSel.value = "";
         }
 
-        // 🌟 動態依分公司填充業務選單 (後端 branchSalesMap 只含白名單身分類型=業務；增強型模糊比對)
+        //  動態依分公司填充業務選單 (後端 branchSalesMap 只含白名單身分類型=業務；增強型模糊比對)
         function updateSalesAssignDropdown() {
             const branch = document.getElementById('tBranch').value;
             const sel = document.getElementById('tSalesAssign');
@@ -6434,10 +6488,10 @@
             btn.disabled = true; btn.style.opacity = 0.6; txt.textContent = '辨識中…';
             setTScanInfo('辨識中，請稍候…', '#38bdf8');
             const reader = new FileReader();
-            reader.onerror = () => { done(); setTScanInfo('❌ 讀取圖片失敗', '#ef4444'); };
+            reader.onerror = () => { done(); setTScanInfo(' 讀取圖片失敗', '#ef4444'); };
             reader.onload = function (evt) {
                 const img = new Image();
-                img.onerror = () => { done(); setTScanInfo('❌ 圖片格式無法辨識', '#ef4444'); };
+                img.onerror = () => { done(); setTScanInfo(' 圖片格式無法辨識', '#ef4444'); };
                 img.onload = function () {
                     const canvas = document.createElement('canvas');
                     let w = img.width, h = img.height;
@@ -6455,7 +6509,7 @@
                             done();
                             if (!res || !res.success) {
                                 const msg = (res && res.error) || '辨識失敗';
-                                setTScanInfo('❌ ' + msg, '#ef4444'); showToast('❌ 辨識失敗: ' + msg);
+                                setTScanInfo(' ' + msg, '#ef4444'); showToast(' 辨識失敗: ' + msg);
                                 return;
                             }
                             _tScanImg = scanDataUrl;
@@ -6463,7 +6517,7 @@
                         })
                         .withFailureHandler(err => {
                             done();
-                            setTScanInfo('❌ 伺服器通訊錯誤', '#ef4444'); showToast('❌ 伺服器通訊錯誤: ' + (err && err.message ? err.message : err));
+                            setTScanInfo(' 伺服器通訊錯誤', '#ef4444'); showToast(' 伺服器通訊錯誤: ' + (err && err.message ? err.message : err));
                         })
                         .processVisionOcr_Backend(b64, document.getElementById('tBranch').value, ATOKEN());
                 };
@@ -6573,7 +6627,7 @@
         function showAppAlert(msg, title) {
             const overlay = document.getElementById('appDialogOverlay');
             if (!overlay) { showToast(msg); return; }
-            document.getElementById('appDialogTitle').innerText = title || '⚠️ 系統提示';
+            document.getElementById('appDialogTitle').innerText = title || ' 系統提示';
             document.getElementById('appDialogText').innerText = msg;
             document.getElementById('appDialogInputWrap').style.display = 'none';
             document.getElementById('appDialogCopyBtn').style.display = 'none';
@@ -6584,7 +6638,7 @@
         function showAppPrompt(msg, defaultVal, title) {
             const overlay = document.getElementById('appDialogOverlay');
             if (!overlay) { showToast(msg); return; }
-            document.getElementById('appDialogTitle').innerText = title || '📋 專屬連結';
+            document.getElementById('appDialogTitle').innerText = title || ' 專屬連結';
             document.getElementById('appDialogText').innerText = msg;
             const inpWrap = document.getElementById('appDialogInputWrap');
             const inp = document.getElementById('appDialogInput');
@@ -6596,10 +6650,10 @@
             copyBtn.onclick = () => {
                 inp.select();
                 if (navigator.clipboard && navigator.clipboard.writeText) {
-                    navigator.clipboard.writeText(inp.value).then(() => showToast('✅ 已複製到剪貼簿！'));
+                    navigator.clipboard.writeText(inp.value).then(() => showToast(' 已複製到剪貼簿！'));
                 } else {
                     document.execCommand('copy');
-                    showToast('✅ 已複製到剪貼簿！');
+                    showToast(' 已複製到剪貼簿！');
                 }
             };
             document.getElementById('appDialogOkBtn').onclick = () => { overlay.style.display = 'none'; };
@@ -6626,7 +6680,7 @@
             const btn = document.getElementById('aiModeBtn');
             if (btn) btn.classList.toggle('active', aiMode);
             if (aiMode) {
-                showToast('🤖 AI 規劃模式已開啟，建議分配已標示於訂單清單');
+                showToast(' AI 規劃模式已開啟，建議分配已標示於訂單清單');
                 loadDispatchHabits(applyAISuggestion);
             } else {
                 document.querySelectorAll('.ai-suggest').forEach(el => {
@@ -6689,7 +6743,7 @@
         function applyAISuggestion() {
             if (!aiMode || vehicles.length === 0) return;
             const unassigned = allTasks.filter(t => !t.vehicle && t.lat && t.lng);
-            if (unassigned.length === 0) { showToast('✅ 所有訂單已指派'); return; }
+            if (unassigned.length === 0) { showToast(' 所有訂單已指派'); return; }
 
             // Step 1: 計算需要的司機數 (依總重量 ÷ 平均載重)
             const totalWeight = unassigned.reduce((s, t) => s + (parseFloat(t.weight) || 0), 0);
@@ -6818,10 +6872,10 @@
                 const dispatchBar = document.querySelector('.dispatch-bar');
                 dispatchBar.insertAdjacentHTML('afterbegin', `
                     <button id="aiApplyBtn" class="btn" style="width:100%; background:var(--ai-accent); color:white; margin-bottom:10px; font-weight:bold;" onclick="applyAllAI()">
-                        ✅ 採用 AI 建議 — 一鍵全部指派
+                         採用 AI 建議 — 一鍵全部指派
                     <\/button>`);
             }
-            showToast(`🤖 AI 規劃完成：${k} 位司機 / ${unassigned.length} 張訂單` + (habitHits ? `（${habitHits} 群依路線熟悉度配車）` : '（無排車歷史，純地理分群）'));
+            showToast(` AI 規劃完成：${k} 位司機 / ${unassigned.length} 張訂單` + (habitHits ? `（${habitHits} 群依路線熟悉度配車）` : '（無排車歷史，純地理分群）'));
         }
 
         // V11.12.1: 一鍵採用 AI 建議
@@ -6835,18 +6889,18 @@
                 groups[car].push({ id: id, branch: t ? t.branch : "", v: t ? (t.vehicle || "") : "", s: t ? (t.status || "待指派") : "待指派", r: t ? t.rowIndex : -1 });
             });
             let pending = Object.keys(groups).length;
-            showToast(`🚀 批次指派 ${Object.keys(window.aiPlan).length} 張訂單中...`);
+            showToast(` 批次指派 ${Object.keys(window.aiPlan).length} 張訂單中...`);
             Object.entries(groups).forEach(([car, tasksData]) => {
                 google.script.run.withSuccessHandler(() => {
                     pending--;
-                    if (pending === 0) { showToast('✅ AI 批次指派完成！'); setTimeout(refreshData, 1000); }
+                    if (pending === 0) { showToast(' AI 批次指派完成！'); setTimeout(refreshData, 1000); }
                 }).adminDispatchTasks(tasksData, car, ATOKEN());
             });
         }
 
         // V11.12.1: 重新分配 — 清除所有指派，重新開始
         function confirmReassignAll() {
-            if (!confirm('⚠️ 確定要清除所有訂單的指派並重新分配嗎？\n此操作無法復原！')) return;
+            if (!confirm(' 確定要清除所有訂單的指派並重新分配嗎？\n此操作無法復原！')) return;
             setLoading(true);
             google.script.run.withSuccessHandler(res => {
                 setLoading(false);
@@ -6857,7 +6911,7 @@
                 if (btn) btn.remove();
             }).withFailureHandler(err => {
                 setLoading(false);
-                showToast('❌ 操作失敗: ' + err.message);
+                showToast(' 操作失敗: ' + err.message);
             }).adminResetAllAssignments(ATOKEN());
         }
         // AI OCR 辨識流程 (支援多檔與拖拉)
@@ -6928,15 +6982,15 @@
             const rowCount = tbody.children.length;
 
             if (ocrQueue.length > 0) {
-                btn.innerHTML = `⏳ 辨識中... (剩餘 ${ocrQueue.length} 張)`;
+                btn.innerHTML = ` 辨識中... (剩餘 ${ocrQueue.length} 張)`;
                 btn.style.background = "#475569";
                 btn.disabled = true;
             } else if (rowCount > 0) {
-                btn.innerHTML = `✅ 全部建立訂單 (${rowCount})`;
+                btn.innerHTML = ` 全部建立訂單 (${rowCount})`;
                 btn.style.background = "linear-gradient(135deg, #059669, #10b981)";
                 btn.disabled = false;
             } else {
-                btn.innerHTML = `⚡ 批次辨識（最多 50 張）`;
+                btn.innerHTML = ` 批次辨識（最多 50 張）`;
                 btn.style.background = "linear-gradient(135deg,#7c3aed,#0ea5e9)";
                 btn.disabled = false;
             }
@@ -6968,10 +7022,10 @@
                     const dummyThumb = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='; // 1x1 transparent
                     appendOcrResultToTable(res, dummyThumb, raw, dummyThumb);
                     document.getElementById('singleTextPasteArea').value = '';
-                    showToast("✅ 文字解析成功！已加入下方列表。");
+                    showToast(" 文字解析成功！已加入下方列表。");
                     updateBatchBtnStatus(); // 更新按鈕狀態
                 } else {
-                    showAppAlert("無法識別訂單結構，請檢查內容格式。", "❌ 文字解析失敗");
+                    showAppAlert("無法識別訂單結構，請檢查內容格式。", " 文字解析失敗");
                 }
             }).parseOcrToOrder_V2(cleanText, currentBranch);
         }
@@ -7018,7 +7072,7 @@
                                 appendOcrResultToTable(res.data, thumbB64, res.rawText, fullB64);
                             } else {
                                 // V5.2.9: 提升錯誤顯示等級，讓使用者看到具體原因 (如同 API Key 遺失或配額問題)
-                                showToast("❌ 辨識失敗 (" + file.name + "): " + res.error);
+                                showToast(" 辨識失敗 (" + file.name + "): " + res.error);
                                 markAiScanDone(currentIdx);
                             }
                             ocrInFlight--;
@@ -7026,7 +7080,7 @@
                         })
                         .withFailureHandler(err => {
                             console.error("Backend Error: " + err.message);
-                            showToast("❌ 伺服器通訊錯誤 (" + file.name + "): " + err.message);
+                            showToast(" 伺服器通訊錯誤 (" + file.name + "): " + err.message);
                             markAiScanDone(currentIdx);
                             ocrInFlight--;
                             setTimeout(processNextInQueue, 120);
@@ -7057,7 +7111,7 @@
             tr.id = rowId;
             tr.style.borderBottom = "1px solid #334155";
 
-            const errStr = data.error ? `<div style="color:#ef4444; font-size:11px; margin-top:4px;">⚠️ ${escapeHTML(data.error)}<\/div>` : '';
+            const errStr = data.error ? `<div style="color:#ef4444; font-size:11px; margin-top:4px;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/><\/svg> ${escapeHTML(data.error)}<\/div>` : '';
 
             tr.innerHTML = `
                 <td style="padding:10px; text-align:center;">
@@ -7154,7 +7208,7 @@
             setCarrierModeUI(rowId, !!data.suggestCarrier);
             updateOcrFreeBadgeUI(rowId);
 
-            // 🤖 V13.1 智慧輔助：若 OCR 偵測客戶名有「樣品」，自動預設啟用「業務」按鈕狀態
+            //  V13.1 智慧輔助：若 OCR 偵測客戶名有「樣品」，自動預設啟用「業務」按鈕狀態
             if (data.customerName && String(data.customerName).indexOf("樣品") !== -1) {
                 setTimeout(function () {
                     toggleSalesModeUI(rowId);
@@ -7175,11 +7229,11 @@
                 overlay.innerHTML = `
                     <div style="background:#0f172a;border:1px solid #334155;border-radius:12px;width:90%;max-width:700px;max-height:80vh;display:flex;flex-direction:column;">
                         <div style="padding:16px 20px;border-bottom:1px solid #334155;display:flex;justify-content:space-between;align-items:center;">
-                            <span style="color:#93c5fd;font-weight:bold;font-size:14px;">📄 Google Vision OCR 原始文字<\/span>
+                            <span style="color:#93c5fd;font-weight:bold;font-size:14px;"> Google Vision OCR 原始文字<\/span>
                             <span id="rawOcrClose" style="cursor:pointer;color:#ef4444;font-size:20px;font-weight:bold;">✕<\/span>
                         <\/div>
                         <div style="padding:0 20px 4px;">
-                            <span style="font-size:11px;color:#64748b;">⚠️ 以下為 OCR 原始輸出，供診斷使用。紅色=換行符號。<\/span>
+                            <span style="font-size:11px;color:#64748b;"> 以下為 OCR 原始輸出，供診斷使用。紅色=換行符號。<\/span>
                         <\/div>
                         <pre id="rawOcrContent" style="flex:1;overflow:auto;padding:16px 20px;font-size:12px;line-height:1.6;color:#e2e8f0;white-space:pre-wrap;word-break:break-all;margin:0;"><\/pre>
                     <\/div>`;
@@ -7362,13 +7416,15 @@
             const cust = document.getElementById(rowId + '-cust')?.value || '';
             const addr = document.getElementById(rowId + '-addr')?.value || '';
             const note = document.getElementById(rowId + '-note')?.value || '';
-            const text = (String(cust) + ' ' + String(addr) + ' ' + String(note)).replace(/\s/g, '');
+            const addrClean = String(addr).replace(/\s/g, '');
+            const text = (String(cust) + ' ' + addrClean + ' ' + String(note)).replace(/\s/g, '');
 
             let isFree = false;
             if (text.indexOf('加工') === -1 && text.indexOf('噴砂') === -1 && text.indexOf('營造') === -1) {
-                if (text.indexOf('指送安帝嘉') !== -1 || text.indexOf('指送喜悅納') !== -1 || text.indexOf('指送高雅瓷') !== -1 || text.indexOf('指送漢樺') !== -1) isFree = true;
+                if (addrClean && (addrClean.indexOf('安帝嘉') !== -1 || addrClean.indexOf('喜悅納') !== -1 || addrClean.indexOf('高雅瓷') !== -1 || addrClean.indexOf('漢樺') !== -1 || addrClean.indexOf('鶯歌倉') !== -1 || addrClean.indexOf('永安倉') !== -1)) isFree = true;
+                else if (text.indexOf('指送安帝嘉') !== -1 || text.indexOf('指送喜悅納') !== -1 || text.indexOf('指送高雅瓷') !== -1 || text.indexOf('指送漢樺') !== -1 || text.indexOf('回安帝嘉') !== -1 || text.indexOf('回喜悅納') !== -1 || text.indexOf('回高雅瓷') !== -1 || text.indexOf('回漢樺') !== -1) isFree = true;
                 else if (text.indexOf('高職東街13號') !== -1 || text.indexOf('文化路三段535巷98號') !== -1) isFree = true;
-                else if (text.indexOf('載回公司') !== -1 || text.indexOf('回公司') !== -1 || text.indexOf('倉內調貨') !== -1 || text.indexOf('轉倉') !== -1) isFree = true;
+                else if (text.indexOf('載回公司') !== -1 || text.indexOf('回公司') !== -1 || text.indexOf('載回鶯歌') !== -1 || text.indexOf('回鶯歌') !== -1 || text.indexOf('倉內調貨') !== -1 || text.indexOf('轉倉') !== -1) isFree = true;
             }
 
             if (isFree) {
@@ -7424,7 +7480,7 @@
             const addr = (document.getElementById('loc-address')?.value || '').trim();
 
             if (!sName || !addr) {
-                return showToast('⚠️ 請填寫指送簡稱與完整地址！');
+                return showToast(' 請填寫指送簡稱與完整地址！');
             }
 
             const btn = document.getElementById('saveLocBtn');
@@ -7437,24 +7493,24 @@
                     btn.disabled = false;
                     btn.innerText = origText;
                     if (res && res.success) {
-                        showToast('✅ ' + res.message);
+                        showToast(' ' + res.message);
                         document.getElementById('loc-short').value = '';
                         document.getElementById('loc-fullname').value = '';
                         document.getElementById('loc-address').value = '';
                         closeAddLocationModal();
                     } else {
-                        showAppAlert('寫入失敗：' + ((res && res.error) || '未知錯誤'), '⚠️ 儲存失敗');
+                        showAppAlert('寫入失敗：' + ((res && res.error) || '未知錯誤'), ' 儲存失敗');
                     }
                 })
                 .withFailureHandler(function (err) {
                     btn.disabled = false;
                     btn.innerText = origText;
-                    showAppAlert('系統錯誤：' + err.message, '⚠️ 連線異常');
+                    showAppAlert('系統錯誤：' + err.message, ' 連線異常');
                 })
                 .addCommonLocation_V41(sName, fName, addr, ATOKEN());
         }
 
-        // 💡 全新功能導覽 Modal 與模擬 UI 分頁切換控制
+        //  全新功能導覽 Modal 與模擬 UI 分頁切換控制
         function switchGuideTab(tabId, btnEl) {
             document.querySelectorAll('.guide-tab').forEach(b => {
                 b.classList.remove('active');
@@ -7486,72 +7542,72 @@
         }
         // V43.35: 使用者要求拿掉「新功能指南」按鈕，也不再自動跳出
 
-        // 🎯 互動式按鈕逐步導覽 Spotlight Tour 引擎
+        //  互動式按鈕逐步導覽 Spotlight Tour 引擎
         let currentTourStep = 0;
         const TOUR_STEPS = [
             {
                 title: "1. 【＋ 常用點】表頭按鈕",
-                diff: "✨ 差異：可直接將常用堆高機下貨點寫入後台《運費管理表》J/K/L欄！",
+                diff: " 差異：可直接將常用堆高機下貨點寫入後台《運費管理表》J/K/L欄！",
                 desc: "位於【送貨地址*】欄位右側。點擊可新增指送簡稱、全名與完整地址，後續 OCR 掃描自動辨識並打 5 折。",
                 target: () => document.querySelector("button[onclick*='openAddLocationModal']") || document.body
             },
             {
                 title: "2. 【☐ 堆高機】切換按鈕",
-                diff: "✨ 差異：原「貨運」更名為「堆高機」，點擊亮起 ☑ 堆高機 (運費打5折)！",
+                diff: " 差異：原「貨運」更名為「堆高機」，點擊亮起 ☑ 堆高機 (運費打5折)！",
                 desc: "代表該地點備有堆高機下貨（司機免搬運）。點擊即可切換，結算運費自動打 5 折。",
                 target: () => document.querySelector("button[id$='-carrierBtn']") || document.body
             },
             {
                 title: "3. 【☐ 內部】切換按鈕",
-                diff: "✨ 差異：升級為【可手動點擊切換的互動按鈕】！",
+                diff: " 差異：升級為【可手動點擊切換的互動按鈕】！",
                 desc: "代表載回公司/安帝嘉/喜悅納等內部轉運。點擊切換為 ☑ 內部 琥珀黃光，此單運費自動計算為 $0 (免運)。",
                 target: () => document.querySelector("button[id$='-freeBtn']") || document.body
             },
             {
                 title: "4. 【業務】工具按鈕",
-                diff: "✨ 差異：原「票務」已更名為「業務」！",
+                diff: " 差異：原「票務」已更名為「業務」！",
                 desc: "點擊可啟用業務樣品點收模式，便於分類紀錄。",
                 target: () => document.querySelector("button[id$='-salesBtn']") || document.body
             },
             {
-                title: "5. 🔴 批次退回分公司 按鈕",
-                diff: "✨ 差異：新增「退單轉業務自理」與「指派載回司機」雙重功能！",
+                title: "5.  批次退回分公司 按鈕",
+                diff: " 差異：新增「退單轉業務自理」與「指派載回司機」雙重功能！",
                 desc: "在派車工作站點擊此按鈕，可開啟退單管理視窗將單據退回分公司。",
                 target: () => document.getElementById('batchReturnBtn') || document.body
             },
             {
                 title: "6. 退單原因：此單不接，載回鶯歌",
-                diff: "✨ 差異：通知業務自理、司機 App 隱藏不配送、但倉庫驗貨清單保留！",
+                diff: " 差異：通知業務自理、司機 App 隱藏不配送、但倉庫驗貨清單保留！",
                 desc: "退單時選擇此原因，LINE/Telegram 自動發送通知，司機端不會誤配送，倉管人員可實體點收。",
                 target: () => document.getElementById('globalReasonSelect') || document.body
             },
             {
                 title: "7. 載回司機 下拉選單",
-                diff: "✨ 差異：退單時可直接指派是由哪一位司機載回倉庫！",
+                diff: " 差異：退單時可直接指派是由哪一位司機載回倉庫！",
                 desc: "選擇載回司機後，LINE 預覽與倉管驗貨清單會自動寫入該載回司機姓名。",
                 target: () => document.getElementById('returnDriverSelect') || document.body
             },
             {
                 title: "8. 司機卡片：[內部運輸 - 下鶯歌倉]",
-                diff: "✨ 差異：司機 App 卡片醒目標示黃色內部標籤，避免誤配送！",
+                diff: " 差異：司機 App 卡片醒目標示黃色內部標籤，避免誤配送！",
                 desc: "司機在手機上一眼即可辨認這是要載回鶯歌倉庫卸貨的單據，不送給客戶。",
                 target: () => document.body
             },
             {
-                title: "9. 🚨 現場收退貨異常回報 (4大勾選)",
-                diff: "✨ 差異：司機結案時可勾選數量過多(運費x2)、距離過遠(運費x2)、等候超時、取消空跑！",
+                title: "9.  現場收退貨異常回報 (4大勾選)",
+                diff: " 差異：司機結案時可勾選數量過多(運費x2)、距離過遠(運費x2)、等候超時、取消空跑！",
                 desc: "司機勾選後提交，系統會即時向 Telegram 發送警告通知，運費自動連動調整。",
                 target: () => document.body
             },
             {
                 title: "10. [ 樣品免費 ] / [ 銷貨 ] 標籤切換",
-                diff: "✨ 差異：在對帳中心前台，直接點擊標籤即可瞬間切換單據類型並重算運費！",
+                diff: " 差異：在對帳中心前台，直接點擊標籤即可瞬間切換單據類型並重算運費！",
                 desc: "若歷史單據被誤判，在 Analytics.html 前台點一下標籤即可更換，後台試算表自動同步更新。",
                 target: () => document.body
             },
             {
                 title: "11. 「核定運費」 輸入框",
-                diff: "✨ 差異：直接在對帳表格最右側輸入指定金額 (如 $0)，即時連動更新！",
+                diff: " 差異：直接在對帳表格最右側輸入指定金額 (如 $0)，即時連動更新！",
                 desc: "提供會計與管理者最高自由度，手動指定的金額將自動寫入後台與報表看板。",
                 target: () => document.body
             }
@@ -7576,7 +7632,7 @@
             const prevBtn = document.getElementById('tourPrevBtn');
             const nextBtn = document.getElementById('tourNextBtn');
             prevBtn.style.display = currentTourStep === 0 ? 'none' : 'inline-block';
-            nextBtn.innerText = currentTourStep === TOUR_STEPS.length - 1 ? '🎉 完成導覽' : '下一步 ▶';
+            nextBtn.innerText = currentTourStep === TOUR_STEPS.length - 1 ? ' 完成導覽' : '下一步 ▶';
 
             const el = step.target ? step.target() : null;
             const ring = document.getElementById('tourFocusRing');
@@ -7657,7 +7713,7 @@
                 const today = new Date();
                 today.setHours(0, 0, 0, 0);
                 if (!isNaN(inputDate) && inputDate < today) {
-                    if (!confirm(`⚠️ 注意：您確認送出嗎？預計日期為 [${dateStr}]，這是一個「過去」的日期。\n(點選取消可以返回修改日期)`)) {
+                    if (!confirm(` 注意：您確認送出嗎？預計日期為 [${dateStr}]，這是一個「過去」的日期。\n(點選取消可以返回修改日期)`)) {
                         return;
                     }
                 }
@@ -7690,10 +7746,10 @@
             };
 
             if (!data.orderId || !data.customerName || !data.address) {
-                return showToast("⚠️ 請填寫必要欄位：單號、客戶名稱、地址");
+                return showToast(" 請填寫必要欄位：單號、客戶名稱、地址");
             }
 
-            // 🌟 按鈕端點特效啟用
+            //  按鈕端點特效啟用
             const btn = document.getElementById(rowId + '-submitBtn');
             let originalHTML = "";
             let originalBg = "";
@@ -7717,9 +7773,9 @@
                                 if (btn) {
                                     btn.style.background = "#10b981"; // 成功綠色
                                     btn.style.borderColor = "#10b981";
-                                    btn.innerHTML = '✅ 完成';
+                                    btn.innerHTML = ' 完成';
                                 }
-                                showToast("✅ " + data.customerName + "\n建立成功");
+                                showToast(" " + data.customerName + "\n建立成功");
                                 setTimeout(() => {
                                     deleteRowAiOcr(rowId);
                                     setTimeout(refreshData, 200);
@@ -7730,7 +7786,7 @@
                                     btn.innerHTML = originalHTML;
                                     btn.style.background = originalBg;
                                 }
-                                showAppAlert("儲存失敗：" + res.error, "⚠️ 儲存失敗");
+                                showAppAlert("儲存失敗：" + res.error, " 儲存失敗");
                             }
                         })
                         .withFailureHandler(err => {
@@ -7739,7 +7795,7 @@
                                 btn.innerHTML = originalHTML;
                                 btn.style.background = originalBg;
                             }
-                            showAppAlert("系統連線異常: " + err, "❌ 連線異常");
+                            showAppAlert("系統連線異常: " + err, " 連線異常");
                         })
                         .upsertOrderFromOcr_V2(data, ATOKEN());
                 }
@@ -7831,7 +7887,7 @@
                         const errDiv = row.querySelector('.ocr-err-msg') || document.createElement('div');
                         errDiv.className = 'ocr-err-msg';
                         errDiv.style.cssText = "color:#ef4444; font-size:11px; margin-top:4px;";
-                        errDiv.innerText = "❌ " + res.error;
+                        errDiv.innerText = " " + res.error;
                         row.cells[2].appendChild(errDiv);
                     }
                 } catch (e) {
@@ -7842,15 +7898,15 @@
             const worker = async () => { while (queue.length) { await processOneRow(queue.shift()); } };
             await Promise.all(Array.from({ length: Math.min(BUILD_CONCURRENCY, rows.length) }, worker));
 
-            // 🎯 完工動畫
+            //  完工動畫
             batchBtn.style.background = "linear-gradient(135deg, #059669, #10b981)";
             batchBtn.style.boxShadow = "0 0 20px rgba(16,185,129,0.4)";
-            batchBtn.innerHTML = `🎉 批次處理完成 (成功: ${successCount} / 失敗: ${failCount})`;
+            batchBtn.innerHTML = ` 批次處理完成 (成功: ${successCount} / 失敗: ${failCount})`;
 
             if (failCount > 0) {
-                showToast(`⚠️ 部分任務失敗，共 ${failCount} 筆，請檢查標紅項目`);
+                showToast(` 部分任務失敗，共 ${failCount} 筆，請檢查標紅項目`);
             } else {
-                showToast("🏆 全部建立成功！");
+                showToast(" 全部建立成功！");
             }
 
             setTimeout(() => {
@@ -7894,6 +7950,7 @@
         let sysAuthPassed = false;
         let settingHeaders = [];
         let settingRawData = [];
+        window.settingTabCache = {};
 
         function openSettingsModal() {
             const m = document.getElementById('settingsModal');
@@ -7918,7 +7975,24 @@
                 if (el) el.innerHTML = driverOptions;
             });
 
+            // V43.70: 一次背景預載 5 個設定分頁，讓切換分頁 0ms 秒開
+            if (!window._settingPrefetched && ATOKEN()) {
+                window._settingPrefetched = true;
+                google.script.run.withSuccessHandler(bundle => {
+                    if (!bundle) return;
+                    ['vehicles', 'whitelist', 'dealers', 'directmap', 'freight'].forEach(k => {
+                        if (bundle[k]) window.settingTabCache[k] = bundle[k];
+                    });
+                    // 若目前正好停在其中一頁且還在 loading，立刻顯示
+                    const loadingEl = document.getElementById('settingLoading');
+                    if (bundle[currentSettingTab] && loadingEl && loadingEl.style.display !== 'none') {
+                        renderSettingFromCacheOrRes(bundle[currentSettingTab]);
+                    }
+                }).withFailureHandler(() => { window._settingPrefetched = false; }).sysGetAllConfigTabs(ATOKEN());
+            }
+
             if (!currentSettingTab) switchSettingTab('vehicles');
+            else refreshCurrentSettingTab(false);
         }
 
         function closeSettingsModal() {
@@ -7950,7 +8024,7 @@
             const printBtn = document.getElementById('settingsPrintBtn');
             if (printBtn) printBtn.style.display = 'none';
 
-            if (tab === 'whitelist' || tab === 'vehicles') {
+            if (tab === 'whitelist' || tab === 'vehicles' || tab === 'dealers' || tab === 'directmap' || tab === 'freight') {
                 toolbar.style.display = 'block';
                 document.getElementById('toolbar-edit').style.display = 'flex';
             } else if (tab === 'logs') {
@@ -7981,31 +8055,51 @@
             switchSettingTab(currentSettingTab);
         }
 
-        function refreshCurrentSettingTab() {
+        function getSettingCacheKey() {
+            if (currentSettingTab === 'logs') return 'logs|' + (document.getElementById('logsCarSelect')?.value || '') + '|' + (document.getElementById('logsDriverSelect')?.value || '');
+            if (currentSettingTab === 'itinerary') return 'itinerary|' + (document.getElementById('itinerary-car-select')?.value || '') + '|' + (document.getElementById('itinerary-driver-select')?.value || '');
+            if (currentSettingTab === 'maintenance') return 'maintenance|' + (document.getElementById('maintCarSelect')?.value || '');
+            return currentSettingTab;
+        }
+
+        function renderSettingFromCacheOrRes(res) {
+            document.getElementById('settingLoading').style.display = 'none';
+            const fpBar = document.getElementById('footprintBar');
+            if (fpBar && currentSettingTab !== 'itinerary') fpBar.style.display = 'none';
+            const alwaysRenderTabs = ['whitelist', 'vehicles', 'dealers', 'directmap', 'freight', 'maintenance'];
+            if (!res || (!res.headers || res.headers.length === 0) || ((!res.data || res.data.length === 0) && alwaysRenderTabs.indexOf(currentSettingTab) === -1)) {
+                document.getElementById('settingMsgArea').style.display = 'block';
+                document.getElementById('settingMsgArea').innerHTML = '目前沒有找到相關資料';
+                return;
+            }
+            settingHeaders = res.headers;
+            settingRawData = res.data || [];
+            window.settingRowNums = Array.isArray(res.rowNums) ? res.rowNums : null;
+            renderSettingTable(currentSettingTab, res.headers, res.data || [], res.footprint || []);
+        }
+
+        function refreshCurrentSettingTab(forceRefresh) {
             if (currentSettingTab === 'whitelist' && !sysAuthPassed) return;
 
             document.getElementById('settingTable').style.display = 'none';
             document.getElementById('settingMsgArea').style.display = 'none';
+
+            const cacheKey = getSettingCacheKey();
+            if (!forceRefresh && window.settingTabCache && window.settingTabCache[cacheKey]) {
+                renderSettingFromCacheOrRes(window.settingTabCache[cacheKey]);
+                return;
+            }
+
             document.getElementById('settingLoading').style.display = 'block';
 
             const cb = res => {
-                document.getElementById('settingLoading').style.display = 'none';
-                // 非行程表分頁時隐藏足跡列
-                const fpBar = document.getElementById('footprintBar');
-                if (fpBar && currentSettingTab !== 'itinerary') fpBar.style.display = 'none';
-                if (!res || !res.data || res.data.length === 0) {
-                    document.getElementById('settingMsgArea').style.display = 'block';
-                    document.getElementById('settingMsgArea').innerHTML = '💭 沒有找到相關資料<br><small style="color:#64748b;">若是「車輛保養」尚未建立標題列，請先至 Google Sheet 新增欄位標题<\/small>';
-                    return;
-                }
-                settingHeaders = res.headers;
-                settingRawData = res.data;
-                renderSettingTable(currentSettingTab, res.headers, res.data, res.footprint || []);
+                if (res && window.settingTabCache) window.settingTabCache[cacheKey] = res;
+                renderSettingFromCacheOrRes(res);
             };
 
             const fail = err => {
                 document.getElementById('settingLoading').style.display = 'none';
-                showToast('❌ 查詢失敗：' + err.message);
+                showToast(' 查詢失敗：' + err.message);
             };
 
             const runner = google.script.run.withSuccessHandler(cb).withFailureHandler(fail);
@@ -8014,6 +8108,9 @@
             switch (currentSettingTab) {
                 case 'whitelist': runner.sysGetWhitelist(tok); break;
                 case 'vehicles': runner.sysGetVehicles(tok); break;
+                case 'dealers': runner.sysGetDealers(tok); break;
+                case 'directmap': runner.sysGetDirectMap(tok); break;
+                case 'freight': runner.sysGetFreight(tok); break;
                 case 'logs': runner.sysGetDeliveryLog(
                     document.getElementById('logsCarSelect').value,
                     document.getElementById('logsDriverSelect').value,
@@ -8032,7 +8129,7 @@
             // 角色判斷
             const userRole = (typeof USER_INFO !== 'undefined' && USER_INFO.role) ? USER_INFO.role : '';
             const isDriver = userRole === '司機';
-            const isEditable = (tab === 'whitelist' || tab === 'vehicles');
+            const isEditable = (tab === 'whitelist' || tab === 'vehicles' || tab === 'dealers' || tab === 'directmap' || tab === 'freight');
             // 送貨日誌：小姐/管理者可編輯，司機不行
             const isLogsEditable = (tab === 'logs') && !isDriver;
             // 行程表：只開放「加油種類」和「公升數」兩欄
@@ -8076,65 +8173,105 @@
             const thead = document.getElementById('settingThead');
             const tbody = document.getElementById('settingTbody');
 
-            // 欄位寬度映射（特定欄較寬或較窄）
+            // 欄位寬度與不換行設定（避免日期／里程／時間折行）
             const colWidthMap = {
-                '客戶名稱': '160px', '送貨地址': '200px',
-                '破損照片': '40px', '簽收單照片': '40px', '退貨照片': '40px',
-                '是否有退貨': '55px', '貨物破損': '55px',
-                '司機': '60px', '車牌號碼': '75px',
-                '客戶': '100px', '地址': '150px'
+                '日期': '92px', '保養日期': '92px',
+                '車牌號碼': '84px', '車牌': '84px', '司機': '70px',
+                '起始里程': '84px', '結束里程': '84px', '當日總里程': '84px',
+                '上班時間': '74px', '下班時間': '74px',
+                '加油金額': '86px', '加油公升數': '86px',
+                '當日行程足跡': '280px', '行程足跡': '280px',
+                '客戶名稱': '150px', '送貨地址': '200px',
+                '破損照片': '64px', '簽收單照片': '64px', '退貨照片': '64px',
+                '外觀照片': '68px', '內裝照片': '68px', '貨物照片': '68px', '加油發票照片': '78px',
+                '是否有退貨': '68px', '貨物破損': '68px',
+                '客戶': '100px', '地址': '180px'
             };
+            const noWrapCols = new Set(['日期', '保養日期', '車牌號碼', '車牌', '司機', '起始里程', '結束里程', '當日總里程', '上班時間', '下班時間', '加油金額', '加油公升數', '單號', '電話']);
 
-            // 標題列（可拑移調寬）
+            // V43.72: 送貨日誌自動精簡欄位——隱藏技術欄(clientUUID/GPS)，破損/退貨/遲到欄全為空或「否」時自動隱藏，並隱藏整欄空白的誤建欄(如「8」)
+            const visibleColIdxs = [];
+            const hideAlwaysLogCols = new Set(['clientUUID', '抵達 GPS 定位']);
+            const condEmptyLogCols = new Set(['貨物破損', '破損照片', '是否有退貨', '退貨照片', '遲到分鐘', '遲到原因']);
+            headers.forEach((h, ci) => {
+                if (tab === 'logs') {
+                    if (hideAlwaysLogCols.has(h)) return;
+                    if (condEmptyLogCols.has(h)) {
+                        const hasVal = data.some(r => {
+                            const v = String(r[ci] == null ? '' : r[ci]).trim();
+                            return v !== '' && v !== '否' && v !== '0';
+                        });
+                        if (!hasVal) return;
+                    }
+                    // 若欄名異常（純數字如 "8" 或空白）且該欄目前全空，自動隱藏
+                    if ((/^\d+$/.test(h) || !h) && !data.some(r => String(r[ci] == null ? '' : r[ci]).trim() !== '')) return;
+                }
+                visibleColIdxs.push(ci);
+            });
+
+            // 標題列（不折行、可拖移調寬）
             let thHtml = '<tr style="background:#0f172a;">';
             if (isEditable || isLogsEditable)
                 thHtml += '<th style="padding:8px; width:30px; position:relative;"><input type="checkbox" onchange="toggleAllSettingCheck(this)"><\/th>';
-            thHtml += headers.map(h => {
+            thHtml += visibleColIdxs.map(ci => {
+                const h = headers[ci];
                 const w = colWidthMap[h] || 'auto';
-                return `<th style="padding:8px 10px; color:#94a3b8; font-size:12px; white-space:normal; word-break:break-all; min-width:${w}; max-width:${w !== 'auto' ? w : '300px'}; border-bottom:2px solid #334155; position:relative; cursor:col-resize; user-select:none;">${escapeHTML(h)}<\/th>`;
+                return `<th style="padding:9px 10px; color:#94a3b8; font-size:12px; white-space:nowrap; min-width:${w}; border-bottom:2px solid #334155; position:relative; cursor:col-resize; user-select:none;">${escapeHTML(h)}<\/th>`;
             }).join('');
             thHtml += '<\/tr>';
             thead.innerHTML = thHtml;
 
             // 資料列
             tbody.innerHTML = data.map((row, i) => {
+                const realRowIdx = (window.settingRowNums && window.settingRowNums[i] != null) ? window.settingRowNums[i] : i;
                 const bg = i % 2 === 0 ? '#1e293b' : '#0f172a';
-                let html = `<tr style="border-bottom:1px solid #334155; background:${bg};" data-rowidx="${i}">`;
+                let html = `<tr style="border-bottom:1px solid #334155; background:${bg};" data-rowidx="${realRowIdx}">`;
                 if (isEditable || isLogsEditable)
                     html += `<td style="padding:6px 8px;"><input type="checkbox" class="setting-row-check"><\/td>`;
 
-                html += row.map((cell, ci) => {
-                    const val = String(cell);
+                html += visibleColIdxs.map(ci => {
+                    const cell = row[ci];
+                    const val = String(cell == null ? '' : cell);
                     const colName = headers[ci] || '';
                     const w = colWidthMap[colName] || 'auto';
+                    const isPhotoCol = colName.includes('照片');
 
-                    // 照片連結 → 🎥 按鈕
-                    if (val.startsWith('http') && (val.includes('drive.google') || val.includes('photos.google'))) {
-                        return `<td style="padding:4px 6px; text-align:center; width:${w};"><a href="${escapeHTML(val)}" target="_blank" style="text-decoration:none; font-size:18px;" title="點擊查看照片">🎥<\/a><\/td>`;
+                    // 照片連結（含 drive.google / photos.google / lh3.googleusercontent.com）→ 點擊開啟 SVG 按鈕
+                    if (val.startsWith('http') && (val.includes('drive.google') || val.includes('photos.google') || val.includes('googleusercontent.com') || isPhotoCol)) {
+                        return `<td style="padding:4px 6px; text-align:center; white-space:nowrap; min-width:${w};"><a href="${escapeHTML(val)}" target="_blank" style="text-decoration:none; color:#38bdf8; display:inline-flex; align-items:center; gap:4px; padding:3px 8px; border:1px solid rgba(56,189,248,0.4); border-radius:6px; background:rgba(56,189,248,0.1); font-size:11px; font-weight:700;" title="點擊查看照片"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/><\/svg><span>查看<\/span><\/a><\/td>`;
+                    }
+                    if (isPhotoCol && !val.trim()) {
+                        return `<td style="padding:6px 8px; text-align:center; color:#475569; font-size:11px;">—<\/td>`;
                     }
 
                     // GPS 座標 → 截取到小數點後 3 位
                     if (/^-?\d+\.\d{4,}/.test(val) && val.includes(',')) {
                         const parts = val.split(',');
                         const gpsShort = parts.map(p => parseFloat(p).toFixed(3)).join(', ');
-                        return `<td style="padding:6px 8px; font-size:11px; color:#94a3b8; width:${w};" title="${escapeHTML(val)}">${escapeHTML(gpsShort)}<\/td>`;
+                        return `<td style="padding:6px 8px; font-size:11px; color:#94a3b8; white-space:nowrap; min-width:${w};" title="${escapeHTML(val)}">${escapeHTML(gpsShort)}<\/td>`;
                     }
 
-                    // 行程表：加油種類/公升數/金額 → 可編輯
-                    const isItinEditCol = (tab === 'itinerary') && (colName.includes('加油') || colName.includes('公升') || colName.includes('金額'));
+                    // 行程表：加油金額/公升數/種類 → 可編輯（排除加油發票照片！）
+                    const isItinEditCol = (tab === 'itinerary') && !isPhotoCol && (colName.includes('加油') || colName.includes('公升') || colName.includes('金額'));
                     if (isItinEditCol) {
-                        return `<td style="padding:4px; width:${w};"><input type="text" value="${escapeHTML(val)}" data-row="${i}" data-col="${ci}" style="width:100%; min-width:70px; padding:4px 6px; font-size:12px; background:rgba(251,191,36,0.1); border:1px solid #f59e0b; color:white; border-radius:3px;" onchange="settingMarkDirty(this)"><\/td>`;
+                        return `<td style="padding:4px 6px; min-width:${w};"><input type="text" value="${escapeHTML(val)}" data-row="${realRowIdx}" data-col="${ci}" style="width:100%; min-width:74px; padding:4px 6px; font-size:12px; background:rgba(251,191,36,0.1); border:1px solid #f59e0b; color:white; border-radius:4px;" onchange="settingMarkDirty(this)"><\/td>`;
                     }
 
-                    // 白名單/車輛管理/送貨日誌 → 可編輯格
+                    // 白名單/車輛管理/經銷商/指送/運費/送貨日誌 → 可編輯格
                     if (isEditable || isLogsEditable) {
-                        return `<td style="padding:4px; min-width:${w};"><input type="text" value="${escapeHTML(val)}" data-row="${i}" data-col="${ci}" style="width:100%; min-width:60px; padding:4px 6px; font-size:12px; background:rgba(255,255,255,0.05); border:1px solid transparent; color:white; border-radius:3px;" onfocus="this.style.borderColor='#0ea5e9'" onblur="this.style.borderColor='transparent'" onchange="settingMarkDirty(this)"><\/td>`;
+                        return `<td style="padding:4px; min-width:${w};"><input type="text" value="${escapeHTML(val)}" data-row="${realRowIdx}" data-col="${ci}" style="width:100%; min-width:60px; padding:4px 6px; font-size:12px; background:rgba(255,255,255,0.05); border:1px solid transparent; color:white; border-radius:3px;" onfocus="this.style.borderColor='#0ea5e9'" onblur="this.style.borderColor='transparent'" onchange="settingMarkDirty(this)"><\/td>`;
                     }
 
-                    // 一般讀取欄位
-                    const maxChars = 40;
+                    // 足跡欄不截斷、自動換行保持可讀
+                    if (colName.includes('足跡')) {
+                        return `<td style="padding:7px 10px; white-space:normal; line-height:1.45; min-width:260px; max-width:400px; font-size:12px; color:#e2e8f0;" title="${escapeHTML(val)}">${escapeHTML(val)}<\/td>`;
+                    }
+
+                    // 一般讀取欄位（短欄不換行，長欄合理限制）
+                    const isNW = noWrapCols.has(colName);
+                    const maxChars = isNW ? 30 : 50;
                     const displayVal = val.length > maxChars ? val.substring(0, maxChars) + '…' : val;
-                    return `<td style="padding:6px 8px; white-space:normal; word-break:break-word; max-width:${w !== 'auto' ? w : '200px'};" title="${escapeHTML(val)}">${escapeHTML(displayVal)}<\/td>`;
+                    return `<td style="padding:7px 10px; ${isNW ? 'white-space:nowrap; font-variant-numeric:tabular-nums;' : 'white-space:normal; word-break:break-word; max-width:220px;'} min-width:${w};" title="${escapeHTML(val)}">${escapeHTML(displayVal)}<\/td>`;
                 }).join('');
 
                 html += '<\/tr>';
@@ -8185,18 +8322,19 @@
 
         function settingDeleteSelected() {
             const checked = document.querySelectorAll('#settingTbody .setting-row-check:checked');
-            if (checked.length === 0) return showToast('⚠️ 請先勾選要刪除的列');
+            if (checked.length === 0) return showToast(' 請先勾選要刪除的列');
             if (!confirm(`確定要刪除選取的 ${checked.length} 筆資料嗎？此操作不可復原！`)) return;
             const rowIdxs = [...checked].map(cb => parseInt(cb.closest('tr').dataset.rowidx));
             const pwd = ATOKEN(); // V41: 傳 admin token
             setLoading(true, '刪除中...');
             google.script.run.withSuccessHandler(res => {
                 setLoading(false);
-                showToast('✅ 已刪除 ' + rowIdxs.length + ' 筆');
-                refreshCurrentSettingTab();
+                showToast(' 已刪除 ' + rowIdxs.length + ' 筆');
+                delete window.settingTabCache[getSettingCacheKey()];
+                refreshCurrentSettingTab(true);
             }).withFailureHandler(err => {
                 setLoading(false);
-                showToast('❌ ' + err.message);
+                showToast(' ' + err.message);
             }).sysDeleteRows(currentSettingTab, rowIdxs, pwd);
         }
 
@@ -8233,11 +8371,12 @@
             setLoading(true, '儲存中...');
             google.script.run.withSuccessHandler(res => {
                 setLoading(false);
-                showToast('✅ 儲存完成');
-                refreshCurrentSettingTab();
+                showToast(' 儲存完成');
+                delete window.settingTabCache[getSettingCacheKey()];
+                refreshCurrentSettingTab(true);
             }).withFailureHandler(err => {
                 setLoading(false);
-                showToast('❌ 儲存失敗：' + err.message);
+                showToast(' 儲存失敗：' + err.message);
             }).sysSaveEdits(currentSettingTab, updates, newRows, pwd);
         }
 
@@ -8296,7 +8435,7 @@
 
         function submitMaintenance() {
             const carNo = document.getElementById('maintCarSelect').value;
-            if (!carNo) { return showToast('⚠️ 請先於上方選擇要保養的車號'); }
+            if (!carNo) { return showToast(' 請先於上方選擇要保養的車號'); }
 
             const rowArr = Array(settingHeaders.length).fill('');
             const h = settingHeaders;
@@ -8318,21 +8457,21 @@
             });
 
             if (!hasParts && !document.getElementById('maintMileage').value) {
-                return showToast('⚠️ 請至少輸入里程或勾選保養項目');
+                return showToast(' 請至少輸入里程或勾選保養項目');
             }
 
             const pwd = ATOKEN(); // V41: 傳 admin token
             setLoading(true, '儲存保養紀錄中...');
             google.script.run.withSuccessHandler(res => {
                 setLoading(false);
-                showToast('✅ 儲存成功');
+                showToast(' 儲存成功');
                 // Reset grid
                 document.querySelectorAll('#maintPartsGrid .maint-chk').forEach(c => c.checked = false);
                 document.getElementById('maintMileage').value = '';
                 refreshCurrentSettingTab();
             }).withFailureHandler(err => {
                 setLoading(false);
-                showToast('❌ 儲存失敗：' + err.message);
+                showToast(' 儲存失敗：' + err.message);
             }).sysSaveEdits('maintenance', [], [rowArr], pwd);
         }
 
@@ -8354,7 +8493,7 @@
             printWin.document.write(`<html><head><title>每日行程表報表<\/title>
                 <style>body{font-family:sans-serif; font-size:12px;} table{width:100%;border-collapse:collapse;} th,td{border:1px solid #999;padding:6px;text-align:left;word-break:break-all;} th{background:#eee;}<\/style>
                 <\/head><body>
-                <h2 style="margin-bottom:4px;">📋 每日行程表（會計結帳用）<\/h2>
+                <h2 style="margin-bottom:4px;"> 每日行程表（會計結帳用）<\/h2>
                 <p style="margin:0 0 10px; color:#555;">⊙ 司機：${escapeHTML(driverName)}　⊙ 車號：${escapeHTML(carName)}　⊙ 列印時間：${new Date().toLocaleString('zh-TW')}<\/p>
                 ${tableHtml}
                 <\/body><\/html>`);
@@ -8389,10 +8528,10 @@
 
         /**
          * ==========================================
-         * 🚚 派車系統 V2.0 前端邏輯
+         *  派車系統 V2.0 前端邏輯
          * ==========================================
          */
-        /* 🚚 派遣系統邏輯已遷移至 DispatchSystem.html */
+        /*  派遣系統邏輯已遷移至 DispatchSystem.html */
     </script>
     <!-- V43.33: 圖片預覽 (內容由 openPreviewShell 產生；點暗色背景 / ESC / 關閉鈕 關閉) -->
     <div id="imgPreviewOverlay" onclick="if (event.target === this) previewBackdropClick()"></div>

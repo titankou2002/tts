@@ -32,7 +32,7 @@ const V11_PROD_CONFIG = {
     "1G5q-GixMWSdJJeF8ZiXWMOfrx4FMobER25jNc8m4Zds", // 高雅瓷
     "1OnLLqn3zUp-AzoD6ds95lZ01XxwOut8bt8SCHYLl0hc"  // 漢樺
   ],
-  HOME_ADDR_KEYWORDS: ["指送安帝嘉", "指送喜悅納", "指送高雅瓷", "指送漢樺", "高職東街13號", "文化路三段535巷98號", "載回公司", "回公司", "倉內調貨", "轉倉"], // V41.95: 必須具備「指送 + 分公司名」才判定為內部免費
+  HOME_ADDR_KEYWORDS: ["指送安帝嘉", "指送喜悅納", "指送高雅瓷", "指送漢樺", "回安帝嘉", "回喜悅納", "回高雅瓷", "回漢樺", "高職東街13號", "文化路三段535巷98號", "載回公司", "回公司", "載回鶯歌", "回鶯歌", "倉內調貨", "轉倉"], // V43.65: 自家據點/回公司/轉倉免運關鍵字
   // V41.28: 各分公司「銷售報表」(樣品 / 退貨 判定用；漢樺沒有報表，只靠關鍵字)
   SALES_REPORT: {
     "安帝嘉": { ssId: "16QNID9hLs2K1iy_ePo7MxYxhW4kpDrDlfEIZ2p83ixo", sheet: "經銷銷售報表" },
@@ -61,7 +61,8 @@ function authorizeScript() {
  * 新版改成：動態讀取《派送清單》目前真實的標頭列，只用來「補齊/校正」封存區的標頭文字，
  * 絕不覆寫或清空任何一張表下方的資料列，也絕不使用寫死清單。
  */
-function applyCorrectRow1Headers_V42() {
+function applyCorrectRow1Headers_V42(e) {
+  _requireSystemContext_(e);
   // V42.40: 不只派送清單/封存區，送貨日誌/封存區也要保持標頭一致，改成共用同一支同步邏輯
   var pairs = [
     [V11_PROD_CONFIG.SHEET_TASKS, V11_PROD_CONFIG.SHEET_TASKS + "_封存區"],
@@ -144,9 +145,155 @@ function onOpen() {
     .addSubMenu(ui.createMenu("🧹 維護")
       .addItem("🧼 立即執行 3 天封存清理", "cleanupOldLogsAndTasks_V11")
       .addItem("🗂️ 整理送貨日誌 (補完成時間/貨單縮圖、封存區欄位對齊、清黃底)", "menuTidyDeliveryLog_V43")
+      .addItem("📅 每日行程表依日期由新到舊排序", "menuSortDailyScheduleDesc_V43")
+      .addItem("✨ 一鍵統一全表格式＋鎖定經緯度＋隱藏背景分頁", "menuFormatAndCleanAllSheets_V43")
       .addItem("🧹 清理屬性空間 (UUID 垃圾)", "menuCleanupProperties")
       .addItem("📊 立即發送版面神器日報 (Telegram)", "menuAitDailyReport_V43"))
     .addToUi();
+}
+
+/** V43.68: 極速版（約 5~10 秒）一鍵統一可見分頁格式、鎖定經緯度／文字防呆、隱藏背景分頁並清理廢棄空表 */
+function menuFormatAndCleanAllSheets_V43(e) {
+  _requireSystemContext_(e);
+  var ss = getSS_V11();
+  var hideTabs = [
+    '車輛即時狀態', '車輛歷史軌跡', '排車習慣記錄', 'AI排車學習記錄',
+    '到貨預估記錄', '遲到原因選項', '帳號申請', '_分析中心快取_',
+    '單據類型快取', '修改紀錄'
+  ];
+  var archiveTabs = [V11_PROD_CONFIG.SHEET_TASKS + '_封存區'];
+  var keepColorTabs = [V11_PROD_CONFIG.SHEET_TASKS, '業務配送清單'];
+
+  var latLngCols = ['緯度', '經度'];
+  var textCols = ['單號', '銷貨單號', '電話', '聯絡電話', '車牌號碼', '車牌', 'userid', 'LINEID', '客戶編號', '客戶代號'];
+  var dateCols = ['日期', '派送日期', '保養日期', '預計配送日期'];
+  var numCols = ['重量', '重量(kg)', '預估運費', '實際運費', '調整運費', '加油金額', '起始里程', '結束里程', '當日總里程', '載重', '載重上限'];
+
+  var formatted = 0, hidden = 0, deleted = [], fixedLatLng = 0;
+
+  try { ss.toast('正在清理廢棄分頁與隱藏背景表...', '✨ 全表整理中', 5); } catch (te) { }
+
+  // 1. 安全清除已廢棄的幽靈分頁
+  ['KPI 統計', '分公司代碼表'].forEach(function (name) {
+    var sh = ss.getSheetByName(name);
+    if (sh && ss.getSheets().length > 1) {
+      ss.deleteSheet(sh);
+      deleted.push(name);
+    }
+  });
+  var oldDirect = ss.getSheetByName('指送對照表');
+  var freightSh = ss.getSheetByName(V11_PROD_CONFIG.SHEET_FREIGHT);
+  if (oldDirect && ss.getSheets().length > 1) {
+    var freightHasJL = freightSh && freightSh.getLastColumn() >= 12 &&
+      String(freightSh.getRange(2, 10).getDisplayValue() || '').trim() !== '';
+    if (freightHasJL || oldDirect.getLastRow() <= 1) {
+      ss.deleteSheet(oldDirect);
+      deleted.push('指送對照表');
+    }
+  }
+
+  // 2. 隱藏背景表（不花時間格式化隱藏表），只對可見核心分頁統一格式
+  var sheets = ss.getSheets();
+  sheets.forEach(function (sh) {
+    var name = sh.getName();
+    if (hideTabs.indexOf(name) !== -1) {
+      try { if (!sh.isSheetHidden()) { sh.hideSheet(); hidden++; } } catch (he) { }
+      return; // 背景／快取分頁直接跳過格式化，省下 80% 時間
+    }
+
+    var lastRow = sh.getLastRow();
+    var lastCol = sh.getLastColumn();
+    if (lastRow < 1 || lastCol < 1) return;
+
+    try {
+      try { ss.toast('正在整理：' + name, '✨ 全表整理中', 3); } catch (te2) { }
+      sh.setFrozenRows(1);
+
+      // 統一標題列樣式
+      var headerRange = sh.getRange(1, 1, 1, lastCol);
+      headerRange.setFontFamily('Noto Sans TC').setFontSize(10).setVerticalAlignment('middle')
+        .setBackground('#1e3a5f').setFontColor('#ffffff').setFontWeight('bold').setHorizontalAlignment('center');
+      sh.setRowHeight(1, 30);
+
+      // 封存區列數極多，僅鎖定標題與經緯度格式，不逐列重刷字體
+      var isArchive = archiveTabs.indexOf(name) !== -1;
+      var maxStyleRows = isArchive ? 1 : Math.min(lastRow, 500);
+      if (maxStyleRows > 1) {
+        var bodyRange = sh.getRange(2, 1, maxStyleRows - 1, lastCol);
+        bodyRange.setFontFamily('Noto Sans TC').setFontSize(10).setVerticalAlignment('middle');
+        if (keepColorTabs.indexOf(name) === -1) {
+          bodyRange.setFontWeight('normal');
+        }
+      }
+
+      // 依標題名稱鎖定欄位格式（封存區僅鎖經緯度，主表鎖全部防呆欄）
+      var headers = headerRange.getValues()[0].map(function (v) { return String(v || '').trim(); });
+      if (lastRow > 1) {
+        var fmtRows = isArchive ? lastRow - 1 : Math.min(lastRow - 1, 500);
+        headers.forEach(function (h, cIdx) {
+          if (!h) return;
+          if (latLngCols.indexOf(h) !== -1) {
+            var llRange = sh.getRange(2, cIdx + 1, lastRow - 1, 1);
+            // 僅在派送清單主表自動還原誤轉為 Date 的經緯度
+            if (name === V11_PROD_CONFIG.SHEET_TASKS && typeof _etaNum_ === 'function') {
+              var vals = llRange.getValues();
+              var dirty = false;
+              for (var r = 0; r < vals.length; r++) {
+                if (vals[r][0] instanceof Date) {
+                  var n = _etaNum_(vals[r][0]);
+                  if (n !== null) { vals[r][0] = n; dirty = true; fixedLatLng++; }
+                }
+              }
+              if (dirty) llRange.setValues(vals);
+            }
+            llRange.setNumberFormat('0.000000');
+          } else if (!isArchive && textCols.indexOf(h) !== -1) {
+            sh.getRange(2, cIdx + 1, fmtRows, 1).setNumberFormat('@');
+          } else if (!isArchive && dateCols.indexOf(h) !== -1) {
+            sh.getRange(2, cIdx + 1, fmtRows, 1).setNumberFormat('yyyy/mm/dd');
+          } else if (!isArchive && numCols.indexOf(h) !== -1) {
+            sh.getRange(2, cIdx + 1, fmtRows, 1).setNumberFormat('#,##0');
+          }
+        });
+      }
+      formatted++;
+    } catch (fe) {
+      Logger.log('格式化分頁 ' + name + ' 略過: ' + fe.message);
+    }
+  });
+
+  _clearWarRoomCache_();
+  var summary = [
+    '✅ 全表整理完成！',
+    '• 統一格式可見分頁：' + formatted + ' 頁（Noto Sans TC 10pt、深藍凍結標題、防呆欄位格式）',
+    '• 修復誤轉日期的經緯度：' + fixedLatLng + ' 格',
+    '• 已隱藏背景／快取分頁：' + hidden + ' 頁',
+    '• 清理廢棄舊分頁：' + (deleted.length ? deleted.join('、') : '無（已清理或保留中）')
+  ].join('\n');
+  try { SpreadsheetApp.getUi().alert(summary); } catch (e2) { }
+  return summary;
+}
+
+/** V43.66: 將「每日行程表」既有資料依日期由新到舊排序（最新日期在最上方第 2 列） */
+function menuSortDailyScheduleDesc_V43(e) {
+  _requireSystemContext_(e);
+  var ss = getSS_V11();
+  var sheet = ss.getSheetByName(V11_PROD_CONFIG.SHEET_SCHEDULE);
+  if (!sheet || sheet.getLastRow() <= 2) {
+    var emptyMsg = "每日行程表資料不足，無需排序。";
+    try { SpreadsheetApp.getUi().alert(emptyMsg); } catch (e2) { }
+    return emptyMsg;
+  }
+  var lastRow = sheet.getLastRow();
+  var lastCol = sheet.getLastColumn();
+  var h = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(function (v) { return String(v).trim(); });
+  var colDate = h.indexOf("日期");
+  if (colDate === -1) colDate = 0;
+  sheet.getRange(2, 1, lastRow - 1, lastCol).sort({ column: colDate + 1, ascending: false });
+  _clearWarRoomCache_();
+  var msg = "✅ 已將「每日行程表」共 " + (lastRow - 1) + " 筆資料依日期由新到舊排序完成！";
+  try { SpreadsheetApp.getUi().alert(msg); } catch (e2) { }
+  return msg;
 }
 
 /** V43.16: 緊急開關 — 有人被鎖在外面時暫時開放共用密碼登入，用完記得關 */
@@ -225,7 +372,8 @@ function menuColorizeCarrierAndSample() {
   }
 }
 
-function colorizeCarrierAndSampleRows_V42() {
+function colorizeCarrierAndSampleRows_V42(e) {
+  _requireSystemContext_(e);
   var ss = getSS_V11();
   var targets = [V11_PROD_CONFIG.SHEET_TASKS, V11_PROD_CONFIG.SHEET_TASKS + "_封存區"];
   var report = [];
@@ -477,9 +625,6 @@ function doGet(e) {
   if (e && e.parameter && e.parameter.action === 'deliveryEta') {
     return handleDeliveryEtaApi_(e);
   }
-  if (e && e.parameter && e.parameter.action === 'initHeaders') {
-    return ContentService.createTextOutput(fixArchiveHeaders_V42());
-  }
 
   // 除錯用：回傳實際送出的頁面原始碼 (原始碼本來就在公開 repo，無敏感資料；userInfo 固定為訪客)
   if (e && e.parameter && e.parameter.p === 'srcline') {
@@ -715,8 +860,10 @@ function getWarRoomData_V11(force, targetDateStr, token) {
       boxes: h.indexOf("箱數")
     };
 
-    // 💡 建立 銷貨單單號 -> 現場簽收單照片 的動態對照表 (從送貨日誌中讀取)
+    // 💡 建立 銷貨單單號 -> 現場簽收單照片 & 真實完成時間 的動態對照表 (從送貨日誌中讀取)
     var signPhotoMap = {};
+    var finishTimeMap = {};
+    var finishDateMap = {};
     try {
       var logSheet = ss.getSheetByName(V11_PROD_CONFIG.SHEET_LOG);
       if (logSheet) {
@@ -725,13 +872,29 @@ function getWarRoomData_V11(force, targetDateStr, token) {
           var logH = logData[0].map(function(v) { return String(v).trim(); });
           var colLogOrderId = logH.indexOf("單號");
           var colLogSignPhoto = logH.indexOf("簽收單照片");
-          if (colLogOrderId !== -1 && colLogSignPhoto !== -1) {
+          var colLogFT = logH.indexOf("配送完成時間");
+          if (colLogOrderId !== -1) {
             for (var r = 1; r < logData.length; r++) {
               var oId = String(logData[r][colLogOrderId]).trim();
-              var pUrl = String(logData[r][colLogSignPhoto]).trim();
-              if (oId && pUrl) {
-                var normOId = oId.toUpperCase().replace(/-[安高漢喜]$/, '').replace(/-[0-9]+$/, '');
-                signPhotoMap[normOId] = pUrl;
+              if (!oId) continue;
+              var normOId = oId.toUpperCase().replace(/-[安高漢喜]$/, '').replace(/-[0-9]+$/, '');
+              if (colLogSignPhoto !== -1) {
+                var pUrl = String(logData[r][colLogSignPhoto]).trim();
+                if (pUrl && !signPhotoMap[normOId]) signPhotoMap[normOId] = pUrl;
+              }
+              if (colLogFT !== -1 && !finishTimeMap[normOId]) {
+                var lft = logData[r][colLogFT];
+                if (lft instanceof Date) {
+                  var hhmm = Utilities.formatDate(lft, "GMT+8", "HH:mm");
+                  if (hhmm && hhmm !== "00:00") finishTimeMap[normOId] = hhmm;
+                  finishDateMap[normOId] = Utilities.formatDate(lft, "GMT+8", "yyyy/MM/dd");
+                } else if (lft) {
+                  var ls = String(lft).trim();
+                  var lm = ls.match(/(\d{1,2}:\d{2})/);
+                  if (lm && lm[1] !== "00:00") finishTimeMap[normOId] = lm[1].padStart(5, '0');
+                  var ldm = ls.match(/(\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2})/);
+                  if (ldm) finishDateMap[normOId] = normalizeDate_Core(ldm[1]);
+                }
               }
             }
           }
@@ -776,11 +939,24 @@ function getWarRoomData_V11(force, targetDateStr, token) {
           }
         }
       }
+      // V43.75: 若日期欄空白，從單號 (15MMDD...) 或送貨日誌補推日期，避免前幾天已完成的空白日期舊單漏進今天
+      var normOrderIdKey = orderId.toUpperCase().replace(/-[安高漢喜]$/, '').replace(/-[0-9]+$/, '');
+      if (!rowDate) {
+        var idDateM = orderId.match(/^15(\d{2})(\d{2})\d/);
+        if (idDateM) {
+          rowDate = "2026/" + idDateM[1] + "/" + idDateM[2];
+        } else if (finishDateMap[normOrderIdKey]) {
+          rowDate = finishDateMap[normOrderIdKey];
+        }
+      }
       // V34.11: 過期任務過濾 - 若有指定歷史日期則精準匹配；若無指定則跳過今天以前的任務 (無論是否完成)
+      var rawStatusCheck = String(getSafeVal(row, idx.status) || "").trim();
       if (targetDateStr) {
         if (rowDate !== targetDateStr) continue;
       } else {
         if (rowDate && rowDate < todayStr) continue;
+        // V43.76: 若日期欄空白且推不出日期，但狀態已結案／已完成／退回，絕不誤當今日訂單顯示
+        if (!rowDate && ["已完成", "結案", "退貨完成", "退回分公司"].indexOf(rawStatusCheck) !== -1) continue;
       }
 
       // V43.61: 「緯度」欄在試算表是日期格式，getValues() 給的是 Date，parseFloat 會變 NaN → 全部任務沒有座標 (地圖沒點、到站時間算不出來)。
@@ -809,9 +985,14 @@ function getWarRoomData_V11(force, targetDateStr, token) {
         } else if (typeof ftVal === 'string' && ftVal !== "") {
           // 嘗試提取 HH:mm 或 yyyy/MM/dd HH:mm
           var m = ftVal.match(/(\d{1,2}:\d{2})/);
-          if (m) fTime = m[1];
+          if (m) fTime = m[1].padStart(5, '0');
         }
       }
+      // V43.75: 若主表配送完成時間為空或為純日期 00:00，改從送貨日誌補回真實簽收時間
+      if ((!fTime || fTime === "00:00") && finishTimeMap[normOrderIdKey]) {
+        fTime = finishTimeMap[normOrderIdKey];
+      }
+      if (fTime === "00:00") fTime = "";
 
       tasks.push({
         id: orderId, branch: String(getSafeVal(row, idx.branch)).trim(), customer: cleanCustName_V11(rawCust),
@@ -855,12 +1036,12 @@ function getWarRoomData_V11(force, targetDateStr, token) {
     var carStartTimes = {};
     var schSheet = ss.getSheetByName(V11_PROD_CONFIG.SHEET_SCHEDULE);
     if (schSheet && schSheet.getLastRow() >= 2) {
-      // V41 Fix: 舊版把「最後 51 列」的第一列當標題，行程表一超過 51 列標題就對不到，總里程/上班時間永遠是 0/空白；
-      // 且 colCar 從未在本函式宣告 (ReferenceError)。改為：標題列單獨讀，資料只讀最後 50 列。
+      // V43.66: 每日行程表改為「愈新愈上面」(_prependRow_)，優先讀前 80 列；
+      // 若前 80 列尚未命中今日且總列數 > 81（尚未執行舊資料排序前），補讀最底 50 列作為過渡相容。
       var schLastRow = schSheet.getLastRow(), schLastCol = schSheet.getLastColumn();
       var schH = schSheet.getRange(1, 1, 1, schLastCol).getValues()[0].map(function (v) { return String(v).trim(); });
-      var schStart = Math.max(2, schLastRow - 49);
-      var schD = schSheet.getRange(schStart, 1, schLastRow - schStart + 1, schLastCol).getValues();
+      var topCount = Math.min(80, schLastRow - 1);
+      var schD = schSheet.getRange(2, 1, topCount, schLastCol).getValues();
       var colST = schH.indexOf("日期"); if (colST === -1) colST = 0;
       var colSchCar = -1;
       ["車牌", "車牌號碼", "車輛"].forEach(function (n) { if (colSchCar === -1 && schH.indexOf(n) !== -1) colSchCar = schH.indexOf(n); });
@@ -869,15 +1050,25 @@ function getWarRoomData_V11(force, targetDateStr, token) {
       ["當日總里程", "總里程", "單日里程"].forEach(function (n) { if (colKM === -1 && schH.indexOf(n) !== -1) colKM = schH.indexOf(n); });
       var colTimeIn = schH.indexOf("上班時間");
 
-      for (var s = 0; s < schD.length; s++) {
-        var sDate = normalizeDate_Core(schD[s][colST]);
-        if (sDate === todayStr) {
-          if (colKM !== -1) totalKM_Val += (parseFloat(schD[s][colKM]) || 0);
-          if (colTimeIn !== -1 && schD[s][colTimeIn]) {
-            var cCar = cleanPlate_Core(schD[s][colSchCar]);
-            carStartTimes[cCar] = String(schD[s][colTimeIn]);
+      var scanSchRows = function (rows) {
+        var matched = 0;
+        for (var s = 0; s < rows.length; s++) {
+          var sDate = normalizeDate_Core(rows[s][colST]);
+          if (sDate === todayStr) {
+            matched++;
+            if (colKM !== -1) totalKM_Val += (parseFloat(rows[s][colKM]) || 0);
+            if (colTimeIn !== -1 && rows[s][colTimeIn]) {
+              var cCar = cleanPlate_Core(rows[s][colSchCar]);
+              carStartTimes[cCar] = String(rows[s][colTimeIn]);
+            }
           }
         }
+        return matched;
+      };
+      if (scanSchRows(schD) === 0 && schLastRow > 81) {
+        var botStart = Math.max(2 + topCount, schLastRow - 49);
+        var botRows = schSheet.getRange(botStart, 1, schLastRow - botStart + 1, schLastCol).getValues();
+        scanSchRows(botRows);
       }
     }
 
@@ -1024,20 +1215,52 @@ function _matchSalesName_(ocrName, branch) {
   return hit.length === 1 ? hit[0] : "";
 }
 
+const DASH_CACHE_KEY_V11 = 'dashboard_stats_v8';
+const DASH_MIN_DATE_V11 = '2026/04/01';
+const DASH_CACHE_RULE_VER_V11 = 'v43_58_apr_jul_sample';
+
 /** V41.13: 清除分析中心分段快取 */
 function _clearDashboardCache_() {
   try {
     var c = CacheService.getScriptCache();
-    var meta = c.get('dashboard_stats_v6_meta');
-    var cnt = meta ? (JSON.parse(meta).count || 0) : 0;
-    for (var i = 0; i < cnt; i++) c.remove('dashboard_stats_v6_' + i);
-    c.remove('dashboard_stats_v6_meta');
+    [DASH_CACHE_KEY_V11, 'dashboard_stats_v7', 'dashboard_stats_v6'].forEach(function (baseKey) {
+      var meta = c.get(baseKey + '_meta');
+      var cnt = meta ? (JSON.parse(meta).count || 0) : 0;
+      for (var i = 0; i < cnt; i++) c.remove(baseKey + '_' + i);
+      c.remove(baseKey + '_meta');
+    });
   } catch (e) { }
 }
 
 const DASHBOARD_CACHE_SHEET = "_分析中心快取_";
 
-function _readDashboardSheetCache_() {
+function _upgradeCachedSampleRule_V43_(data) {
+  if (!data || !Array.isArray(data.orders)) return data;
+  data.orders.forEach(function (o) {
+    var dStr = String(o.date || "");
+    if (dStr >= "2026/04/01" && dStr <= "2026/07/31" && o.docType === "樣品" && !o.docTypeManual) {
+      var hasCarrierDisc = Boolean(o.carrierFlag && String(o.carrierFlag).trim() !== "") || (typeof _isCarrierAddress_ === 'function' && _isCarrierAddress_(o.address));
+      o.sampleTo = hasCarrierDisc ? 'out' : 'home';
+      o.isSample = (o.sampleTo === 'home');
+      if (o.sampleTo === 'home' && String(o.docWhy || "").indexOf("4~7月無貨運行折扣") === -1) {
+        o.docWhy = (o.docWhy ? o.docWhy + "；" : "") + "4~7月無貨運行折扣樣品→自動歸入免費樣品";
+      }
+    }
+  });
+  data.ruleVer = DASH_CACHE_RULE_VER_V11;
+  return data;
+}
+
+function _hasAprDataInCache_(data) {
+  if (!data || !Array.isArray(data.orders) || !data.orders.length) return false;
+  for (var i = data.orders.length - 1; i >= 0; i--) {
+    var d = data.orders[i] && data.orders[i].date;
+    if (d && d < '2026/05/01') return true;
+  }
+  return false;
+}
+
+function _readDashboardSheetCache_(allowOldVersion) {
   try {
     var ss = getSS_V11();
     var sheet = ss.getSheetByName(DASHBOARD_CACHE_SHEET);
@@ -1051,6 +1274,11 @@ function _readDashboardSheetCache_() {
     }).join('');
     if (!val.trim()) return null;
     var data = JSON.parse(val);
+    if (!allowOldVersion && !_hasAprDataInCache_(data)) return null;
+    if (data.ruleVer !== DASH_CACHE_RULE_VER_V11) {
+      _upgradeCachedSampleRule_V43_(data);
+      try { _writeDashboardSheetCache_(data); } catch (we) { }
+    }
     return data;
   } catch (e) {
     console.log("分析中心分頁快取讀取失敗: " + e.message);
@@ -1089,7 +1317,7 @@ function getDashboardData(force, token) {
     return { success: false, error: "AUTH_REQUIRED", message: authErr.message || "未登入或 Token 已失效" };
   }
   const cache = CacheService.getScriptCache();
-  const DASH_CACHE_KEY = 'dashboard_stats_v6';
+  const DASH_CACHE_KEY = DASH_CACHE_KEY_V11;
   
   if (!force) {
     // 1. 記憶體快取
@@ -1125,9 +1353,8 @@ function getDashboardData(force, token) {
 function _computeDashboardDataCore_V11() {
   try {
     const ss = getSS_V11();
-    const cutoffDate = new Date();
-    cutoffDate.setDate(cutoffDate.getDate() - 186); // V41.17: 涵蓋「近半年」
-    const cutoffStr = Utilities.formatDate(cutoffDate, "GMT+8", "yyyy/MM/dd");
+    const cutoffDate = new Date("2026/04/01 00:00:00");
+    const cutoffStr = DASH_MIN_DATE_V11; // V43.57: 涵蓋 4月1日 起所有歷史單據
 
     // 1. orders: 派送清單
     // 1. orders: 派送清單 (合併載入主表與封存區，以取得完整對帳歷史)
@@ -1436,7 +1663,7 @@ function _computeDashboardDataCore_V11() {
 
     var vehicleMap = {};
     try { vehicleMap = getManagementData().vehicleMap || {}; } catch (vmErr) { }
-    const result = { success: true, orders: orders, schedule: schedule, freightRates: freightRatesInfo.rates, vehicleMap: vehicleMap, generatedAt: Date.now() };
+    const result = { success: true, ruleVer: DASH_CACHE_RULE_VER_V11, orders: orders, schedule: schedule, freightRates: freightRatesInfo.rates, vehicleMap: vehicleMap, generatedAt: Date.now() };
     return result;
   } catch (e) {
     return { success: false, error: e.message };
@@ -1448,6 +1675,7 @@ function _computeDashboardDataCore_V11() {
  * 也可在 Apps Script 編輯器手動執行一次，立即暖機。
  */
 function warmDashboardCache_V11(e) {
+  _requireSystemContext_(e);
   // V43.56: 每小時觸發器 + 每 30 分鐘全站預熱會重複算同一份 (實測單次 120~178 秒)。
   // 加鎖避免兩個同時跑，且 20 分鐘內剛熱過就直接略過。
   var wl = LockService.getScriptLock();
@@ -1465,7 +1693,7 @@ function warmDashboardCache_V11(e) {
 function _warmDashboardCacheImpl_V11_(e) {
   const result = _computeDashboardDataCore_V11();
   if (result && result.success) {
-    try { writeChunkedCacheJson_V11(CacheService.getScriptCache(), 'dashboard_stats_v6', result, 3600); } catch (ce) { }
+    try { writeChunkedCacheJson_V11(CacheService.getScriptCache(), DASH_CACHE_KEY_V11, result, 3600); } catch (ce) { }
     try { _writeDashboardSheetCache_(result); } catch (se) { }
     return { success: true, orders: result.orders && result.orders.length, schedule: result.schedule && result.schedule.length, at: Date.now() };
   }
@@ -1496,8 +1724,9 @@ function warmAllCaches_V42(e) {
   return msg;
 }
 
-function warmWarRoomCache_V11() {
+function warmWarRoomCache_V11(e) {
   try {
+    _requireSystemContext_(e);
     var todayStr = Utilities.formatDate(new Date(), "GMT+8", "yyyy/MM/dd");
     var res = getWarRoomData_V11(true, todayStr, null);
     console.log("✅ 戰情室資料已成功預熱快取");
@@ -1733,19 +1962,34 @@ function _classifyDocTypeWhy_(branch, orderId, customer, note, shippingType, map
 
 /** 地址、備註或客戶名稱是否為「送回公司 / 倉庫 / 倉內調貨 / 內部運輸」 */
 function _isHomeAddress_(addr, note, customer) {
-  var a = (String(addr || "") + " " + String(note || "") + " " + String(customer || "")).replace(/\s/g, "");
+  var addrClean = String(addr || "").replace(/\s/g, "");
+  var a = (addrClean + " " + String(note || "") + " " + String(customer || "")).replace(/\s/g, "");
   if (!a) return false;
   // V41.94: 1. 送去加工廠(棨新加工/噴砂)、營造工地(國原營造)一律屬客戶正常銷貨單據，絕非免費內部
   if (a.indexOf("加工") !== -1 || a.indexOf("噴砂") !== -1 || a.indexOf("營造") !== -1) return false;
 
-  // 2. 指送安帝嘉、指送喜悅納 才是內部免費
-  if (a.indexOf("指送安帝嘉") !== -1 || a.indexOf("指送喜悅納") !== -1 || a.indexOf("指送高雅瓷") !== -1 || a.indexOf("指送漢樺") !== -1) return true;
+  // V43.65: 2. 地址欄本身即為自家分公司／倉庫（例如直接寫「喜悅納」「安帝嘉」「鶯歌倉」「永安倉」）→ 一律內部免費
+  if (addrClean && (
+    addrClean.indexOf("安帝嘉") !== -1 || addrClean.indexOf("喜悅納") !== -1 ||
+    addrClean.indexOf("高雅瓷") !== -1 || addrClean.indexOf("漢樺") !== -1 ||
+    addrClean.indexOf("鶯歌倉") !== -1 || addrClean.indexOf("永安倉") !== -1
+  )) return true;
 
-  // 3. 官方總部完全吻合地址：高職東街13號 或 文化路三段535巷98號
+  // 3. 備註／客戶欄明確寫「指送／回／載回 + 分公司名」才是內部免費（避免備註純提業務名誤判）
+  if (
+    a.indexOf("指送安帝嘉") !== -1 || a.indexOf("指送喜悅納") !== -1 || a.indexOf("指送高雅瓷") !== -1 || a.indexOf("指送漢樺") !== -1 ||
+    a.indexOf("回安帝嘉") !== -1 || a.indexOf("回喜悅納") !== -1 || a.indexOf("回高雅瓷") !== -1 || a.indexOf("回漢樺") !== -1
+  ) return true;
+
+  // 4. 官方總部完全吻合地址：高職東街13號 或 文化路三段535巷98號
   if (a.indexOf("高職東街13號") !== -1 || a.indexOf("文化路三段535巷98號") !== -1) return true;
 
-  // 4. 明確標示「載回公司」、「回公司」、「倉內調貨」、「轉倉」
-  if (a.indexOf("載回公司") !== -1 || a.indexOf("回公司") !== -1 || a.indexOf("倉內調貨") !== -1 || a.indexOf("轉倉") !== -1) return true;
+  // 5. 明確標示「載回公司」、「回公司」、「載回鶯歌」、「回鶯歌」、「倉內調貨」、「轉倉」
+  if (
+    a.indexOf("載回公司") !== -1 || a.indexOf("回公司") !== -1 ||
+    a.indexOf("載回鶯歌") !== -1 || a.indexOf("回鶯歌") !== -1 ||
+    a.indexOf("倉內調貨") !== -1 || a.indexOf("轉倉") !== -1
+  ) return true;
 
   return false;
 }
@@ -1776,11 +2020,18 @@ function _annotateDocTypes_(list) {
     // V41.55: 倉內調貨/送回公司倉庫判斷（無論客戶名、地址或備註寫載回/永安倉/鶯歌倉/倉內調貨，一律比照免費樣品模式，不計費）
     var isHomeTransfer = _isHomeAddress_(o.address, o.note, o.rawCustomer || o.customer);
     if (o.docType === "樣品" || isHomeTransfer) {
-      o.sampleTo = o.__manualSampleTo || (isHomeTransfer ? 'home' : 'out');
+      var hasCarrierDisc = Boolean(o.carrierFlag && String(o.carrierFlag).trim() !== "") || (typeof _isCarrierAddress_ === 'function' && _isCarrierAddress_(o.address));
+      var dStr = String(o.date || "");
+      var isAprToJul = dStr >= "2026/04/01" && dStr <= "2026/07/31";
+      // V43.58: 4~7月樣品單只有標記貨運行折扣的才計費(out)，其餘全部改為樣品免費(home)
+      var autoSampleTo = isHomeTransfer ? 'home' : (isAprToJul ? (hasCarrierDisc ? 'out' : 'home') : 'out');
+      o.sampleTo = o.__manualSampleTo || autoSampleTo;
       o.isSample = (o.sampleTo === 'home');
       if (isHomeTransfer && o.docType !== "樣品") {
         o.docType = "樣品";
         o.docWhy = "倉內調貨/送回公司倉庫 (不計運費)";
+      } else if (isAprToJul && !o.__manualSampleTo && o.sampleTo === 'home') {
+        o.docWhy = (o.docWhy ? o.docWhy + "；" : "") + "4~7月無貨運行折扣樣品→自動歸入免費樣品";
       }
     } else {
       o.sampleTo = '';
@@ -2702,8 +2953,8 @@ function submitQuickReport(report) {
         if (colEndMile >= 0 && report.type === '下班打卡') newRow[colEndMile] = report.mileage;
         if (colPhotoExt >= 0 && photoExt) newRow[colPhotoExt] = photoExt;
         if (colPhotoInt >= 0 && photoInt) newRow[colPhotoInt] = photoInt;
-        sheet.appendRow(newRow);
-        targetRow = sheet.getLastRow(); // V5.2 Fix
+        _prependRow_(sheet, newRow);
+        targetRow = 2; // V43.66: 最新日期插入最上方（第 2 列）
       }
       
       // V6.2: 如果是下班打卡，清除該車的「目前導航目標」
@@ -2790,7 +3041,7 @@ function submitQuickReport(report) {
         var newRow = new Array(sH.length).fill("");
         newRow[0] = dateStr; newRow[1] = report.car; newRow[2] = driverName;
         if (colNote >= 0) newRow[colNote] = "[" + report.type + "] " + cleanCustName_V11(report.customer) + (report.address_short ? " @" + report.address_short : "");
-        sSheet.appendRow(newRow);
+        _prependRow_(sSheet, newRow);
       }
 
     } else if (report.type === '加油登記') {
@@ -2820,8 +3071,8 @@ function submitQuickReport(report) {
         if (colLit >= 0) newRow[colLit] = report.litres;
         if (colFuelPhoto >= 0) newRow[colFuelPhoto] = photoUrl;
         if (colMile >= 0) newRow[colMile] = report.mileage;
-        sheet.appendRow(newRow);
-        targetRow = sheet.getLastRow(); // V5.2 Fix
+        _prependRow_(sheet, newRow);
+        targetRow = 2; // V43.66: 最新日期插入最上方（第 2 列）
       }
 
     } else if (report.type === '車輛保養') {
@@ -2979,6 +3230,7 @@ function driverRedoTask_impl_(orderId, branch, token) {
  */
 function getMaintenanceHistory(car) {
   try {
+    _requireCtx_();
     var ss = getSS_V11();
     var sheet = ss.getSheetByName(V11_PROD_CONFIG.SHEET_MAINT);
     if (!sheet) return null;
@@ -3025,6 +3277,7 @@ function getMaintenanceHistory(car) {
  */
 function getLastMaintRecord_V11(car) {
   try {
+    _requireCtx_();
     var ss = getSS_V11();
     var sheet = ss.getSheetByName(V11_PROD_CONFIG.SHEET_MAINT);
     if (!sheet) return { success: false, msg: "找不到保養分頁" };
@@ -3108,22 +3361,33 @@ function getYesterdayMileage_V11p9(car, token) {
     var colStartMile = -1;
     ["起始里程", "開始里程", "上班里程"].forEach(function (n) { if (h.indexOf(n) !== -1) colStartMile = h.indexOf(n); });
     
-    // 由下往上掃描最近一筆該車牌的打卡紀錄 (跨假日自動支援)
-    for (var i = data.length - 1; i > 0; i--) {
-      if (String(data[i][colCar]).trim().toUpperCase() === String(car).trim().toUpperCase()) {
-        // 優先使用該車牌最後一次下班的「結束里程」
-        if (colEndMile >= 0 && data[i][colEndMile]) {
-          var val = Number(data[i][colEndMile]);
-          if (!isNaN(val) && val > 0) return val;
-        }
-        // 如果該天沒有填寫結束里程 (例如忘記收工)，安全回退至該天的「起始里程」
-        if (colStartMile >= 0 && data[i][colStartMile]) {
-          var val = Number(data[i][colStartMile]);
-          if (!isNaN(val) && val > 0) return val;
-        }
+    var colDate = -1;
+    ["日期"].forEach(function (n) { if (h.indexOf(n) !== -1) colDate = h.indexOf(n); });
+    if (colDate === -1) colDate = 0;
+
+    // V43.66: 依實際日期比對找出最近一筆該車牌的打卡里程（不論工作表是由新到舊或由舊到新皆正確）
+    var bestDate = "";
+    var bestVal = "";
+    var targetCarUpper = String(car).trim().toUpperCase();
+    for (var i = 1; i < data.length; i++) {
+      if (String(data[i][colCar]).trim().toUpperCase() !== targetCarUpper) continue;
+      var val = "";
+      if (colEndMile >= 0 && data[i][colEndMile]) {
+        var v1 = Number(data[i][colEndMile]);
+        if (!isNaN(v1) && v1 > 0) val = v1;
+      }
+      if (!val && colStartMile >= 0 && data[i][colStartMile]) {
+        var v2 = Number(data[i][colStartMile]);
+        if (!isNaN(v2) && v2 > 0) val = v2;
+      }
+      if (!val) continue;
+      var dStr = normalizeDate_Core(data[i][colDate]) || "";
+      if (!bestVal || dStr > bestDate) {
+        bestDate = dStr;
+        bestVal = val;
       }
     }
-    return "";
+    return bestVal;
   } catch (e) { return ""; }
 }
 
@@ -3131,8 +3395,9 @@ function getYesterdayMileage_V11p9(car, token) {
 /**
  * V11.9 歷史查詢功能
  */
-function getLatestQuickReports_V11p9(car) {
+function getLatestQuickReports_V11p9(car, token) {
   try {
+    _requireDriver_(token);
     var ss = getSS_V11(), now = new Date();
     var dateStr = Utilities.formatDate(now, "GMT+8", "yyyy/MM/dd");
     var res = { mileage: "無", fuel: "無", maint: "無" };
@@ -3602,9 +3867,10 @@ function submitFinalDelivery(report) {
     if (foundRow !== -1) {
       var row = tData[foundRow - 1];
       finalBranch = String(row[idxBranch] || "").trim();
-      // 根據截圖索引：重量在 F (5), 到貨時間在 J (9)
-      finalWeight = String(row[findHIdx_Core(h, "重量(kg)")] || row[5] || "0").trim();
-      finalArrival = String(row[findHIdx_Core(h, "到貨時間")] || row[9] || "--").trim();
+      var wIdx = findHIdx_Core(h, "WEIGHT");
+      var aIdx = findHIdx_Core(h, "TIME_SLOT");
+      finalWeight = String((wIdx !== -1 && row[wIdx] !== "" && row[wIdx] != null) ? row[wIdx] : "0").trim();
+      finalArrival = String((aIdx !== -1 && row[aIdx] !== "" && row[aIdx] != null) ? row[aIdx] : "--").trim();
     }
 
     var __finalResult = { 
@@ -4081,6 +4347,7 @@ function setupDailyStyleTrigger(e) {
  */
 function updateScheduleTrace_V12(car, lat, lng, eventName, taskAddr) {
   try {
+    _requireCtx_();
     var ss = getSS_V11();
     var now = new Date();
     var todayStr = Utilities.formatDate(now, "GMT+8", "yyyy/MM/dd");
@@ -4643,6 +4910,7 @@ function getDriverTaskItemDetails_V11(orderIds, token) {
 function onEdit_V11(e) {
   try {
     if (!e || !e.range) return;
+    _asSystem_('ON_EDIT');
 
     // V36.2: 優先執行足跡同步邏輯 (不論在哪個分頁)
     onEdit_V11_Sync_Core(e);
@@ -4693,6 +4961,7 @@ function onEdit_V11(e) {
 function onEdit_V11_Sync_Core(e) {
   try {
     if (!e || !e.range) return;
+    _asSystem_('ON_EDIT');
     var sheet = e.range.getSheet();
     var sheetName = sheet.getName();
     if (sheetName === "業務配送清單") {
@@ -4831,13 +5100,13 @@ function batchGeocodeAllTasks(e) {
   var count = 0;
   for (var i = 1; i < data.length; i++) {
     var addr = String(data[i][addrIdx] || "").trim();
-    var lat = data[i][latIdx], lng = data[i][lngIdx];
-    if (!addr || (lat && lng)) continue;
+    var lat = _etaNum_(data[i][latIdx]), lng = _etaNum_(data[i][lngIdx]);
+    if (!addr || _etaValidLL_(lat, lng)) continue;
     try {
       var res = Maps.newGeocoder().geocode(addr).results[0];
       if (res) {
-        sheet.getRange(i + 1, latIdx + 1).setValue(res.geometry.location.lat);
-        sheet.getRange(i + 1, lngIdx + 1).setValue(res.geometry.location.lng);
+        sheet.getRange(i + 1, latIdx + 1).setNumberFormat("0.000000").setValue(res.geometry.location.lat);
+        sheet.getRange(i + 1, lngIdx + 1).setNumberFormat("0.000000").setValue(res.geometry.location.lng);
         count++;
         Utilities.sleep(300);
       }
@@ -5857,14 +6126,21 @@ function adminBatchReturnTasks_V11_impl_(updates, token) {
       _writeRowCells_(sheet, item.rowNum, item.rowData, [colStat, colReason]);
     });
 
-    // 執行複製到業務表
+    // 執行複製到業務表（V43.74: 依標題名稱對齊欄位寫入，防止主表與業務表欄位順序不同時錯位）
     if (returnedRowsToCopy.length > 0) {
-        var salesSheet = ensureSalesDeliverySheet_Core(ss); // 調用 OcrEngine.js 中宣告的全域共用函式
+        var salesSheet = ensureSalesDeliverySheet_Core(ss);
+        var sLastCol = Math.max(1, salesSheet.getLastColumn());
+        var sHeaders = salesSheet.getRange(1, 1, 1, sLastCol).getValues()[0].map(function (v) { return String(v || "").trim(); });
         returnedRowsToCopy.forEach(row => {
-            salesSheet.appendRow(row);
+            var mapped = sHeaders.map(function (shName) {
+                if (!shName) return "";
+                var sIdx = h.indexOf(shName);
+                return (sIdx !== -1 && sIdx < row.length) ? row[sIdx] : "";
+            });
+            salesSheet.appendRow(mapped);
         });
         // 依照公司排序
-        sortSalesSheetByCompany_Core(salesSheet); // 調用 OcrEngine.js 中宣告的排序共用函式
+        sortSalesSheetByCompany_Core(salesSheet);
     }
     
     // V11.26: 重新抓取並執行「退回優先」排序邏輯
@@ -6383,6 +6659,7 @@ function submitDriverSurcharge_V41(orderId, branch, driverName, surchargeType, w
  */
 function syncAllDriverValidationsByBranch() {
   try {
+    _requireCtx_();
     var ss = getSS_V11();
     var sheetW = ss.getSheetByName("系統白名單");
     var sheetT = ss.getSheetByName("業務配送清單");
@@ -6800,14 +7077,43 @@ function _matchBranch_(b1, b2) {
   return s1 === s2 || s1.indexOf(s2) !== -1 || s2.indexOf(s1) !== -1;
 }
 
+function _updateDashboardSheetCacheBatch_(updates) {
+  try {
+    if (!updates || !updates.length) return;
+    var data = _readDashboardSheetCache_(true);
+    if (!data || !data.orders || !Array.isArray(data.orders)) return;
+    var hit = false;
+    for (var i = 0; i < data.orders.length; i++) {
+      var o = data.orders[i];
+      for (var k = 0; k < updates.length; k++) {
+        var u = updates[k];
+        if (_matchOrderId_(o.id, u.id) && _matchBranch_(o.branch, u.branch)) {
+          var docType = u.docType;
+          o.docTypeManual = docType;
+          if (docType === '樣品收費') { o.docType = '樣品'; o.sampleTo = 'out'; }
+          else if (docType === '樣品免費') { o.docType = '樣品'; o.sampleTo = 'home'; }
+          else if (docType) { o.docType = docType; o.sampleTo = ''; }
+          else { o.docType = '銷貨'; o.sampleTo = ''; }
+          o.isSample = (o.docType === '樣品' && o.sampleTo === 'home');
+          hit = true;
+          break;
+        }
+      }
+    }
+    if (hit) {
+      _writeDashboardSheetCache_(data);
+      var cache = CacheService.getScriptCache();
+      try { writeChunkedCacheJson_V11(cache, DASH_CACHE_KEY_V11, data, 3600); } catch (ce) { }
+    }
+  } catch (e) {
+    console.log("批次更新分析中心快取失敗: " + e.message);
+  }
+}
+
 function _updateDashboardSheetCacheItem_(taskId, branch, docType, adjustedFee, feeReason, feeConfirmStatus) {
   try {
-    var ss = getSS_V11();
-    var sheet = ss.getSheetByName(DASHBOARD_CACHE_SHEET);
-    if (!sheet) return;
-    var val = String(sheet.getRange(1, 1).getValue() || "").trim();
-    if (!val) return;
-    var data = JSON.parse(val);
+    var data = _readDashboardSheetCache_(true);
+    if (!data) return;
     if (data && data.orders && Array.isArray(data.orders)) {
       var hit = false;
       for (var i = 0; i < data.orders.length; i++) {
@@ -6836,7 +7142,7 @@ function _updateDashboardSheetCacheItem_(taskId, branch, docType, adjustedFee, f
       if (hit) {
         _writeDashboardSheetCache_(data);
         var cache = CacheService.getScriptCache();
-        try { writeChunkedCacheJson_V11(cache, 'dashboard_stats_v6', data, 3600); } catch (ce) { }
+        try { writeChunkedCacheJson_V11(cache, DASH_CACHE_KEY_V11, data, 3600); } catch (ce) { }
       }
     }
   } catch (e) {
@@ -7161,7 +7467,14 @@ function decideFreightQuote_V43_impl_(id, action, sig, reviewerName) {
           if (idxRetReason !== -1) clonedRow[idxRetReason] = retReasonText;
           try {
             var salesSheet = ensureSalesDeliverySheet_Core(ss);
-            salesSheet.appendRow(clonedRow);
+            var sLastCol2 = Math.max(1, salesSheet.getLastColumn());
+            var sHeaders2 = salesSheet.getRange(1, 1, 1, sLastCol2).getValues()[0].map(function (v) { return String(v || "").trim(); });
+            var mapped2 = sHeaders2.map(function (shName) {
+              if (!shName) return "";
+              var sIdx = h.indexOf(shName);
+              return (sIdx !== -1 && sIdx < clonedRow.length) ? clonedRow[sIdx] : "";
+            });
+            salesSheet.appendRow(mapped2);
             sortSalesSheetByCompany_Core(salesSheet);
           } catch (se) { console.error('複製退單至業務表失敗: ' + se.message); }
 
@@ -7272,6 +7585,7 @@ function batchSetDocTypeOverride_V42_impl_(items, token) {
     var ss = getSS_V11();
     var targets = [V11_PROD_CONFIG.SHEET_TASKS, V11_PROD_CONFIG.SHEET_TASKS + "_封存區"];
     var totalUpdated = 0;
+    var cacheUpdates = [];
 
     for (var s = 0; s < targets.length; s++) {
       var sheet = ss.getSheetByName(targets[s]);
@@ -7295,7 +7609,7 @@ function batchSetDocTypeOverride_V42_impl_(items, token) {
           if (_matchOrderId_(rowId, it.id) && _matchBranch_(rowBr, it.branch)) {
             var val = String(it.docType || "").trim();
             colValues.push([val]);
-            _updateDashboardSheetCacheItem_(rowId, rowBr, val);
+            cacheUpdates.push({ id: rowId, branch: rowBr, docType: val });
             totalUpdated++;
             matched = true;
             sheetUpdated = true;
@@ -7309,6 +7623,9 @@ function batchSetDocTypeOverride_V42_impl_(items, token) {
       if (sheetUpdated && colValues.length > 0) {
         sheet.getRange(2, idxT + 1, colValues.length, 1).setValues(colValues);
       }
+    }
+    if (cacheUpdates.length > 0) {
+      _updateDashboardSheetCacheBatch_(cacheUpdates);
     }
     _clearWarRoomCache_();
     return { success: true, count: totalUpdated, message: "✅ 已成功批次改判 " + totalUpdated + " 筆單據！" };

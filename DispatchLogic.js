@@ -361,6 +361,7 @@ function recordDispatch_V3_impl_(tasks, config, token) {
       }
     });
     if (typeof _clearWarRoomCache_ === 'function') _clearWarRoomCache_();
+    if (typeof _clearDriverTasksCache_ === 'function') _clearDriverTasksCache_(config.plate);
     if (isExtCar && typeof _clearDashboardCache_ === 'function') _clearDashboardCache_();
     
     // 一趟一列記錄，供地址群組型排車分析使用
@@ -462,8 +463,10 @@ function batchDispatchSave_V3(jsonStr, token) {
 }
 
 function recordDispatchOrder_impl_(updates, token) {
+  var lock = LockService.getScriptLock();
   try {
     _requireAdmin_(token);
+    if (!lock.tryLock(10000)) throw new Error("系統忙碌中，請稍後再試");
     const ss = getSS();
     const sheet = ss.getSheetByName(CONFIG.SHEET_TASKS);
     const h = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(v => String(v).trim());
@@ -482,32 +485,45 @@ function recordDispatchOrder_impl_(updates, token) {
     if (typeof _clearWarRoomCache_ === 'function') _clearWarRoomCache_();
     return { success: true };
   } catch (e) { return { success: false, error: e.message }; }
+  finally { try { lock.releaseLock(); } catch (e2) { } }
 }
 
 function cancelDispatch_V3_impl_(id, token) {
+  var lock = LockService.getScriptLock();
   try {
     _requireAdmin_(token);
+    if (!lock.tryLock(10000)) throw new Error("系統忙碌中，請稍後再試");
     const ss = getSS();
     const sheet = ss.getSheetByName(CONFIG.SHEET_TASKS);
     const h = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(v => String(v).trim());
     const cId = h.indexOf('單號');
+    const cPla = h.findIndex(v => v === '車牌' || v === '車號');
     const targetCols = ['派遣司機', '車牌', '車號', '狀態', '順序', '趟次'];
     const data = sheet.getDataRange().getValues();
     for (let i = 1; i < data.length; i++) {
       if (String(data[i][cId]) === String(id)) {
+        const oldPlate = cPla !== -1 ? String(data[i][cPla] || '').trim() : '';
+        const colsToWrite = [];
         targetCols.forEach(colName => {
           let ci = h.indexOf(colName);
-          if (ci !== -1) sheet.getRange(i+1, ci+1).setValue(colName === '狀態' ? '待指派' : '');
+          if (ci !== -1) {
+            data[i][ci] = (colName === '狀態' ? '待指派' : '');
+            colsToWrite.push(ci);
+          }
         });
+        _writeRowCells_(sheet, i + 1, data[i], colsToWrite);
         if (typeof _clearWarRoomCache_ === 'function') _clearWarRoomCache_();
+        if (oldPlate && typeof _clearDriverTasksCache_ === 'function') _clearDriverTasksCache_(oldPlate);
         break;
       }
     }
     return { success: true };
   } catch (e) { return { success: false, error: e.message }; }
+  finally { try { lock.releaseLock(); } catch (e2) { } }
 }
 
 function ensureDispatchHabitSheet_V2(ss) {
+  if (typeof _requireCtx_ === 'function') _requireCtx_();
   const sheetName = '排車習慣記錄';
   const headers = [
     '記錄時間', '派遣批次ID', '派遣來源', '分公司',
@@ -653,8 +669,10 @@ function extractDistrict(addr) {
 
 /** 6.5 倉庫批次儲存 (V0708.8) */
 function batchWarehouseSave_V3_impl_(jsonStr, token) {
+  var lock = LockService.getScriptLock();
   try {
     _requireWarehouse_(token);
+    if (!lock.tryLock(10000)) throw new Error("系統忙碌中，請稍後再試");
     const ss = getSS();
     const sheet = ss.getSheetByName(CONFIG.SHEET_TASKS);
     const data = sheet.getDataRange().getValues();
@@ -674,18 +692,23 @@ function batchWarehouseSave_V3_impl_(jsonStr, token) {
       const rowIdx = rowMap[String(p.id).trim()];
       if (rowIdx === undefined) continue;
       const r = rowIdx + 1;
-      if (cStat !== -1 && p.whStatus !== undefined) sheet.getRange(r, cStat + 1).setValue(p.whStatus || '');
-      if (cDrv !== -1 && p.assignedDriver !== undefined) sheet.getRange(r, cDrv + 1).setValue(p.assignedDriver || '');
-      if (cWh !== -1 && p.whDriver !== undefined) sheet.getRange(r, cWh + 1).setValue(p.whDriver || p.assignedDriver || '');
+      const colsToWrite = [];
+      if (cStat !== -1 && p.whStatus !== undefined) { data[rowIdx][cStat] = p.whStatus || ''; colsToWrite.push(cStat); }
+      if (cDrv !== -1 && p.assignedDriver !== undefined) { data[rowIdx][cDrv] = p.assignedDriver || ''; colsToWrite.push(cDrv); }
+      if (cWh !== -1 && p.whDriver !== undefined) { data[rowIdx][cWh] = p.whDriver || p.assignedDriver || ''; colsToWrite.push(cWh); }
+      if (colsToWrite.length) _writeRowCells_(sheet, r, data[rowIdx], colsToWrite);
     }
     return { success: true, count: payloads.length };
   } catch (e) { return { success: false, error: e.message }; }
+  finally { try { lock.releaseLock(); } catch (e2) { } }
 }
 
 /** 7. 倉庫驗貨 (V1.0) */
 function verifyTask_V3_impl_(id, actualDriver, token) {
+  var lock = LockService.getScriptLock();
   try {
     _requireWarehouse_(token);
+    if (!lock.tryLock(10000)) throw new Error("系統忙碌中，請稍後再試");
     const ss = getSS();
     const sheet = ss.getSheetByName(CONFIG.SHEET_TASKS);
     const h = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(v => String(v).trim());
@@ -701,19 +724,23 @@ function verifyTask_V3_impl_(id, actualDriver, token) {
     for (let i = 1; i < data.length; i++) {
       if (String(data[i][cId]) === String(id)) {
         const now = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy/MM/dd HH:mm:ss");
-        sheet.getRange(i+1, cStat + 1).setValue('已上車');
-        sheet.getRange(i+1, cActD + 1).setValue(actualDriver);
-        sheet.getRange(i+1, cTime + 1).setValue(now);
+        data[i][cStat] = '已上車';
+        if (cActD !== -1) data[i][cActD] = actualDriver;
+        if (cTime !== -1) data[i][cTime] = now;
+        _writeRowCells_(sheet, i + 1, data[i], [cStat, cActD, cTime]);
         break;
       }
     }
     return { success: true };
   } catch (e) { return { success: false, error: e.message }; }
+  finally { try { lock.releaseLock(); } catch (e2) { } }
 }
 
 function undoVerifyTask_V3_impl_(id, token) {
+  var lock = LockService.getScriptLock();
   try {
     _requireWarehouse_(token);
+    if (!lock.tryLock(10000)) throw new Error("系統忙碌中，請稍後再試");
     const ss = getSS();
     const sheet = ss.getSheetByName(CONFIG.SHEET_TASKS);
     const h = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(v => String(v).trim());
@@ -728,14 +755,16 @@ function undoVerifyTask_V3_impl_(id, token) {
     const data = sheet.getDataRange().getValues();
     for (let i = 1; i < data.length; i++) {
       if (String(data[i][cId]) === String(id)) {
-        sheet.getRange(i+1, cStat + 1).setValue('');
-        sheet.getRange(i+1, cActD + 1).setValue('');
-        sheet.getRange(i+1, cTime + 1).setValue('');
+        data[i][cStat] = '';
+        if (cActD !== -1) data[i][cActD] = '';
+        if (cTime !== -1) data[i][cTime] = '';
+        _writeRowCells_(sheet, i + 1, data[i], [cStat, cActD, cTime]);
         break;
       }
     }
     return { success: true };
   } catch (e) { return { success: false, error: e.message }; }
+  finally { try { lock.releaseLock(); } catch (e2) { } }
 }
 
 /**
@@ -755,29 +784,70 @@ function getDispatchHabits_V41(days, token) {
 
     var ss = getSS();
     var sheet = ss.getSheetByName('排車習慣記錄');
-    var out = { success: true, byDistrict: {}, trips: 0, days: days };
-    if (!sheet || sheet.getLastRow() < 2) return out;
-    var lastRow = sheet.getLastRow();
-    var start = Math.max(2, lastRow - 3000); // 最多看最近 3000 趟
-    var data = sheet.getRange(start, 1, lastRow - start + 1, sheet.getLastColumn()).getValues();
-    var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(function (v) { return String(v).trim(); });
-    var cTime = headers.indexOf('記錄時間'), cPlate = headers.indexOf('車牌'), cDist = headers.indexOf('行政區集合'), cTop = headers.indexOf('主要行政區');
-    if (cPlate === -1 || (cDist === -1 && cTop === -1)) return out;
+    var out = { success: true, byDistrict: {}, learnedDistrictBias: {}, trips: 0, learnedRecords: 0, days: days };
     var since = Date.now() - days * 86400000;
-    data.forEach(function (r) {
-      var t = r[cTime] instanceof Date ? r[cTime].getTime() : Date.parse(String(r[cTime] || ''));
-      if (t && t < since) return;
-      var plate = String(r[cPlate] || '').trim();
-      if (!plate) return;
-      var raw = String((cDist !== -1 && r[cDist]) || (cTop !== -1 && r[cTop]) || '');
-      var list = raw.split(/[、,，\s]+/).map(function (s) { return s.trim(); }).filter(function (s) { return s && s !== '未知'; });
-      if (!list.length) return;
-      out.trips++;
-      list.forEach(function (d) {
-        var m = out.byDistrict[d] || (out.byDistrict[d] = {});
-        m[plate] = (m[plate] || 0) + 1;
-      });
-    });
+    if (sheet && sheet.getLastRow() >= 2) {
+      var lastRow = sheet.getLastRow();
+      var start = Math.max(2, lastRow - 3000); // 最多看最近 3000 趟
+      var data = sheet.getRange(start, 1, lastRow - start + 1, sheet.getLastColumn()).getValues();
+      var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(function (v) { return String(v).trim(); });
+      var cTime = headers.indexOf('記錄時間'), cPlate = headers.indexOf('車牌'), cDist = headers.indexOf('行政區集合'), cTop = headers.indexOf('主要行政區');
+      if (cPlate !== -1 && (cDist !== -1 || cTop !== -1)) {
+        data.forEach(function (r) {
+          var t = r[cTime] instanceof Date ? r[cTime].getTime() : Date.parse(String(r[cTime] || ''));
+          if (t && t < since) return;
+          var plate = String(r[cPlate] || '').trim();
+          if (!plate) return;
+          var raw = String((cDist !== -1 && r[cDist]) || (cTop !== -1 && r[cTop]) || '');
+          var list = raw.split(/[、,，\s]+/).map(function (s) { return s.trim(); }).filter(function (s) { return s && s !== '未知'; });
+          if (!list.length) return;
+          out.trips++;
+          list.forEach(function (d) {
+            var m = out.byDistrict[d] || (out.byDistrict[d] = {});
+            m[plate] = (m[plate] || 0) + 1;
+          });
+        });
+      }
+    }
+
+    // V43.67 AI 排車第二階段：把「AI排車學習記錄」中主管確認／改派的結果真正回饋加權進 byDistrict
+    var learnSh = ss.getSheetByName(AI_LEARN_SHEET_V42);
+    if (learnSh && learnSh.getLastRow() >= 2) {
+      var lCol = learnSh.getLastColumn();
+      var lH = learnSh.getRange(1, 1, 1, lCol).getValues()[0].map(function (v) { return String(v).trim(); });
+      var lcT = lH.indexOf('記錄時間'), lcD = lH.indexOf('行政區'), lcAi = lH.indexOf('AI建議車牌'),
+          lcFin = lH.indexOf('最終車牌'), lcAdj = lH.indexOf('是否調整'), lcLearn = lH.indexOf('是否納入學習');
+      if (lcD !== -1 && lcFin !== -1) {
+        var lRows = learnSh.getRange(2, 1, Math.min(learnSh.getLastRow() - 1, 3000), lCol).getValues();
+        lRows.forEach(function (r) {
+          if (lcLearn !== -1 && String(r[lcLearn] || '').trim() === '否') return;
+          var tv = lcT !== -1 ? r[lcT] : null;
+          var tm = tv instanceof Date ? tv.getTime() : Date.parse(String(tv || ''));
+          if (tm && tm < since) return;
+          var dist = String(r[lcD] || '').trim();
+          var finPlate = String(r[lcFin] || '').trim();
+          var aiPlate = lcAi !== -1 ? String(r[lcAi] || '').trim() : '';
+          var isAdj = lcAdj !== -1 && String(r[lcAdj] || '').trim() === '是';
+          if (!dist || !finPlate) return;
+          out.learnedRecords++;
+          var bm = out.byDistrict[dist] || (out.byDistrict[dist] = {});
+          var lm = out.learnedDistrictBias[dist] || (out.learnedDistrictBias[dist] = {});
+          if (isAdj) {
+            // 主管明確改派：新車 +2.5 強正回饋，原誤判車 -1.5 懲罰（最低不扣到負分）
+            bm[finPlate] = (bm[finPlate] || 0) + 2.5;
+            lm[finPlate] = (lm[finPlate] || 0) + 2.5;
+            if (aiPlate && aiPlate !== finPlate) {
+              bm[aiPlate] = Math.max(0, (bm[aiPlate] || 0) - 1.5);
+              lm[aiPlate] = (lm[aiPlate] || 0) - 1.5;
+            }
+          } else {
+            // 主管認可 AI 建議：+1 正向強化
+            bm[finPlate] = (bm[finPlate] || 0) + 1;
+            lm[finPlate] = (lm[finPlate] || 0) + 1;
+          }
+        });
+      }
+    }
     try { cache.put(cacheKey, JSON.stringify(out), 3600); } catch (e) { }
     return out;
   } catch (e) { return { success: false, error: e.message, byDistrict: {}, trips: 0 }; }
@@ -849,6 +919,8 @@ function logAiDispatchLearning_V42(batchId, rows, token) {
     sh.getRange(2, 1, out.length, target.headers.length)
       .setValues(out)
       .setFontWeight('normal');
+    // V43.67: 寫入新學習紀錄後立即清掉排車習慣快取，下次 AI 排車立刻套用新權重
+    try { CacheService.getScriptCache().removeAll(['dispatch_habits_v1_90', 'dispatch_habits_v1_30', 'dispatch_habits_v1_60']); } catch (ce) { }
     return { success: true, written: out.length };
   } catch (e) {
     return { success: false, error: e.message };
@@ -862,24 +934,25 @@ function getAiDispatchLearningStats_V42(days, token) {
   try {
     _requireViewer_(token); // V43.0: 業務可看不能改
     days = parseInt(days, 10) || 30;
-    var out = { success: true, days: days, total: 0, adjusted: 0, batches: 0, byReason: {}, byDay: [] };
+    var out = { success: true, days: days, total: 0, adjusted: 0, accuracyPct: 0, batches: 0, learnedDistricts: 0, byReason: {}, topReasons: [], byDay: [] };
     var sh = getSS().getSheetByName(AI_LEARN_SHEET_V42);
     if (!sh || sh.getLastRow() < 2) return out;
     var lastCol = sh.getLastColumn();
     var h = sh.getRange(1, 1, 1, lastCol).getValues()[0].map(function (v) { return String(v).trim(); });
-    var cT = h.indexOf('記錄時間'), cB = h.indexOf('批次ID'), cA = h.indexOf('是否調整'), cR = h.indexOf('調整原因');
+    var cT = h.indexOf('記錄時間'), cB = h.indexOf('批次ID'), cA = h.indexOf('是否調整'), cR = h.indexOf('調整原因'), cD = h.indexOf('行政區'), cL = h.indexOf('是否納入學習');
     if (cT === -1 || cA === -1) return out;
     var n = Math.min(sh.getLastRow() - 1, 5000); // 最新的在最上面，讀前 5000 列就夠
     var data = sh.getRange(2, 1, n, lastCol).getValues();
     var since = Date.now() - days * 86400000;
     var tz = Session.getScriptTimeZone();
-    var dayMap = {}, batchSet = {};
+    var dayMap = {}, batchSet = {}, distSet = {};
     data.forEach(function (r) {
       var tv = r[cT];
       var tm = tv instanceof Date ? tv.getTime() : Date.parse(String(tv || ''));
       if (!tm || tm < since) return;
       out.total++;
       if (cB !== -1 && r[cB]) batchSet[r[cB]] = 1;
+      if (cD !== -1 && r[cD] && (cL === -1 || String(r[cL] || '').trim() !== '否')) distSet[String(r[cD]).trim()] = 1;
       var day = Utilities.formatDate(new Date(tm), tz, 'yyyy/MM/dd');
       var dm = dayMap[day] || (dayMap[day] = { date: day, total: 0, adjusted: 0 });
       dm.total++;
@@ -890,6 +963,12 @@ function getAiDispatchLearningStats_V42(days, token) {
       }
     });
     out.batches = Object.keys(batchSet).length;
+    out.learnedDistricts = Object.keys(distSet).length;
+    out.accuracyPct = out.total ? Math.round(((out.total - out.adjusted) / out.total) * 100) : 0;
+    out.topReasons = Object.keys(out.byReason)
+      .map(function (k) { return { reason: k, count: out.byReason[k] }; })
+      .sort(function (a, b) { return b.count - a.count; })
+      .slice(0, 3);
     out.byDay = Object.keys(dayMap).sort().map(function (k) { return dayMap[k]; });
     return out;
   } catch (e) { return { success: false, error: e.message }; }

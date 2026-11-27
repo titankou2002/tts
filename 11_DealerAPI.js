@@ -39,11 +39,10 @@ const DEALER_WHITELIST_CONFIG = {
 function handleDealerApiRequest_V11(e) {
   var dateParam = (e && e.parameter && e.parameter.date) ? String(e.parameter.date).trim() : "";
   
-  // 正規化日期格式為 yyyy/MM/dd
-  var targetDateStr = "";
-  if (dateParam) {
-    targetDateStr = dateParam.replace(/-/g, '/');
-  }
+  var todayStr = Utilities.formatDate(new Date(), "GMT+8", "yyyy/MM/dd");
+  // V43.77: 未指定日期時一律預設查詢「今天」，絕不混入下週／未來日期的訂單
+  var targetDateStr = dateParam ? dateParam.replace(/-/g, '/') : todayStr;
+  var isTodayQuery = (targetDateStr === todayStr);
 
   // V41: 身分改由 LIFF access token 向 LINE 驗證後取得 userId，不再信任 URL 上的 userId 參數
   var accessToken = (e && e.parameter && e.parameter.accessToken) ? String(e.parameter.accessToken).trim() : "";
@@ -162,14 +161,18 @@ function handleDealerApiRequest_V11(e) {
   }
 
   // 4. 撈取指定日期所有派送資料
-  // V41.19 加速：改用戰情室快取 (5 分鐘；派車 / 結案會即時清除)，不再每次強制重讀三張表 (原本每次 4~6 秒)
-  var warRoom = getWarRoomData_V11(false, targetDateStr);
+  // V41.19 加速：查詢今天時沿用戰情室快取再於記憶體精準濾出今日 (0 額外 I/O，且絕不混入未來日期)；查詢非今天時精準傳入 targetDateStr
+  var warRoom = getWarRoomData_V11(false, isTodayQuery ? "" : targetDateStr);
   if (!warRoom.success) {
     return ContentService.createTextOutput(JSON.stringify({
       success: false,
       error: "系統資料庫讀取失敗: " + warRoom.error
     })).setMimeType(ContentService.MimeType.JSON);
   }
+  // 嚴格只保留查詢當日的訂單（避免下週一等未來單混進今日查貨頁）
+  var dayTasks = (warRoom.tasks || []).filter(function (t) {
+    return String(t.date || "").trim() === targetDateStr;
+  });
 
   var dealerTasks = [];
   var dealerVehiclePositions = [];
@@ -178,14 +181,16 @@ function handleDealerApiRequest_V11(e) {
   if (isFreeGrade) {
     // 💡 為了讓經銷商在前端能看見完整的前後配送點路線，我們會回傳「該經銷商有貨的車輛所跑的全部任務」
     var cleanDealerKey = cleanCustName_V11(dealerCompany);
+    var rawDealerKey = String(dealerCompany || "").trim();
     
-    // 5.1 先篩選出屬於該公司的專屬任務
-    var ownTasks = warRoom.tasks.filter(function(t) {
+    // 5.1 先篩選出屬於該公司的專屬任務 (V43.62: 與 12_DeliveryEta.js 同步，兩邊經 cleanCustName_V11 清洗後完全相同才算，防止短名比到別家客戶)
+    var ownTasks = dayTasks.filter(function(t) {
       var taskCustClean = cleanCustName_V11(t.customer);
       var taskBranchClean = cleanCustName_V11(t.branch);
-      return (taskCustClean.indexOf(cleanDealerKey) !== -1 || 
-              taskBranchClean.indexOf(cleanDealerKey) !== -1 ||
-              cleanDealerKey.indexOf(taskCustClean) !== -1);
+      var rawCust = String(t.customer || "").trim();
+      var rawBranch = String(t.branch || "").trim();
+      return (cleanDealerKey.length >= 2 && (taskCustClean === cleanDealerKey || taskBranchClean === cleanDealerKey)) ||
+             (rawDealerKey.length >= 2 && (rawCust === rawDealerKey || rawBranch === rawDealerKey));
     });
 
     // 5.2 找出這些專屬任務關聯到的所有車牌代號 (去重)
@@ -193,7 +198,7 @@ function handleDealerApiRequest_V11(e) {
       .filter(function(v, idx, self) { return v && self.indexOf(v) === idx; });
 
     // 5.3 回傳這些車輛今日的所有配送站點 (前端會根據 isOurTask 判定是否為該客戶專屬，非專屬則遮蔽客戶名稱並統一綠色)
-    dealerTasks = warRoom.tasks.filter(function(t) {
+    dealerTasks = dayTasks.filter(function(t) {
       return t.vehicle && ownVehicles.indexOf(t.vehicle) !== -1;
     });
 
@@ -213,8 +218,8 @@ function handleDealerApiRequest_V11(e) {
       };
     });
   } else {
-    // 💡 KING, sales, queen, Premium 等級可以查看全部配送資料與車輛
-    dealerTasks = warRoom.tasks;
+    // 💡 KING, sales, queen, Premium 等級可以查看全部配送資料與車輛（僅限查詢當日）
+    dealerTasks = dayTasks;
     dealerVehiclePositions = warRoom.vehiclePositions.map(function(pos) {
       return {
         vehicle: pos.vehicle,
@@ -230,26 +235,36 @@ function handleDealerApiRequest_V11(e) {
   }
 
   // 6. 回傳安全過濾後的高隱私客製化數據
+  var cleanDealerForFlag = isFreeGrade ? cleanCustName_V11(dealerCompany) : "";
+  var rawDealerForFlag = isFreeGrade ? String(dealerCompany || "").trim() : "";
   return ContentService.createTextOutput(JSON.stringify({
     success: true,
     dealer: isFreeGrade ? dealerCompany : "鈦傳速全區物流 (權限：" + userGrade + ")",
     user: userName,
     grade: isFreeGrade ? "free" : userGrade,
     tasks: dealerTasks.map(function(t) {
+      var tCustClean = cleanCustName_V11(t.customer);
+      var tBrClean = cleanCustName_V11(t.branch);
+      var isOwn = !isFreeGrade ||
+                  (cleanDealerForFlag.length >= 2 && (tCustClean === cleanDealerForFlag || tBrClean === cleanDealerForFlag)) ||
+                  (rawDealerForFlag.length >= 2 && (String(t.customer || "").trim() === rawDealerForFlag || String(t.branch || "").trim() === rawDealerForFlag));
       return {
         id: t.id,
-        customer: t.customer,
+        customer: isOwn ? t.customer : "",
         address: t.address,
+        lat: t.lat,
+        lng: t.lng,
+        isOwn: isOwn,
         status: t.status,
         seq: t.seq,
-        boxes: t.boxes,
-        size: t.size,
-        weight: t.weight,
+        boxes: isOwn ? t.boxes : "",
+        size: isOwn ? t.size : "",
+        weight: isOwn ? t.weight : 0,
         timeSlot: t.timeSlot,
         shippingType: t.shippingType,
         finishTime: t.finishTime,
-        thumbnail: t.thumbnail,
-        signPhoto: t.signPhoto || "",
+        thumbnail: isOwn ? t.thumbnail : "",
+        signPhoto: isOwn ? (t.signPhoto || "") : "",
         vehicle: t.vehicle,
         branch: t.branch || "",
         date: t.date
@@ -302,6 +317,7 @@ function _verifyLiffAccessTokenLive_(accessToken) {
  * 進入點：當 doPost 觸發時自動攔截文字訊息 (支援高雅瓷防干擾自動轉發)
  */
 function handleLineBotWebhook_V11(data, botType) {
+  if (typeof _requireCtx_ === 'function') _requireCtx_();
   if (!data || !data.events || data.events.length === 0) return;
   var event = data.events[0];
   
@@ -427,6 +443,7 @@ function handleLineBotWebhook_V11(data, botType) {
  * 輔助方法：透過 LINE Reply Token 回覆訊息 (支援高雅瓷與鈦傳速專屬 Token 對應)
  */
 function replyLineMessage_Core(replyToken, messages, botType) {
+  if (typeof _requireCtx_ === 'function') _requireCtx_();
   var propKey = "LINE_CHANNEL_ACCESS_TOKEN"; // 預設主要機器人 Token (鈦傳速)
   
   if (botType) {

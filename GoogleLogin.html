@@ -180,7 +180,7 @@
                 : '管理員（密碼登入）';
             var paint = function () {
                 el.innerHTML = '<span class="tts-me" title="' + (me.email ? esc(me.email) : '') + '"><b>' + who + '<\/b><span>'
-                    + (me.loginAt ? '登入 ' + fmtTime(me.loginAt) + ' · ' : '') + '⏱ ' + fmtStay(Date.now() - pageOpenedAt) + '<\/span><\/span>';
+                    + (me.loginAt ? '登入 ' + fmtTime(me.loginAt) + ' · ' : '') + ' ' + fmtStay(Date.now() - pageOpenedAt) + '<\/span><\/span>';
             };
             paint();
             clearInterval(meTimer); meTimer = setInterval(paint, 15000);
