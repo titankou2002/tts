@@ -322,6 +322,123 @@
       animation: radarPing 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
       pointer-events: none;
     }
+    /* V43.80: 送達暗色處理（展開或滑鼠移入時恢復清晰）、左側往下流動箭頭動畫、ETA同列右側符號按鈕 */
+    .station.completed .station-content {
+      opacity: 0.46;
+      filter: saturate(0.42);
+      transition: opacity 0.2s ease, filter 0.2s ease;
+    }
+    .station.completed .station-marker {
+      opacity: 0.52;
+      transition: opacity 0.2s ease;
+    }
+    .station.completed:hover .station-content,
+    .station.completed.expanded .station-content,
+    .station.completed:hover .station-marker,
+    .station.completed.expanded .station-marker {
+      opacity: 0.96;
+      filter: none;
+    }
+    @keyframes flowArrowDown {
+      0%, 100% { opacity: 0.18; transform: translateY(-2px); }
+      50% { opacity: 1; transform: translateY(2px); }
+    }
+    .floating-truck-link {
+      text-decoration: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .floating-truck-link:hover {
+      transform: translateX(-50%) scale(1.12);
+      box-shadow: 0 0 12px rgba(var(--amberrgb), 0.7);
+    }
+    .truck-flow-arrows {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      top: -22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 0;
+      pointer-events: none;
+      z-index: 4;
+    }
+    .truck-flow-arrows svg {
+      display: block;
+      margin-top: -5px;
+      color: var(--accent-amber);
+      animation: flowArrowDown 1.15s ease-in-out infinite;
+    }
+    .truck-flow-arrows svg:nth-child(2) { animation-delay: 0.18s; }
+    .truck-flow-arrows svg:nth-child(3) { animation-delay: 0.36s; }
+    .eta-action-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .eta-action-row .eta-badge,
+    .eta-action-row .completed-badge {
+      margin-top: 0 !important;
+    }
+    .icon-actions-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      margin-left: auto;
+      flex-wrap: wrap;
+    }
+    .icon-doc-btn {
+      position: relative;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.15s ease, background 0.15s ease;
+      text-decoration: none;
+    }
+    .icon-doc-btn:active { transform: scale(0.93); }
+    .icon-doc-btn.doc-invoice {
+      background: rgba(var(--ink), 0.08);
+      border: 1px solid rgba(var(--ink), 0.18);
+      color: var(--text-primary);
+    }
+    .icon-doc-btn.doc-invoice:hover {
+      background: rgba(var(--ink), 0.15);
+    }
+    .icon-doc-btn.doc-sign {
+      background: rgba(var(--greenrgb), 0.2);
+      border: 1px solid rgba(var(--greenrgb), 0.5);
+      color: var(--accent-green);
+    }
+    .icon-doc-btn.doc-sign:hover {
+      background: rgba(var(--greenrgb), 0.32);
+    }
+    .icon-doc-idx {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 14px;
+      height: 14px;
+      padding: 0 3px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid currentColor;
+      font-size: 9px;
+      font-weight: 800;
+      line-height: 12px;
+      text-align: center;
+    }
     .live-where-banner {
       display: flex;
       align-items: center;
@@ -2579,11 +2696,22 @@
             markerHTML = `<i class="fa-solid fa-check"><\/i>`;
           } else if (isCurrent) {
             stationClass = "current";
-            const truckTop = (i === 0) ? "-36px" : "-48px";
-            markerHTML = `
-              <div class="floating-truck" style="top: ${truckTop};">
-                <i class="fa-solid fa-truck"><\/i>
+            const truckTop = (i === 0) ? "-44px" : "-50px";
+            const truckMapUrl = (vPos && vPos.lat && vPos.lng)
+              ? `${CONFIG.HTTPS}www.google.com/maps?q=${vPos.lat},${vPos.lng}`
+              : `${CONFIG.HTTPS}www.google.com/maps/search/?api=1&query=${encodeURIComponent(t.address || '')}`;
+            const flowArrowsHTML = isLiveActiveRun ? `
+              <div class="truck-flow-arrows" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/><\/svg>
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/><\/svg>
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/><\/svg>
               <\/div>
+            ` : '';
+            markerHTML = `
+              <a href="${truckMapUrl}" target="_blank" class="floating-truck floating-truck-link" style="top: ${truckTop};" onclick="event.stopPropagation();" title="點擊查看司機即時定位">
+                <i class="fa-solid fa-truck"><\/i>
+              <\/a>
+              ${flowArrowsHTML}
             `;
           } else {
             stationClass = "";
@@ -2701,37 +2829,20 @@
             etaBadgeHTML = `<div class="eta-badge" style="margin-top: 0.5rem; background: rgba(var(--ink), 0.06); color: var(--text-secondary); border: 0;"><i class="fa-solid fa-clock"><\/i> 未送達（待安排）<\/div>`;
           }
 
-          // 行動按鈕 (司機定位)
-          let actionsHTML = "";
-          const hasActiveTask = t.rawTasks.some(rt => 
-            rt.status === "配送中" || rt.status === "已上車" || rt.status === "已指派"
-          );
-          if (hasActiveTask && (isCurrent || t.status === "配送中" || t.status === "已上車" || t.status === "已指派")) {
-            const addressQuery = encodeURIComponent(t.address);
-            const mapUrl = `${CONFIG.HTTPS}www.google.com/maps/search/?api=1&query=${addressQuery}`;
-            actionsHTML = `
-              <div class="task-actions" style="margin-top: 0.6rem;">
-                <a href="${mapUrl}" target="_blank" class="task-action-btn primary" style="width: 100%;">
-                  <i class="fa-solid fa-map-location-dot"><\/i> 司機定位
-                <\/a>
-              <\/div>
-            `;
-          }
-          
-          // V43.79: 銷貨單與簽收單合併成統一格線（2 張一左一右，3 張以上三格一列，加上客戶名＋單號在下方）
-          const docTiles = [];
+          // V43.80: 定位直接點左側卡車符號；銷貨單與簽收單改為純符號按鈕，放在預計到達時間同一行右側（單號與客戶名點開再顯示）
+          const iconBtns = [];
           if (t.thumbnails && t.thumbnails.length > 0) {
             t.thumbnails.forEach((thumbItem, idx) => {
               const thumbUrl = typeof thumbItem === 'string' ? thumbItem : thumbItem.url;
               const refIds = (thumbItem && thumbItem.ids && thumbItem.ids.length) ? thumbItem.ids : (thumbItem && thumbItem.id ? [thumbItem.id] : []);
-              const idText = refIds.join(' / ');
+              const idText = refIds.filter(Boolean).join(' / ');
               const custText = (thumbItem && thumbItem.cust) ? thumbItem.cust : '';
               const titleText = t.thumbnails.length > 1 ? `銷貨單 ${idx + 1}` : '銷貨單';
-              docTiles.push(`
-                <button type="button" class="doc-tile-btn doc-invoice" onclick="event.stopPropagation(); openPhotoModal('${thumbUrl}', '${titleText}${custText ? ' - ' + custText : ''}')">
-                  <span class="doc-tile-title"><i class="fa-solid fa-file-invoice"><\/i> ${titleText}<\/span>
-                  ${custText ? `<span class="doc-tile-cust">${custText}<\/span>` : ''}
-                  ${idText ? `<span class="doc-tile-id">${idText}<\/span>` : ''}
+              const modalTitle = `${titleText}${custText ? ' · ' + custText : ''}${idText ? ' (' + idText + ')' : ''}`;
+              iconBtns.push(`
+                <button type="button" class="icon-doc-btn doc-invoice" title="${modalTitle}" onclick="event.stopPropagation(); openPhotoModal('${thumbUrl}', '${modalTitle.replace(/'/g, '')}')">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><\/svg>
+                  ${t.thumbnails.length > 1 ? `<span class="icon-doc-idx">${idx + 1}<\/span>` : ''}
                 <\/button>
               `);
             });
@@ -2742,23 +2853,23 @@
               const idText = refIds.filter(Boolean).join(' / ');
               const custText = (item && item.cust) ? item.cust : '';
               const titleText = t.signPhotos.length > 1 ? `簽收單 ${idx + 1}` : '簽收單';
-              docTiles.push(`
-                <button type="button" class="doc-tile-btn doc-sign" onclick="event.stopPropagation(); triggerReceiptCard('${refIds[0]}')">
-                  <span class="doc-tile-title"><i class="fa-solid fa-camera"><\/i> ${titleText}<\/span>
-                  ${custText ? `<span class="doc-tile-cust">${custText}<\/span>` : ''}
-                  ${idText ? `<span class="doc-tile-id">${idText}<\/span>` : ''}
+              const tipText = `${titleText}${custText ? ' · ' + custText : ''}${idText ? ' (' + idText + ')' : ''}`;
+              iconBtns.push(`
+                <button type="button" class="icon-doc-btn doc-sign" title="${tipText}" onclick="event.stopPropagation(); triggerReceiptCard('${refIds[0]}')">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/><\/svg>
+                  ${t.signPhotos.length > 1 ? `<span class="icon-doc-idx">${idx + 1}<\/span>` : ''}
                 <\/button>
               `);
             });
           }
-          if (docTiles.length > 0) {
-            const gridColsClass = docTiles.length >= 3 ? 'cols-3' : (docTiles.length === 2 ? 'cols-2' : 'cols-1');
-            actionsHTML += `
-              <div class="doc-btn-grid ${gridColsClass}">
-                ${docTiles.join('')}
-              <\/div>
-            `;
-          }
+
+          const etaAndIconsRowHTML = (etaBadgeHTML || iconBtns.length > 0) ? `
+            <div class="eta-action-row">
+              <div>${etaBadgeHTML}<\/div>
+              ${iconBtns.length > 0 ? `<div class="icon-actions-group">${iconBtns.join('')}<\/div>` : ''}
+            <\/div>
+          ` : '';
+          let actionsHTML = "";
 
           // V43.78: 已送達站點預設收合（點了再展開），讓每一台車的站點清單整齊對齊；僅當前進行中站點預設展開
           const defaultExpanded = !isCompleted && isCurrent;
@@ -2808,7 +2919,7 @@
                 
                 <div class="station-details-drawer" style="${detailsStyle} transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);">
                   <div class="station-address" style="margin-top: 0.4rem;">${displayAddress}<\/div>
-                  ${etaBadgeHTML}
+                  ${etaAndIconsRowHTML}
                   ${actionsHTML}
                 <\/div>
               <\/div>
