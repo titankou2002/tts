@@ -1,3 +1,6 @@
+# 外殼頁（OS.html / DRIVER.html / QC.html / Analytics.html / index.html / glogin.php）
+# 屬於 bigt.cc 靜態頁，不是 GAS HtmlService 範本。預設 **/** 已忽略它們，不要再加 !OS.html 等例外。
+# 2026-11-27 5a47235 曾把 GAS 薄包殼覆蓋進 GitHub Pages，登入全面跳出「請改用 bigt.cc 開啟」。
 **/**
 !appsscript.json
 !Code.js
@@ -19,14 +22,10 @@
 !Settings.js
 !debug_sales.js
 !restore_data.js
-!Analytics.html
 !Dashboard.html
 !DispatchSystem.html
-!DRIVER.html
 !Dispatch.html
 !Index.html
-!OS.html
-!QC.html
 !Warehouse.html
 !WebDashboard.html
 !board.html

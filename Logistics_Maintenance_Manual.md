@@ -63,6 +63,30 @@ bigt.cc 的網頁檔案由各專案的 GitHub Actions（`SamKirkland/FTP-Deploy-
 - **發生時復原**：GitHub `titankou2002/tts` → Actions → 最新一次部署 → Re-run all jobs（約 10 秒）；先確認造成覆蓋的那個專案已不會再推，不然會再被蓋掉。
 - **快速檢查**：`curl -s -o /dev/null -w "%{http_code}" https://bigt.cc/tts/OS.html` 應為 200。
 
+### 外殼頁登入中繼不可被 GAS 同步覆蓋（2026-11-30 事故）
+
+`OS.html`、`DRIVER.html`、`QC.html`、`Analytics.html`、`index.html`、`glogin.php` 是 bigt.cc 上的靜態外殼頁，**不是** GAS HtmlService 範本（戰情室實際頁是 `Dashboard.html`，分析中心是 `WebDashboard.html`，選單是 `Index.html`）。
+
+外殼負責監聽 `tts-google-login` / `tts-google-pending`，3 秒內回 `tts-google-ack`，並用 `glogin.php` 做 Google 登入後把 `tts-google-credential` 或 `tts-google-cancel` 回給 iframe。沒有中繼時，GAS 裡的 `GoogleLogin.html` 會判定「不是從 bigt.cc 開啟」並跳出「請改用 bigt.cc 開啟」，任何人（含從正確網址進入）都登不進去。
+
+- **2026-11-27 15:19（台北時間）`e3d37d5`**：tracking.html 改版時誤刪大半 repo，`OS.html` 被改成 59 bytes。15:20 `ba3236b` 已還原。
+- **同分鐘 `5a47235`**「Sync latest V43.77 codebase from GAS @806 to GitHub Pages」：沒有獨立同步腳本，是用本機「智慧物流系統」資料夾（同時是 clasp 專案與 git repo）整包提交。GAS 目錄裡的同名薄包殼（只有 iframe、沒有中繼）覆蓋了外殼頁；Mac 大小寫不敏感，GAS 的 `Index.html` 也覆寫了 `index.html` 選單頁。作者是 GitHub 帳號 `titankou2002`。
+- **修復**：2026-11-30 從 `ba3236b`（外殼內容與 `6a8ffb1` 相同）還原上述外殼頁；GAS 部署網址與當時線上相同故未改。DRIVER/QC 圖示保留後來的 `favicon-driver.svg` / `favicon-qc.svg`。未做自動跳轉。
+
+**規則：**
+
+1. 任何 Sync from GAS 到 GitHub Pages 的動作，**不得覆蓋**外殼頁（`OS.html`、`DRIVER.html`、`QC.html`、`Analytics.html`、`index.html`、`glogin.php`）。不要把這幾個檔加回 `.claspignore` 的允許清單。
+2. 部署後必須 curl 驗證（關鍵字都要有）：
+   ```
+   for f in OS.html DRIVER.html QC.html Analytics.html; do
+     echo -n "$f "
+     curl -s "https://bigt.cc/tts/$f" | grep -c -e tts-google-login -e tts-google-pending -e tts-google-ack
+   done
+   ```
+   每個檔應印出 3（三個關鍵字各出現至少一次）。`index.html` 應是選單／glogin 返回頁（約數 KB），不可變成 20 萬字節以上的 GAS `Index.html`。
+3. `scripts/check_shells.sh` 已接在 `.github/workflows/deploy.yml` 的 FTP 步驟之前；缺少中繼關鍵字會讓 workflow 失敗，檔案不會被傳到 bigt.cc。本機提交前也可先跑 `bash scripts/check_shells.sh`。
+4. 本機在 Mac 上不可用 `index.html` 與 `Index.html` 當兩個檔（檔案系統會撞在一起）。改 GAS 選單頁只動 `Index.html` 的 git 路徑；改 bigt.cc 首頁只在 Linux／box 工作目錄動 `index.html`。
+
 ---
 
 ## 1. 核心功能：LINE 結案分享 (LINE Share Logic)
@@ -139,6 +163,8 @@ async function shareToLine() {
 ### 3.2 恢復機制
 若系統發生「自動恢復 (Recovery)」導致代碼倒退回 V6.3.3 等舊版本，必須立即依照此手冊手動修正 `photo-2col` 與 `shareToLine` 區塊，確保功能不中斷。
 
+### 3.3 外殼頁與 GAS 同步必須分開（2026-11-30）
+bigt.cc 外殼頁（`OS.html`、`DRIVER.html`、`QC.html`、`Analytics.html`、`index.html`、`glogin.php`）不屬於 clasp / GAS 同步範圍。細節、事故紀錄與部署後驗證見第 0 節「外殼頁登入中繼不可被 GAS 同步覆蓋」。
 
 ---
 

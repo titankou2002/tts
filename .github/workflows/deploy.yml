@@ -14,6 +14,9 @@ jobs:
       - name: 🚚 Checkout Code
         uses: actions/checkout@v4
 
+      - name: Check bigt.cc shell pages still have Google login relay
+        run: bash scripts/check_shells.sh
+
       - name: 🚀 Sync TTS Assets to /public_html/tts/
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
@@ -25,6 +28,7 @@ jobs:
           exclude: |
             .git/**
             .github/**
+            scripts/**
             *.js
             *.xlsx
             *.json

@@ -1,5 +1,18 @@
 # 智慧物流系統開發進度日誌
 
+## 2026-11-30：還原 bigt.cc 外殼頁 Google 登入中繼
+
+部署：僅 GitHub Pages / `bigt.cc/tts` 外殼頁（GAS 部署未改）。
+- **發生什麼**：2026-11-27 15:19（台北時間）`e3d37d5`（tracking.html 改版）誤刪大半 repo，`OS.html` 被弄成 59 bytes；15:20 `ba3236b` 已還原。同分鐘 `5a47235`「Sync latest V43.77 codebase from GAS @806 to GitHub Pages」把本機 GAS/clasp 目錄整包提交，覆蓋了 `OS.html`、`DRIVER.html`、`QC.html`、`Analytics.html`（變成沒有 `tts-google-login` / `tts-google-pending` 中繼的空 iframe），並因 Mac 大小寫不敏感，把 GAS 的 `Index.html` 寫進 `index.html`。結果所有人用 `https://bigt.cc/tts/OS.html`（即使網址已是 bigt.cc）登入，都會在 3 秒後跳出「請改用 bigt.cc 開啟」。
+- **根因**：外殼頁是 bigt.cc 第一方頁，負責回 `tts-google-ack` 並開啟 Google 登入；GAS 專案裡的同名檔只是薄包殼，不屬於 GAS 同步範圍。本機「智慧物流系統」資料夾同時是 clasp 專案與 git repo，`.claspignore` 又放行了這些檔。沒有獨立同步腳本；是用使用者 GitHub 帳號直接 commit（作者 titankou2002）。
+- **修復**：從 `ba3236b`（外殼內容與 `6a8ffb1` 相同）還原上述檔案；當時與現況的 GAS 部署網址相同，故未改網址。`DRIVER.html` / `QC.html` 圖示改沿用後來的 `favicon-driver.svg` / `favicon-qc.svg`（舊的 `icon-silver.png` / `icon-gold.png` 已不在 repo）。未做自動跳轉。`glogin.php` 線上仍在（無憑證訪問會 303）；`TtsVault.html` 本來就不走 FTP（workflow 排除，由 GAS 引用）。
+- **防範**：
+  1. 外殼頁（`OS.html`、`DRIVER.html`、`QC.html`、`Analytics.html`、`index.html`、`glogin.php`）不屬於 GAS 同步範圍，任何 Sync from GAS 到 GitHub Pages 不得覆蓋它們。
+  2. 部署後必須 curl 驗證線上 `OS.html`、`DRIVER.html`、`QC.html`、`Analytics.html` 都含 `tts-google-login`、`tts-google-pending`、`tts-google-ack`。
+  3. 新增 `scripts/check_shells.sh`，並接在 GitHub Actions FTP 部署之前；缺少中繼關鍵字則 workflow 失敗。`.claspignore` 已停止把這四個外殼頁同步進 GAS。
+  4. 本機 Mac 檔案系統大小寫不敏感，不可同時把 `index.html`（外殼選單）與 `Index.html`（GAS 頁）當兩個檔來改。
+
+
 ## 2026-11-27 V43.77：查貨介面（tracking.html / 11_DealerAPI.js）全面重設計 ＋ 動態路線重排與互換箭頭
 
 部署：@806（GAS）＋ 同步推送至 `bigt.cc/tts/tracking.html`（GitHub Pages）。
