@@ -1861,7 +1861,6 @@
             <div class="t3d-sec-title">沿途配送路段進度</div>
             <div class="t3d-sec-right">
               <input type="date" id="t3dDateMini" class="t3d-date-mini" aria-label="切換查詢日期" />
-              <span class="t3d-priv">僅顯示匿名路段</span>
             </div>
           </div>
           <div class="t3d-tl" id="t3dTimeline"></div>
@@ -1951,6 +1950,13 @@
           <span style="font-size: 0.9rem; font-weight: 900; letter-spacing: 1px; line-height: 1;">已送達</span>
           <span style="font-size: 0.5rem; font-weight: 900; letter-spacing: 0.5px; margin-top: 2px; font-family: -apple-system, BlinkMacSystemFont, 'PingFang TC', sans-serif;">VERIFIED</span>
         </div>
+      </div>
+
+      <!-- V44.17: 簽收證明單下載按鈕 -->
+      <div style="display: flex; gap: 8px; margin-top: 12px; flex-shrink: 0;">
+        <button type="button" id="rcDownloadBtn" onclick="downloadReceiptPhoto()" style="flex: 1; border: none; background: linear-gradient(135deg, #de6a42, #c8532c); color: #fff; font-size: 0.9rem; font-weight: 800; padding: 11px 14px; border-radius: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px; box-shadow: 0 6px 16px rgba(222, 106, 66, 0.34);">
+          <i class="fa-solid fa-download"></i> 下載簽收單圖片
+        </button>
       </div>
     </div>
   </div>
@@ -3596,6 +3602,34 @@
       if (modal) {
         modal.style.display = "none";
         document.body.style.overflow = ""; // 恢復背景捲動
+      }
+    }
+
+    async function downloadReceiptPhoto() {
+      const img = document.getElementById("rcImg");
+      const cust = (document.getElementById("rcCust") && document.getElementById("rcCust").innerText || "簽收單").trim();
+      const btn = document.getElementById("rcDownloadBtn");
+      const url = img ? img.src : "";
+      if (!url) return;
+      const safeName = ("簽收單_" + cust.replace(/[\\/:*?"<>|\s]+/g, "_")) + ".jpg";
+      if (btn) btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"><\/i> 準備下載中...';
+      try {
+        const resp = await fetch(url, { mode: 'cors' });
+        if (!resp.ok) throw new Error('fetch failed');
+        const blob = await resp.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = safeName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
+      } catch (e) {
+        const dlUrl = url.replace(/\/thumbnail\?id=([^&]+).*/, '/uc?export=download&id=$1');
+        window.open(dlUrl, '_blank', 'noopener');
+      } finally {
+        if (btn) btn.innerHTML = '<i class="fa-solid fa-download"><\/i> 下載簽收單圖片';
       }
     }
 
