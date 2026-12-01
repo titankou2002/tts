@@ -16,21 +16,26 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
   
   <style>
-    /* V44.10: HEART 浮島 3D 客戶專屬查貨視窗 */
-    #tracking3dSection {
+    /* V44.16: Full-Screen Native App 3D 浮島查貨體驗 (100% 還原 customer-3d.html) */
+    #t3dAppShell {
       display: none;
-      margin-bottom: 14px;
-      border-radius: 22px;
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      background: #4ca9b8;
+      flex-direction: column;
       overflow: hidden;
-      background: #fdfaf4;
-      border: 1px solid rgba(31, 41, 51, 0.08);
-      box-shadow: 0 10px 28px rgba(24, 52, 62, 0.14);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro TC", "Noto Sans TC", "PingFang TC", sans-serif;
+      color: #1f2933;
     }
+    #t3dAppShell.active { display: flex; }
     .t3d-stage {
       position: relative;
       width: 100%;
-      height: 340px;
-      background: #69bac2;
+      height: 58%;
+      min-height: 320px;
+      flex-shrink: 0;
+      background: #4ca9b8;
       overflow: hidden;
       touch-action: none;
       cursor: grab;
@@ -44,29 +49,29 @@
       transform: translate(-50%, -100%);
       pointer-events: auto;
       cursor: pointer;
-      display: inline-flex; align-items: center; gap: 5px;
-      padding: 4px 9px 4px 5px;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 10px 5px 6px;
       border-radius: 999px;
-      background: rgba(255, 253, 249, 0.94);
-      border: 1px solid rgba(31, 41, 51, 0.09);
-      box-shadow: 0 4px 12px rgba(20, 50, 58, 0.16);
-      font-size: 11px; font-weight: 800; color: #1f2933;
+      background: rgba(255, 253, 249, 0.95);
+      border: 1px solid rgba(31, 41, 51, 0.08);
+      box-shadow: 0 5px 14px rgba(20, 50, 58, 0.18);
+      font-size: 11.5px; font-weight: 800; color: #1f2933;
       white-space: nowrap;
-      transition: transform 0.18s ease, opacity 0.18s ease;
+      transition: transform 0.2s cubic-bezier(.22,1,.36,1), opacity 0.2s ease;
     }
     .t3d-pill .t3d-num {
       display: inline-flex; align-items: center; justify-content: center;
-      min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
-      font-size: 9.5px; font-weight: 800; background: #f4ede0; color: #de6a42;
+      min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px;
+      font-size: 10px; font-weight: 800; background: #f4ede0; color: #de6a42;
     }
-    .t3d-pill.is-done { opacity: 0.85; }
+    .t3d-pill.is-done { opacity: 0.86; }
     .t3d-pill.is-done .t3d-num { background: #e3f4ec; color: #2f855a; }
     .t3d-pill.is-current { background: #fff9ee; border-color: rgba(230, 154, 53, 0.5); }
     .t3d-pill.is-current .t3d-num { background: #e69a35; color: #fff; }
     .t3d-pill.is-own {
-      background: #de6a42; color: #fff; border-color: rgba(255,255,255,0.4);
-      box-shadow: 0 6px 18px rgba(222, 106, 66, 0.42);
-      padding: 5px 10px 5px 6px;
+      background: #de6a42; color: #fff; border-color: rgba(255,255,255,0.45);
+      box-shadow: 0 8px 22px rgba(222, 106, 66, 0.45);
+      padding: 6px 12px 6px 7px;
     }
     .t3d-pill.is-own .t3d-num { background: #fff; color: #de6a42; }
     .t3d-truck-pill {
@@ -77,7 +82,7 @@
       padding: 4px 10px; border-radius: 999px;
       background: #1f2933; color: #fff;
       font-size: 11px; font-weight: 900;
-      box-shadow: 0 5px 14px rgba(15, 23, 42, 0.28);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.3);
       white-space: nowrap;
     }
     .t3d-truck-pill i {
@@ -85,104 +90,200 @@
       box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.3); display: inline-block;
     }
     .t3d-hud-top {
-      position: absolute; top: 10px; left: 10px; right: 10px; z-index: 20;
-      display: flex; flex-direction: column; gap: 7px; pointer-events: none;
+      position: absolute;
+      top: max(12px, env(safe-area-inset-top, 12px));
+      left: 12px; right: 12px; z-index: 25;
+      display: flex; flex-direction: column; gap: 8px; pointer-events: none;
     }
     .t3d-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .t3d-brand {
       pointer-events: auto;
-      display: inline-flex; align-items: center; gap: 8px;
-      background: rgba(253, 250, 244, 0.92);
-      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255,255,255,0.75);
-      border-radius: 15px; padding: 5px 11px 5px 7px;
-      box-shadow: 0 4px 12px rgba(20, 50, 58, 0.12);
+      display: inline-flex; align-items: center; gap: 9px;
+      background: rgba(253, 250, 244, 0.94);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255,255,255,0.78);
+      border-radius: 18px; padding: 6px 12px 6px 8px;
+      box-shadow: 0 4px 14px rgba(20, 50, 58, 0.14);
     }
     .t3d-emblem {
-      width: 26px; height: 26px; border-radius: 9px;
+      width: 30px; height: 30px; border-radius: 11px;
       background: linear-gradient(135deg, #e87a52, #288f9a);
       color: #fff; display: flex; align-items: center; justify-content: center;
-      font-size: 13px; font-weight: 900;
+      font-size: 14px; font-weight: 900;
+      box-shadow: 0 4px 10px rgba(222, 106, 66, 0.3);
     }
-    .t3d-bname { font-size: 13px; font-weight: 900; color: #1f2933; line-height: 1.1; }
-    .t3d-bsub { font-size: 10px; font-weight: 700; color: #288f9a; margin-top: 1px; }
-    .t3d-times {
+    .t3d-bname { font-size: 14px; font-weight: 900; color: #1f2933; line-height: 1.15; }
+    .t3d-bsub { font-size: 10.5px; font-weight: 700; color: #288f9a; margin-top: 1px; }
+    .t3d-right-ctrls {
       pointer-events: auto;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .t3d-times {
       display: inline-flex; gap: 2px; padding: 3px;
-      background: rgba(253, 250, 244, 0.90);
-      backdrop-filter: blur(12px); border-radius: 12px;
-      box-shadow: 0 4px 12px rgba(20, 50, 58, 0.12);
+      background: rgba(253, 250, 244, 0.92);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255,255,255,0.78);
+      border-radius: 14px;
+      box-shadow: 0 4px 14px rgba(20, 50, 58, 0.14);
     }
     .t3d-tbtn {
       border: none; background: transparent; color: #475569;
-      font-size: 11px; font-weight: 800; padding: 4px 7px; border-radius: 8px; cursor: pointer;
+      font-size: 11px; font-weight: 800; padding: 5px 7px; border-radius: 10px; cursor: pointer;
     }
-    .t3d-tbtn.active { background: #de6a42; color: #fff; }
+    .t3d-tbtn.active { background: #de6a42; color: #fff; box-shadow: 0 2px 8px rgba(222, 106, 66, 0.35); }
+    .t3d-flat-btn {
+      border: 1px solid rgba(255,255,255,0.78);
+      background: rgba(253, 250, 244, 0.94);
+      backdrop-filter: blur(14px);
+      color: #1f2933; font-size: 11.5px; font-weight: 800;
+      padding: 7px 11px; border-radius: 13px; cursor: pointer;
+      box-shadow: 0 4px 14px rgba(20, 50, 58, 0.14);
+    }
     .t3d-stops {
       pointer-events: auto;
-      display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 1px;
+      display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px 1px;
     }
     .t3d-stops::-webkit-scrollbar { display: none; }
     .t3d-stab {
-      flex-shrink: 0; border: 1px solid rgba(255,255,255,0.75);
+      flex-shrink: 0; border: 1px solid rgba(255,255,255,0.78);
       background: rgba(253, 250, 244, 0.92); color: #1f2933;
-      border-radius: 999px; padding: 5px 10px 5px 7px;
-      font-size: 11.5px; font-weight: 800;
-      display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
-      box-shadow: 0 3px 10px rgba(20, 50, 58, 0.12);
+      border-radius: 999px; padding: 6px 11px 6px 8px;
+      font-size: 12px; font-weight: 800;
+      display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+      box-shadow: 0 4px 12px rgba(20, 50, 58, 0.14);
     }
-    .t3d-stab .sidx { font-size: 9.5px; padding: 1px 5px; border-radius: 999px; background: #f4ede0; color: #de6a42; }
-    .t3d-stab .scar { font-size: 9.5px; padding: 1px 5px; border-radius: 999px; background: #e3f5f7; color: #288f9a; }
+    .t3d-stab .sidx { font-size: 10px; padding: 2px 6px; border-radius: 999px; background: #f4ede0; color: #de6a42; }
+    .t3d-stab .scar { font-size: 10px; padding: 1px 6px; border-radius: 999px; background: #e3f5f7; color: #288f9a; }
     .t3d-stab.active { background: #1f2933; color: #fff; border-color: #1f2933; }
     .t3d-stab.active .sidx { background: #de6a42; color: #fff; }
     .t3d-stab.active .scar { background: rgba(255,255,255,0.18); color: #e2f5f7; }
     .t3d-cam-bar {
-      position: absolute; right: 10px; bottom: 12px; z-index: 20;
-      display: flex; gap: 6px;
+      position: absolute; right: 12px; bottom: 28px; z-index: 24;
+      display: flex; flex-direction: column; gap: 8px;
     }
     .t3d-cbtn {
-      border: 1px solid rgba(255,255,255,0.78);
-      background: rgba(253, 250, 244, 0.92);
-      color: #1f2933; border-radius: 10px; padding: 5px 9px;
-      font-size: 11px; font-weight: 800; cursor: pointer;
-      box-shadow: 0 3px 10px rgba(20, 50, 58, 0.12);
+      width: 38px; height: 38px; border-radius: 13px;
+      border: 1px solid rgba(255,255,255,0.82);
+      background: rgba(253, 250, 244, 0.94);
+      backdrop-filter: blur(12px);
+      color: #1f2933; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; box-shadow: 0 4px 14px rgba(20, 50, 58, 0.16);
     }
     .t3d-cbtn.locked { background: #288f9a; color: #fff; border-color: #288f9a; }
-    .t3d-footer {
-      padding: 10px 14px;
+    .t3d-cbtn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* Bottom Apple Maps / Editorial Cream Sheet (Bottom 42%) */
+    .t3d-sheet {
+      flex: 1;
+      margin-top: -20px;
+      position: relative;
+      z-index: 28;
       background: #fdfaf4;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      border-top: 1px solid rgba(31, 41, 51, 0.06);
-      font-size: 12px; font-weight: 700; color: #475569;
+      border-radius: 26px 26px 0 0;
+      box-shadow: 0 -10px 30px rgba(20, 48, 56, 0.18);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
     }
-    .t3d-footer strong { color: #de6a42; }
-    /* V44.14: 3D 浮島 / 平面清單 記憶切換膠囊 */
+    .t3d-grip {
+      width: 40px; height: 4px; border-radius: 99px;
+      background: #d9cfc0; margin: 9px auto 6px; flex-shrink: 0;
+    }
+    .t3d-scroll {
+      flex: 1; overflow-y: auto; padding: 2px 16px 24px;
+      -webkit-overflow-scrolling: touch;
+      max-width: 560px; width: 100%; margin: 0 auto;
+    }
+    .t3d-hero {
+      background: #fff;
+      border: 1px solid rgba(31, 41, 51, 0.08);
+      border-radius: 20px;
+      padding: 13px 15px;
+      box-shadow: 0 4px 16px rgba(31, 41, 51, 0.05);
+      margin-bottom: 12px;
+    }
+    .t3d-hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .t3d-kicker {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 800; color: #de6a42;
+      background: #fdece6; padding: 3px 9px; border-radius: 999px; margin-bottom: 6px;
+    }
+    .t3d-eta-title { font-size: 21px; font-weight: 900; letter-spacing: -0.02em; color: #1f2933; line-height: 1.15; }
+    .t3d-eta-title span { color: #de6a42; }
+    .t3d-eta-sub { font-size: 12px; color: #64748b; font-weight: 600; margin-top: 3px; }
+    .t3d-clock {
+      text-align: right; flex-shrink: 0;
+      background: #f4ede0; border-radius: 14px; padding: 7px 11px;
+    }
+    .t3d-clock-lbl { font-size: 10px; font-weight: 700; color: #64748b; }
+    .t3d-clock-val { font-size: 16px; font-weight: 900; color: #1f2933; margin-top: 1px; font-variant-numeric: tabular-nums; }
+    .t3d-ribbon { margin-top: 11px; }
+    .t3d-rtrack { height: 8px; border-radius: 99px; background: #eee6d9; overflow: hidden; }
+    .t3d-rfill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #3da4ae 0%, #e69a35 60%, #de6a42 100%); transition: width 0.5s ease; }
+    .t3d-rmeta { display: flex; justify-content: space-between; margin-top: 6px; font-size: 11px; font-weight: 700; color: #64748b; }
+    .t3d-rmeta strong { color: #288f9a; }
+    .t3d-sec-hdr {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin: 4px 2px 8px; flex-wrap: wrap;
+    }
+    .t3d-sec-title { font-size: 12px; font-weight: 800; color: #475569; }
+    .t3d-sec-right { display: flex; align-items: center; gap: 6px; }
+    .t3d-date-mini {
+      border: 1px solid rgba(31, 41, 51, 0.14);
+      background: #fff; color: #1f2933;
+      border-radius: 999px; padding: 3px 9px;
+      font-size: 11px; font-weight: 700;
+    }
+    .t3d-priv {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 10.5px; font-weight: 700; color: #288f9a;
+      background: #e3f5f7; padding: 3px 8px; border-radius: 999px;
+    }
+    .t3d-tl { display: flex; flex-direction: column; gap: 7px; }
+    .t3d-tl-item {
+      display: flex; align-items: center; gap: 11px;
+      padding: 9px 12px; border-radius: 15px;
+      background: rgba(255,255,255,0.78);
+      border: 1px solid rgba(31, 41, 51, 0.08);
+      cursor: pointer; transition: all 0.18s ease;
+    }
+    .t3d-tl-item:hover { background: #fff; }
+    .t3d-tl-item.is-own { background: #fff; border: 1.5px solid rgba(222, 106, 66, 0.45); box-shadow: 0 5px 14px rgba(222, 106, 66, 0.09); }
+    .t3d-tl-item.is-current { background: #fffcf5; border-color: rgba(230, 154, 53, 0.45); }
+    .t3d-tl-dot {
+      width: 26px; height: 26px; border-radius: 10px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 800; background: #f4ede0; color: #7c6f5e;
+    }
+    .t3d-tl-item.is-done .t3d-tl-dot { background: #e3f4ec; color: #2f855a; }
+    .t3d-tl-item.is-current .t3d-tl-dot { background: #e69a35; color: #fff; }
+    .t3d-tl-item.is-own .t3d-tl-dot { background: #de6a42; color: #fff; }
+    .t3d-tl-body { flex: 1; min-width: 0; }
+    .t3d-tl-road { font-size: 13px; font-weight: 800; color: #1f2933; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .t3d-tl-item.is-done .t3d-tl-road { color: #64748b; font-weight: 700; }
+    .t3d-tl-desc { font-size: 11px; font-weight: 600; color: #64748b; margin-top: 2px; }
+    .t3d-tl-right { text-align: right; flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+    .t3d-tl-time { font-size: 12px; font-weight: 800; color: #1f2933; font-variant-numeric: tabular-nums; }
+    .t3d-tl-item.is-done .t3d-tl-time { color: #2f855a; }
+    .t3d-tl-item.is-own .t3d-tl-time { color: #de6a42; }
+    .t3d-tl-state { font-size: 10px; font-weight: 700; color: #64748b; }
+    .t3d-receipt-btn {
+      border: none; background: #fdece6; color: #de6a42;
+      font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 6px; cursor: pointer;
+    }
+    /* 平面模式頂部切換膠囊 */
     .view-mode-switch {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 999px;
-      padding: 3px;
-      margin-top: 8px;
+      display: inline-flex; align-items: center; gap: 3px;
+      background: rgba(31, 41, 51, 0.08);
+      border: 1px solid rgba(31, 41, 51, 0.12);
+      border-radius: 999px; padding: 3px; margin-top: 8px;
     }
     .vm-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-secondary);
-      font-size: 12px;
-      font-weight: 800;
-      padding: 5px 13px;
-      border-radius: 999px;
-      cursor: pointer;
+      border: none; background: transparent; color: var(--text-secondary);
+      font-size: 12px; font-weight: 800; padding: 5px 13px; border-radius: 999px; cursor: pointer;
       transition: all 0.2s ease;
     }
-    .vm-btn.active {
-      background: #de6a42;
-      color: #fff;
-      box-shadow: 0 3px 10px rgba(222, 106, 66, 0.35);
-    }
+    .vm-btn.active { background: #de6a42; color: #fff; box-shadow: 0 3px 10px rgba(222, 106, 66, 0.35); }
   </style>
   <style>
     :root {
@@ -1696,8 +1797,8 @@
       </div>
     </header>
 
-    <!-- V44.10: HEART 浮島 3D 客戶專屬配送視窗 -->
-    <section id="tracking3dSection" aria-label="3D 專屬配送浮島">
+    <!-- V44.16: Full-Screen Native App 3D 浮島查貨殼層 (100% 還原 customer-3d.html) -->
+    <div id="t3dAppShell" aria-label="3D 專屬配送浮島">
       <div class="t3d-stage" id="t3dStage">
         <canvas id="t3dCanvas"></canvas>
         <div id="t3dLabels"></div>
@@ -1707,28 +1808,66 @@
               <div class="t3d-emblem" id="t3dGlyph">專</div>
               <div>
                 <div class="t3d-bname" id="t3dTruckName">專屬號</div>
-                <div class="t3d-bsub" id="t3dTruckSub">3D 即時配送島</div>
+                <div class="t3d-bsub" id="t3dTruckSub">3D 即時配送中</div>
               </div>
             </div>
-            <div class="t3d-times">
-              <button class="t3d-tbtn" data-t3time="morning" onclick="window.Tracking3D && window.Tracking3D.setTime('morning')">晨</button>
-              <button class="t3d-tbtn active" data-t3time="noon" onclick="window.Tracking3D && window.Tracking3D.setTime('noon')">午</button>
-              <button class="t3d-tbtn" data-t3time="sunset" onclick="window.Tracking3D && window.Tracking3D.setTime('sunset')">昏</button>
-              <button class="t3d-tbtn" data-t3time="night" onclick="window.Tracking3D && window.Tracking3D.setTime('night')">夜</button>
+            <div class="t3d-right-ctrls">
+              <div class="t3d-times">
+                <button class="t3d-tbtn" data-t3time="morning" onclick="window.Tracking3D && window.Tracking3D.setTime('morning')">晨</button>
+                <button class="t3d-tbtn active" data-t3time="noon" onclick="window.Tracking3D && window.Tracking3D.setTime('noon')">午</button>
+                <button class="t3d-tbtn" data-t3time="sunset" onclick="window.Tracking3D && window.Tracking3D.setTime('sunset')">昏</button>
+                <button class="t3d-tbtn" data-t3time="night" onclick="window.Tracking3D && window.Tracking3D.setTime('night')">夜</button>
+              </div>
+              <button class="t3d-flat-btn" onclick="setTrackingViewMode('flat')">平面</button>
             </div>
           </div>
           <div class="t3d-stops" id="t3dStopTabs"></div>
         </div>
         <div class="t3d-cam-bar">
-          <button class="t3d-cbtn locked" id="t3dLockBtn" onclick="window.Tracking3D && window.Tracking3D.lockTruck()">鎖定專車</button>
-          <button class="t3d-cbtn" onclick="window.Tracking3D && window.Tracking3D.overview()">全景</button>
+          <button class="t3d-cbtn locked" id="t3dLockBtn" onclick="window.Tracking3D && window.Tracking3D.lockTruck()" title="鎖定追蹤貨車">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+          </button>
+          <button class="t3d-cbtn" onclick="window.Tracking3D && window.Tracking3D.overview()" title="全景鳥瞰">
+            <svg viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M21 16v3a2 2 0 0 1-2 2h-3"/></svg>
+          </button>
         </div>
       </div>
-      <div class="t3d-footer">
-        <span id="t3dStatusText">單指滑動可 360° 旋轉欣賞配送浮島</span>
-        <span style="font-size:11px; color:#288f9a; font-weight:800;">僅顯示匿名路段</span>
+
+      <div class="t3d-sheet">
+        <div class="t3d-grip"></div>
+        <div class="t3d-scroll">
+          <div class="t3d-hero">
+            <div class="t3d-hero-top">
+              <div>
+                <div class="t3d-kicker" id="t3dKicker">專車前往中</div>
+                <div class="t3d-eta-title" id="t3dEtaTitle">配送進度追蹤中</div>
+                <div class="t3d-eta-sub" id="t3dEtaSub">載入配送資訊中...</div>
+              </div>
+              <div class="t3d-clock">
+                <div class="t3d-clock-lbl" id="t3dClockLbl">預計到點</div>
+                <div class="t3d-clock-val" id="t3dClockVal">--:--</div>
+              </div>
+            </div>
+            <div class="t3d-ribbon">
+              <div class="t3d-rtrack"><div class="t3d-rfill" id="t3dRibbonFill" style="width: 50%;"></div></div>
+              <div class="t3d-rmeta">
+                <span id="t3dRibbonLeft">目前行經：<strong>總部出發</strong></span>
+                <span id="t3dRibbonRight">進度 50%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="t3d-sec-hdr">
+            <div class="t3d-sec-title">沿途配送路段進度</div>
+            <div class="t3d-sec-right">
+              <input type="date" id="t3dDateMini" class="t3d-date-mini" aria-label="切換查詢日期" />
+              <span class="t3d-priv">僅顯示匿名路段</span>
+            </div>
+          </div>
+          <div class="t3d-tl" id="t3dTimeline"></div>
+        </div>
       </div>
-    </section>
+    </div>
 
     <!-- 主區塊：由 JS 控制渲染 -->
     <div id="mainContent">
@@ -1750,7 +1889,7 @@
   </div>
 
   <!-- 圖片放大預覽視窗 -->
-  <div class="modal" id="photoModal">
+  <div class="modal" id="photoModal" style="z-index:1100;">
     <div class="modal-content" style="position: relative; display: flex; flex-direction: column; align-items: center; max-width: 90vw;">
       <button class="modal-close" onclick="closePhotoModal()"><i class="fa-solid fa-xmark"></i></button>
       <div id="modalTitle" style="color: white; font-weight: 600; margin-bottom: 0.75rem; font-size: 0.95rem; text-align: center; letter-spacing: 1px;">照片預覽</div>
@@ -1762,7 +1901,7 @@
   </div>
 
   <!-- 簽收證明單 (海報樣式) 預覽視窗 -->
-  <div class="modal" id="receiptModal">
+  <div class="modal" id="receiptModal" style="z-index:1100;">
     <div class="modal-content" style="position: relative; width: 90%; max-width: 420px; max-height: 92vh; overflow-y: auto; background: #f1f5f9; padding: 20px; border-radius: 28px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); color: #1f1b16; font-family: 'Noto Sans TC', sans-serif; display: flex; flex-direction: column;">
       <button class="modal-close" onclick="closeReceiptModal()" style="color: #6b6257; background: rgba(0,0,0,0.06); border-radius: 50%; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; top: 12px; right: 12px; z-index: 10;"><i class="fa-solid fa-xmark"></i></button>
       
@@ -2430,8 +2569,8 @@
       });
 
       if (!filteredDayTasks.length) {
-        const s3d = document.getElementById('tracking3dSection');
-        if (s3d) s3d.style.display = 'none';
+        const s3d = document.getElementById('t3dAppShell');
+        if (s3d) s3d.classList.remove('active');
         // 今日無派送單
         mainContainer.innerHTML = `
           <div class="card empty-card">
@@ -3506,11 +3645,22 @@
     (function initTracking3D() {
       if (typeof THREE === 'undefined') return;
       if (THREE.ColorManagement) THREE.ColorManagement.legacyMode = false;
-      const section = document.getElementById('tracking3dSection');
+      const section = document.getElementById('t3dAppShell');
       const stage = document.getElementById('t3dStage');
       const canvas = document.getElementById('t3dCanvas');
       const labelsEl = document.getElementById('t3dLabels');
       if (!section || !stage || !canvas || !labelsEl) return;
+
+      // Sync mini date input inside 3D sheet with main #deliveryDateInput
+      const miniDate = document.getElementById('t3dDateMini');
+      const mainDate = document.getElementById('deliveryDateInput');
+      if (miniDate && mainDate) {
+        miniDate.value = mainDate.value;
+        miniDate.addEventListener('change', function () {
+          mainDate.value = miniDate.value;
+          if (typeof triggerQueryDate === 'function') triggerQueryDate();
+        });
+      }
 
       const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -3867,8 +4017,11 @@
 
         const pts = [];
         let focusCoord = null;
+        activeCoordsByStop = {};
         nodes.forEach((n, idx) => {
           const coord = SLOT_COORDS[idx % SLOT_COORDS.length];
+          if (idx === 0) activeCoordsByStop['HUB'] = coord;
+          if (n.stopKey) activeCoordsByStop[n.stopKey] = coord;
           pts.push(new THREE.Vector3(coord[0], 0.76, coord[1]));
           const isSel = n.stopKey && n.stopKey === focusStopKey;
           if (isSel) focusCoord = coord;
@@ -3989,6 +4142,7 @@
             document.getElementById('t3dLockBtn').classList.toggle('locked', lockToTruck);
             renderVehicleArchipelago(activeVehicleKey, activeStopKey);
             renderStopTabs();
+            renderSheetDetails();
           };
         });
       }
@@ -4000,6 +4154,99 @@
         if (savedMode === 'flat' || savedMode === '3d') trackingViewMode = savedMode;
       } catch (e) { }
 
+      let activeCoordsByStop = {};
+
+      function renderSheetDetails() {
+        const stops = stateRoutes[activeVehicleKey] || [];
+        const activeOwn = stateOwnStops.find(s => s.stopKey === activeStopKey) || stateOwnStops[0];
+        const total = stops.length;
+        const doneCnt = stops.filter(s => s.isDone).length;
+        const curStop = stops.find(s => s.isCurrent);
+        const pct = total > 0 ? Math.round((doneCnt / total) * 100) : 100;
+
+        // Calculate remaining stops ahead of selected own stop
+        let ahead = 0;
+        if (activeOwn) {
+          const ownIdx = stops.findIndex(s => s.stopKey === activeOwn.stopKey);
+          if (ownIdx > 0) {
+            for (let i = 0; i < ownIdx; i++) { if (!stops[i].isDone) ahead++; }
+          }
+        }
+
+        const kickerEl = document.getElementById('t3dKicker');
+        const titleEl = document.getElementById('t3dEtaTitle');
+        const subEl = document.getElementById('t3dEtaSub');
+        const clockLblEl = document.getElementById('t3dClockLbl');
+        const clockValEl = document.getElementById('t3dClockVal');
+        const fillEl = document.getElementById('t3dRibbonFill');
+        const leftEl = document.getElementById('t3dRibbonLeft');
+        const rightEl = document.getElementById('t3dRibbonRight');
+        const tlEl = document.getElementById('t3dTimeline');
+
+        if (activeOwn && activeOwn.isDone) {
+          if (kickerEl) kickerEl.textContent = '已完成配送・感謝您的收貨';
+          if (titleEl) titleEl.innerHTML = '此點位 <span>已送達</span>';
+          if (clockLblEl) clockLblEl.textContent = '送達時間';
+          if (clockValEl) clockValEl.textContent = activeOwn.finishTime || '已達';
+        } else if (doneCnt >= total && total > 0) {
+          if (kickerEl) kickerEl.textContent = '今日配送已全數完成';
+          if (titleEl) titleEl.innerHTML = '專車已 <span>返回總部</span>';
+          if (clockLblEl) clockLblEl.textContent = '狀態';
+          if (clockValEl) clockValEl.textContent = '已完工';
+        } else {
+          if (kickerEl) kickerEl.textContent = ahead > 0 ? ('前面剩 ' + ahead + ' 站・專車前往中') : '下一站就是您的點位・即將抵達';
+          const estMin = activeOwn && activeOwn.etaMin ? activeOwn.etaMin : (ahead === 0 ? 15 : (ahead * 18 + 12));
+          if (titleEl) titleEl.innerHTML = '預計 <span>' + estMin + ' 分鐘</span> 抵達';
+          if (clockLblEl) clockLblEl.textContent = '預計到點';
+          const etaDate = new Date(Date.now() + estMin * 60000);
+          const hhmm = String(etaDate.getHours()).padStart(2, '0') + ':' + String(etaDate.getMinutes()).padStart(2, '0');
+          if (clockValEl) clockValEl.textContent = hhmm;
+        }
+        if (subEl && activeOwn) {
+          const cargoTxt = [activeOwn.boxes ? (activeOwn.boxes + ' 箱') : '', activeOwn.size || ''].filter(Boolean).join('・');
+          subEl.textContent = activeOwn.roadLabel + (cargoTxt ? ('・' + cargoTxt) : '');
+        }
+        if (fillEl) fillEl.style.width = Math.max(8, pct) + '%';
+        if (leftEl) leftEl.innerHTML = curStop ? ('目前行經：<strong>' + curStop.roadLabel + '</strong>') : '目前位置：<strong>總部</strong>';
+        if (rightEl) rightEl.textContent = '進度 ' + pct + '%';
+        if (miniDate && mainDate && mainDate.value) miniDate.value = mainDate.value;
+
+        // Render clickable privacy-safe road timeline
+        if (tlEl) {
+          let rows = '';
+          rows += '<div class="t3d-tl-item is-done" data-fly="HUB"><div class="t3d-tl-dot">✓</div><div class="t3d-tl-body"><div class="t3d-tl-road">總部</div><div class="t3d-tl-desc">已完成裝車出發</div></div><div class="t3d-tl-right"><div class="t3d-tl-time">已發車</div><div class="t3d-tl-state">起點</div></div></div>';
+          stops.forEach((st, idx) => {
+            const cls = st.isOwn ? 'is-own' : (st.isCurrent ? 'is-current' : (st.isDone ? 'is-done' : ''));
+            const dot = st.isDone ? '✓' : (st.isOwn ? '★' : ('0' + (idx + 2)));
+            const desc = st.isOwn
+              ? ([st.boxes ? (st.boxes + ' 箱') : '', st.size || '', st.isDone ? '您的專屬點位已簽收' : '您的專屬配送點'].filter(Boolean).join('・'))
+              : (st.isDone ? '沿途路段已完成配送' : (st.isCurrent ? '專車目前行經此路段' : '沿途預計經過路段'));
+            const timeTxt = st.isDone ? (st.finishTime || '已送達') : (st.isCurrent ? '前往中' : '排程中');
+            const stateTxt = st.isDone ? '已送達' : (st.isCurrent ? '配送中' : '待抵達');
+            const receiptBtn = (st.isOwn && st.isDone && st.taskId)
+              ? '<button class="t3d-receipt-btn" onclick="event.stopPropagation(); triggerReceiptCard(\'' + st.taskId + '\')">簽收單</button>'
+              : '';
+            rows += '<div class="t3d-tl-item ' + cls + '" data-fly="' + st.stopKey + '">' +
+              '<div class="t3d-tl-dot">' + dot + '</div>' +
+              '<div class="t3d-tl-body"><div class="t3d-tl-road">' + st.roadLabel + '</div><div class="t3d-tl-desc">' + desc + '</div></div>' +
+              '<div class="t3d-tl-right"><div class="t3d-tl-time">' + timeTxt + '</div><div class="t3d-tl-state">' + stateTxt + '</div>' + receiptBtn + '</div>' +
+            '</div>';
+          });
+          tlEl.innerHTML = rows;
+          tlEl.querySelectorAll('.t3d-tl-item').forEach(el => {
+            el.onclick = function () {
+              const k = el.getAttribute('data-fly');
+              const coord = activeCoordsByStop[k];
+              if (!coord) return;
+              lockToTruck = false;
+              document.getElementById('t3dLockBtn').classList.remove('locked');
+              camTargetGoal.set(coord[0], 0.8, coord[1]);
+              camDistGoal = 17;
+            };
+          });
+        }
+      }
+
       window.setTrackingViewMode = function (mode) {
         trackingViewMode = (mode === 'flat') ? 'flat' : '3d';
         try { localStorage.setItem(TRACK_MODE_KEY, trackingViewMode); } catch (e) { }
@@ -4008,9 +4255,9 @@
         if (b3) b3.classList.toggle('active', trackingViewMode === '3d');
         if (bf) bf.classList.toggle('active', trackingViewMode === 'flat');
         if (trackingViewMode === 'flat') {
-          section.style.display = 'none';
+          section.classList.remove('active');
         } else if (stateOwnStops.length > 0) {
-          section.style.display = 'block';
+          section.classList.add('active');
           setTimeout(resize, 40);
         }
       };
@@ -4027,16 +4274,18 @@
 
       window.Tracking3D = {
         update: function (data, dayTasks, isFree) {
-          if (!dayTasks || !dayTasks.length) { section.style.display = 'none'; return; }
+          if (!dayTasks || !dayTasks.length) { section.classList.remove('active'); return; }
           const nowH = new Date().getHours();
           const isAfterHours = (nowH >= 20 || nowH < 7);
-          section.style.display = (trackingViewMode === '3d') ? 'block' : 'none';
+          section.classList.toggle('active', trackingViewMode === '3d');
           const baseTruckName = deriveTruckName(data.dealer, isFree);
 
-          // Map vehicle plate -> driver name (used ONLY for non-free staff/KING; hidden from free customers!)
+          // Map vehicle plate -> driver name & ETA minutes
           const vehDriverMap = {};
+          const vehEtaMinMap = {};
           (data.vehiclePositions || []).forEach(p => {
             if (p && p.vehicle && p.driver) vehDriverMap[String(p.vehicle).trim()] = String(p.driver).replace(/司機$/, '').trim();
+            if (p && p.vehicle && p.targetPreciseMin) vehEtaMinMap[String(p.vehicle).trim()] = Number(p.targetPreciseMin) || 0;
           });
 
           stateRoutes = {};
@@ -4061,7 +4310,10 @@
               const roadLabel = (typeof getStreetOnly === 'function') ? getStreetOnly(t.address) : String(t.address || '').slice(0, 10);
               const stopKey = vk + '_' + sIdx;
               const obj = {
-                stopKey: stopKey, vehKey: vk, carTag: carTag,
+                stopKey: stopKey, vehKey: vk, carTag: carTag, taskId: t.id || '',
+                boxes: own ? (t.boxes || '') : '', size: own ? (t.size || '') : '',
+                finishTime: t.finishTime ? String(t.finishTime).slice(0, 5) : '',
+                etaMin: vehEtaMinMap[vk] || 0,
                 tabLabel: roadLabel || '配送點',
                 truckLabel: isFree ? baseTruckName : (vehDriverMap[vk] ? (vehDriverMap[vk] + '專車') : baseTruckName),
                 roadLabel: roadLabel || '配送路段', isOwn: own, isDone: isDone, isCurrent: isCur
@@ -4069,12 +4321,12 @@
               if (isFree && own) stateOwnStops.push(obj);
               return obj;
             });
-            // For KING/staff viewing all vehicles, add 1 clean tab per active vehicle (prioritizing driver name)
             if (!isFree && stateRoutes[vk].length) {
               const cur = stateRoutes[vk].find(s => s.isCurrent) || stateRoutes[vk][0];
               const rem = stateRoutes[vk].filter(s => !s.isDone).length;
               stateOwnStops.push({
-                stopKey: cur.stopKey, vehKey: vk,
+                stopKey: cur.stopKey, vehKey: vk, taskId: cur.taskId,
+                boxes: cur.boxes, size: cur.size, finishTime: cur.finishTime, etaMin: cur.etaMin,
                 carTag: rem > 0 ? ('剩' + rem + '站') : '已回總部',
                 tabLabel: vehDriverMap[vk] || vk,
                 truckLabel: vehDriverMap[vk] ? (vehDriverMap[vk] + '專車') : vk,
@@ -4086,7 +4338,6 @@
           if (!stateOwnStops.length && vehOrder.length) {
             stateOwnStops = (stateRoutes[vehOrder[0]] || []).slice(0, 3);
           }
-          // Prefer first stop/vehicle that still has pending deliveries!
           const firstActive = stateOwnStops.find(s => !s.isDone) || stateOwnStops[0];
           activeVehicleKey = firstActive ? firstActive.vehKey : vehOrder[0];
           activeStopKey = firstActive ? firstActive.stopKey : '';
@@ -4099,12 +4350,10 @@
           const activeStops = stateRoutes[activeVehicleKey] || [];
           const curStop = activeStops.find(s => s.isCurrent);
           document.getElementById('t3dTruckSub').textContent = curStop ? ('目前行經：' + curStop.roadLabel) : '今日配送已完成・已回總部';
-          document.getElementById('t3dStatusText').innerHTML = curStop
-            ? ('目前行經 <strong>' + curStop.roadLabel + '</strong> ・ 單指可 360° 旋轉')
-            : '今日訂單全數配送完成・專車已返回總部';
 
           renderVehicleArchipelago(activeVehicleKey, activeStopKey);
           renderStopTabs();
+          renderSheetDetails();
           window.Tracking3D.setTime(getAutoTimeMode());
           setTimeout(resize, 40);
         },
@@ -4143,7 +4392,7 @@
       const tmpV = new THREE.Vector3();
       function loop() {
         requestAnimationFrame(loop);
-        if (section.style.display === 'none' || stage.clientWidth === 0) return;
+        if (!section.classList.contains('active') || stage.clientWidth === 0) return;
         const dt = Math.min(clock.getDelta(), 0.05);
         const t = clock.elapsedTime;
 
