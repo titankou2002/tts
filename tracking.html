@@ -1824,6 +1824,12 @@
           <div class="t3d-stops" id="t3dStopTabs"></div>
         </div>
         <div class="t3d-cam-bar">
+          <button class="t3d-cbtn" onclick="window.Tracking3D && window.Tracking3D.zoom(-4.5)" title="放大">
+            <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+          <button class="t3d-cbtn" onclick="window.Tracking3D && window.Tracking3D.zoom(4.5)" title="縮小">
+            <svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
+          </button>
           <button class="t3d-cbtn locked" id="t3dLockBtn" onclick="window.Tracking3D && window.Tracking3D.lockTruck()" title="鎖定追蹤貨車">
             <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
           </button>
@@ -4111,27 +4117,52 @@
         }
       }
 
-      // Camera orbit controls (touch 1-finger rotate, mouse drag rotate)
+      // Camera orbit + 2-finger pinch-to-zoom controls
       let camYaw = 0.6, camPitch = 0.64, camDist = 21.5, camDistGoal = 21.5;
       const camTarget = new THREE.Vector3(0, 0.8, 0);
       const camTargetGoal = new THREE.Vector3(0, 0.8, 0);
-      let dragging = false, px = 0, py = 0;
+      const activePointers = new Map();
+      let prevPinchDist = 0;
 
       stage.addEventListener('pointerdown', e => {
         if (e.target.closest('button')) return;
-        dragging = true; px = e.clientX; py = e.clientY;
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        stage.setPointerCapture && stage.setPointerCapture(e.pointerId);
+        if (activePointers.size === 2) {
+          const pts = Array.from(activePointers.values());
+          prevPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        }
       });
-      window.addEventListener('pointermove', e => {
-        if (!dragging) return;
-        const dx = e.clientX - px, dy = e.clientY - py;
-        px = e.clientX; py = e.clientY;
-        camYaw -= dx * 0.0085;
-        camPitch = Math.max(0.32, Math.min(1.18, camPitch + dy * 0.0065));
+      stage.addEventListener('pointermove', e => {
+        if (!activePointers.has(e.pointerId)) return;
+        const prev = activePointers.get(e.pointerId);
+        const dx = e.clientX - prev.x;
+        const dy = e.clientY - prev.y;
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (activePointers.size === 2) {
+          const pts = Array.from(activePointers.values());
+          const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          if (prevPinchDist > 0) {
+            const delta = prevPinchDist - dist;
+            camDistGoal = Math.max(10, Math.min(44, camDistGoal + delta * 0.085));
+          }
+          prevPinchDist = dist;
+        } else if (activePointers.size === 1) {
+          camYaw -= dx * 0.0085;
+          camPitch = Math.max(0.30, Math.min(1.20, camPitch + dy * 0.0065));
+        }
       });
-      window.addEventListener('pointerup', () => { dragging = false; });
+      function releasePtr(e) {
+        activePointers.delete(e.pointerId);
+        if (activePointers.size < 2) prevPinchDist = 0;
+      }
+      stage.addEventListener('pointerup', releasePtr);
+      stage.addEventListener('pointercancel', releasePtr);
+      window.addEventListener('pointerup', releasePtr);
       stage.addEventListener('wheel', e => {
         e.preventDefault();
-        camDistGoal = Math.max(12, Math.min(36, camDistGoal + e.deltaY * 0.02));
+        camDistGoal = Math.max(10, Math.min(44, camDistGoal + e.deltaY * 0.02));
       }, { passive: false });
 
       const TIME_MODES = {
@@ -4395,6 +4426,9 @@
           lockToTruck = true;
           camDistGoal = 20;
           document.getElementById('t3dLockBtn').classList.add('locked');
+        },
+        zoom: function (delta) {
+          camDistGoal = Math.max(10, Math.min(44, camDistGoal + delta));
         },
         overview: function () {
           lockToTruck = false;
