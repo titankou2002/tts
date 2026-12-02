@@ -4341,7 +4341,7 @@
         update: function (data, dayTasks, isFree) {
           if (!dayTasks || !dayTasks.length) { section.classList.remove('active'); return; }
           const nowH = new Date().getHours();
-          const isAfterHours = (nowH >= 20 || nowH < 7);
+          const isEveningOff = (nowH >= 20);
           section.classList.toggle('active', trackingViewMode === '3d');
           const baseTruckName = deriveTruckName(data.dealer, isFree);
 
@@ -4369,7 +4369,7 @@
             let foundCurrent = false;
             stateRoutes[vk] = sorted.map((t, sIdx) => {
               const own = (typeof isOurTask === 'function') ? isOurTask(t, data.dealer, data.user) : !!t.isOwn;
-              const isDone = isAfterHours || String(t.status || '').indexOf('送達') !== -1 || String(t.status || '').indexOf('完成') !== -1;
+              const isDone = String(t.status || '').indexOf('送達') !== -1 || String(t.status || '').indexOf('完成') !== -1;
               const isCur = !isDone && !foundCurrent;
               if (isCur) foundCurrent = true;
               const roadLabel = (typeof getStreetOnly === 'function') ? getStreetOnly(t.address) : String(t.address || '').slice(0, 10);
