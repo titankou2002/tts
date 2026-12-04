@@ -4272,11 +4272,15 @@
           subEl.textContent = activeOwn.roadLabel + (cargoTxt ? ('・' + cargoTxt) : '');
         }
         if (fillEl) fillEl.style.width = Math.max(8, pct) + '%';
-        if (leftEl) leftEl.innerHTML = curStop ? ('目前行經：<strong>' + curStop.roadLabel + '</strong>') : '目前位置：<strong>總部</strong>';
+        function _escT3(s) {
+          return String(s === null || s === undefined ? '' : s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+        if (leftEl) leftEl.innerHTML = curStop ? ('目前行經：<strong>' + _escT3(curStop.roadLabel) + '</strong>') : '目前位置：<strong>總部</strong>';
         if (rightEl) rightEl.textContent = '進度 ' + pct + '%';
         if (miniDate && mainDate && mainDate.value) miniDate.value = mainDate.value;
 
-        // Render clickable privacy-safe road timeline
+        // Render clickable privacy-safe road timeline (XSS-escaped)
         if (tlEl) {
           let rows = '';
           rows += '<div class="t3d-tl-item is-done" data-fly="HUB"><div class="t3d-tl-dot">✓</div><div class="t3d-tl-body"><div class="t3d-tl-road">總部</div><div class="t3d-tl-desc">已完成裝車出發</div></div><div class="t3d-tl-right"><div class="t3d-tl-time">已發車</div><div class="t3d-tl-state">起點</div></div></div>';
@@ -4289,15 +4293,21 @@
             const timeTxt = st.isDone ? (st.finishTime || '已送達') : (st.isCurrent ? '前往中' : '排程中');
             const stateTxt = st.isDone ? '已送達' : (st.isCurrent ? '配送中' : '待抵達');
             const receiptBtn = (st.isOwn && st.isDone && st.taskId)
-              ? '<button class="t3d-receipt-btn" onclick="event.stopPropagation(); triggerReceiptCard(\'' + st.taskId + '\')">簽收單</button>'
+              ? '<button class="t3d-receipt-btn" data-rc-tid="' + _escT3(st.taskId) + '">簽收單</button>'
               : '';
-            rows += '<div class="t3d-tl-item ' + cls + '" data-fly="' + st.stopKey + '">' +
+            rows += '<div class="t3d-tl-item ' + cls + '" data-fly="' + _escT3(st.stopKey) + '">' +
               '<div class="t3d-tl-dot">' + dot + '</div>' +
-              '<div class="t3d-tl-body"><div class="t3d-tl-road">' + st.roadLabel + '</div><div class="t3d-tl-desc">' + desc + '</div></div>' +
-              '<div class="t3d-tl-right"><div class="t3d-tl-time">' + timeTxt + '</div><div class="t3d-tl-state">' + stateTxt + '</div>' + receiptBtn + '</div>' +
+              '<div class="t3d-tl-body"><div class="t3d-tl-road">' + _escT3(st.roadLabel) + '</div><div class="t3d-tl-desc">' + _escT3(desc) + '</div></div>' +
+              '<div class="t3d-tl-right"><div class="t3d-tl-time">' + _escT3(timeTxt) + '</div><div class="t3d-tl-state">' + stateTxt + '</div>' + receiptBtn + '</div>' +
             '</div>';
           });
           tlEl.innerHTML = rows;
+          tlEl.querySelectorAll('.t3d-receipt-btn').forEach(btn => {
+            btn.addEventListener('click', function (ev) {
+              ev.stopPropagation();
+              if (typeof triggerReceiptCard === 'function') triggerReceiptCard(btn.getAttribute('data-rc-tid') || '');
+            });
+          });
           tlEl.querySelectorAll('.t3d-tl-item').forEach(el => {
             el.onclick = function () {
               const k = el.getAttribute('data-fly');
