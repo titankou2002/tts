@@ -11,6 +11,8 @@
   <!-- OS 專屬圖標：藍色底 + 白色 T 字 -->
   <link rel="icon" type="image/svg+xml" href="favicon-os.svg">
   <link rel="apple-touch-icon" href="favicon-os.svg">
+  <link rel="preconnect" href="https://script.google.com" crossorigin>
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
   <style>
     html, body {
       margin: 0;
@@ -18,18 +20,198 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #020617;
+      background: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Noto Sans TC", "PingFang TC", sans-serif;
     }
     iframe {
       width: 100%;
       height: calc(100% + 55px);
       margin-top: -55px;
       border: none;
+      opacity: 0;
+      transition: opacity 0.32s ease;
+    }
+    iframe.ready {
+      opacity: 1;
+    }
+    #ttsSplash {
+      position: fixed;
+      inset: 0;
+      z-index: 999999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: linear-gradient(145deg, #f8fafc 0%, #eff6ff 48%, #f1f5f9 100%);
+      overflow: hidden;
+      transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1), transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #ttsSplash.hide {
+      opacity: 0;
+      transform: scale(1.02);
+      pointer-events: none;
+    }
+    .sp-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(72px);
+      pointer-events: none;
+      opacity: 0.7;
+    }
+    .sp-orb-1 {
+      width: 420px; height: 420px;
+      background: radial-gradient(circle, rgba(14, 165, 233, 0.22), transparent 70%);
+      top: -120px; left: -80px;
+      animation: spFloat 7s ease-in-out infinite alternate;
+    }
+    .sp-orb-2 {
+      width: 380px; height: 380px;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.16), transparent 70%);
+      bottom: -110px; right: -70px;
+      animation: spFloat 8.5s ease-in-out infinite alternate-reverse;
+    }
+    @keyframes spFloat {
+      from { transform: translate(0, 0) scale(1); }
+      to   { transform: translate(24px, 18px) scale(1.08); }
+    }
+    .sp-card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 340px;
+      padding: 36px 28px 30px;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 24px 64px rgba(15, 23, 42, 0.08), 0 4px 14px rgba(2, 132, 199, 0.06);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .sp-logo-wrap {
+      position: relative;
+      width: 72px;
+      height: 72px;
+      border-radius: 20px;
+      background: linear-gradient(145deg, #0ea5e9 0%, #0284c7 60%, #0369a1 100%);
+      box-shadow: 0 12px 28px rgba(2, 132, 199, 0.32), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+    .sp-logo-wrap::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 25px;
+      border: 2px solid rgba(14, 165, 233, 0.35);
+      animation: spPulse 2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+    @keyframes spPulse {
+      0%   { transform: scale(0.96); opacity: 0.75; }
+      70%  { transform: scale(1.14); opacity: 0; }
+      100% { transform: scale(1.14); opacity: 0; }
+    }
+    .sp-logo-wrap svg {
+      width: 44px;
+      height: 44px;
+      display: block;
+    }
+    .sp-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: 0.5px;
+      margin: 0 0 4px;
+    }
+    .sp-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      margin: 0 0 24px;
+    }
+    .sp-bar {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .sp-bar-fill {
+      width: 42%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #0284c7, #2563eb);
+      animation: spSlide 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    @keyframes spSlide {
+      0%   { transform: translateX(-110%); }
+      100% { transform: translateX(260%); }
+    }
+    .sp-msg {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #475569;
+      min-height: 18px;
+      transition: opacity 0.2s ease;
     }
   </style>
 </head>
 <body>
-  <iframe src="https://script.google.com/macros/s/AKfycbz3DuFG6dOC5O0aXQ-7Ng6SOH-Su3MYQe7iVid5OuMFCKTDQ70ecxzror78asPHfiyUTw/exec?p=admin" allow="geolocation; microphone; camera"></iframe>
+  <div id="ttsSplash" role="status" aria-live="polite">
+    <div class="sp-orb sp-orb-1"></div>
+    <div class="sp-orb sp-orb-2"></div>
+    <div class="sp-card">
+      <div class="sp-logo-wrap">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+          <path d="M244.837 442H167.334V213.34H65V70H244.837V442Z M350.745 320.275H350.934V442H263.648V368.055H264.255L286.222 347.442V412.422H325.35V320.275L350.745 298.601V320.275Z M363.785 253.258L264.049 343.323L264.044 172.055L363.785 253.258Z M448 213.34H347.923L312.734 179.211H426.932V104.129H263.648V70H448V213.34Z" fill="#ffffff"/>
+        </svg>
+      </div>
+      <div class="sp-title">鈦傳速 派遣戰情室</div>
+      <div class="sp-sub">TITAN SPEED LOGISTICS</div>
+      <div class="sp-bar"><div class="sp-bar-fill"></div></div>
+      <div class="sp-msg" id="ttsSplashMsg">連線派遣中心…</div>
+    </div>
+  </div>
+  <iframe id="ttsAppFrame" src="https://script.google.com/macros/s/AKfycbz3DuFG6dOC5O0aXQ-7Ng6SOH-Su3MYQe7iVid5OuMFCKTDQ70ecxzror78asPHfiyUTw/exec?p=admin" allow="geolocation; microphone; camera"></iframe>
+  <script>
+  (function () {
+    var splash = document.getElementById('ttsSplash');
+    var msgEl = document.getElementById('ttsSplashMsg');
+    var frame = document.getElementById('ttsAppFrame');
+    var hidden = false;
+    var steps = ['連線派遣中心…', '載入今日車趟與訂單…', '同步最新簽收與照片…', '即將進入戰情室…'];
+    var stepIdx = 0;
+    var stepTimer = setInterval(function () {
+      if (hidden || !msgEl) { clearInterval(stepTimer); return; }
+      stepIdx = Math.min(stepIdx + 1, steps.length - 1);
+      msgEl.textContent = steps[stepIdx];
+    }, 1100);
+    window.__ttsHideSplash = function () {
+      if (hidden) return;
+      hidden = true;
+      clearInterval(stepTimer);
+      if (frame) frame.classList.add('ready');
+      if (splash) {
+        splash.classList.add('hide');
+        setTimeout(function () { if (splash && splash.parentNode) splash.parentNode.removeChild(splash); }, 420);
+      }
+    };
+    if (frame) {
+      frame.addEventListener('load', function () {
+        setTimeout(window.__ttsHideSplash, 120);
+      });
+    }
+    setTimeout(window.__ttsHideSplash, 9000);
+  })();
+  </script>
   <!-- V43.0～43.9 登入中繼：iframe 裡的系統頁面請求登入 → 這裡顯示「用 LINE 登入」與 Google 登入按鈕
        （Google、LINE 都只允許登記過的網站 bigt.cc 使用）→ 把簽發的身分證明只回傳給發出請求的系統頁面，由系統後端驗證。
        LINE 用整頁跳轉 (LIFF)；Google 一般用彈出視窗，手機主畫面全螢幕 App 模式改整頁跳轉 (glogin.php)。
@@ -82,6 +264,7 @@
       google.accounts.id.renderButton(box, { theme: 'filled_blue', size: 'large', shape: 'pill', text: 'signin_with', locale: 'zh-TW', width: 280 });
     }
     function show() {
+      if (window.__ttsHideSplash) window.__ttsHideSplash();
       var el = document.getElementById('ttsGsi');
       if (!el) {
         el = document.createElement('div'); el.id = 'ttsGsi';
@@ -107,6 +290,7 @@
     window.addEventListener('message', function (ev) {
       if (!okOrigin(ev.origin)) return;
       var d = ev.data || {};
+      if (d.type === 'tts-app-ready') { if (window.__ttsHideSplash) window.__ttsHideSplash(); return; }
       /* V43.22 登入資料保管：iPhone 主畫面 App／LINE 會清掉 iframe 的儲存，這裡 (bigt.cc 第一方) 不會 → 關掉 App 再開不用重登 */
       if (d.type === 'tts-vault-get') { var vo = {}; try { for (var vi = 0; vi < localStorage.length; vi++) { var vk = localStorage.key(vi); if (vk && vk.indexOf('ttsv_') === 0) vo[vk.slice(5)] = localStorage.getItem(vk); } } catch (e) { } try { ev.source.postMessage({ type: 'tts-vault', data: vo }, ev.origin); } catch (e) { } return; }
       if (d.type === 'tts-vault-set') { if (VAULT_KEYS.test(String(d.k)) && typeof d.v === 'string' && d.v.length < 300000) { try { localStorage.setItem('ttsv_' + d.k, d.v); } catch (e) { } } return; }
