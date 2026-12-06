@@ -30,6 +30,7 @@ jobs:
             .github/**
             scripts/**
             *.js
+            !js/**
             *.xlsx
             *.json
             *.md
