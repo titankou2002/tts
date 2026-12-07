@@ -176,6 +176,15 @@ function handleDealerApiRequest_V11(e) {
 
   var dealerTasks = [];
   var dealerVehiclePositions = [];
+  var freeVehAlias = {}; // V44.24: 對 free 客戶以匿名車次代號 (專車A/B) 取代真實車牌
+
+  function _maskRoadOnly_V44_(rawAddr) {
+    var s = String(rawAddr || "").replace(/[（(][^）)]*[）)]/g, "").trim();
+    if (!s) return "配送路段";
+    var m = s.match(/^(.*?(?:大道|路|街)(?:[一二三四五六七八九十\d]+段)?)/);
+    if (m && m[1]) return m[1].replace(/^\d{3,5}/, "").trim();
+    return s.replace(/\d+.*$/, "").trim() || "配送路段";
+  }
 
   // 5. 根據權限等級在後端進行資料過濾 (安全阻隔)
   if (isFreeGrade) {
@@ -193,28 +202,31 @@ function handleDealerApiRequest_V11(e) {
              (rawDealerKey.length >= 2 && (rawCust === rawDealerKey || rawBranch === rawDealerKey));
     });
 
-    // 5.2 找出這些專屬任務關聯到的所有車牌代號 (去重)
+    // 5.2 找出這些專屬任務關聯到的所有車牌代號 (去重) 並配發匿名代號
     var ownVehicles = ownTasks.map(function(t) { return t.vehicle; })
       .filter(function(v, idx, self) { return v && self.indexOf(v) === idx; });
+    ownVehicles.forEach(function(v, idx) {
+      freeVehAlias[v] = "專車" + String.fromCharCode(65 + idx);
+    });
 
-    // 5.3 回傳這些車輛今日的所有配送站點 (前端會根據 isOurTask 判定是否為該客戶專屬，非專屬則遮蔽客戶名稱並統一綠色)
+    // 5.3 回傳這些車輛今日的所有配送站點 (後端嚴格脫敏：非本人單只給路名，不給門牌/座標/單號/分公司)
     dealerTasks = dayTasks.filter(function(t) {
       return t.vehicle && ownVehicles.indexOf(t.vehicle) !== -1;
     });
 
-    // 僅過濾與該經銷商有配送關聯的車輛即時狀態
+    // 僅過濾與該經銷商有配送關聯的車輛即時狀態 (隱藏司機實名、真實車牌、精確門牌與 GPS)
     dealerVehiclePositions = warRoom.vehiclePositions.filter(function(pos) {
       return ownVehicles.indexOf(pos.vehicle) !== -1;
     }).map(function(pos) {
       return {
-        vehicle: pos.vehicle,
-        driver: pos.driver,
+        vehicle: freeVehAlias[pos.vehicle] || "專車",
+        driver: "",
         lastUpdate: pos.lastUpdate,
-        targetAddr: pos.targetAddr,
+        targetAddr: _maskRoadOnly_V44_(pos.targetAddr),
         departureTime: pos.departureTime,
         targetPreciseMin: pos.targetPreciseMin,
-        lat: pos.lat,
-        lng: pos.lng
+        lat: null,
+        lng: null
       };
     });
   } else {
@@ -249,11 +261,11 @@ function handleDealerApiRequest_V11(e) {
                   (cleanDealerForFlag.length >= 2 && (tCustClean === cleanDealerForFlag || tBrClean === cleanDealerForFlag)) ||
                   (rawDealerForFlag.length >= 2 && (String(t.customer || "").trim() === rawDealerForFlag || String(t.branch || "").trim() === rawDealerForFlag));
       return {
-        id: t.id,
+        id: isOwn ? t.id : "",
         customer: isOwn ? t.customer : "",
-        address: t.address,
-        lat: t.lat,
-        lng: t.lng,
+        address: isOwn ? t.address : _maskRoadOnly_V44_(t.address),
+        lat: isOwn ? t.lat : null,
+        lng: isOwn ? t.lng : null,
         isOwn: isOwn,
         status: t.status,
         seq: t.seq,
@@ -265,8 +277,8 @@ function handleDealerApiRequest_V11(e) {
         finishTime: t.finishTime,
         thumbnail: isOwn ? t.thumbnail : "",
         signPhoto: isOwn ? (t.signPhoto || "") : "",
-        vehicle: t.vehicle,
-        branch: t.branch || "",
+        vehicle: isFreeGrade ? (freeVehAlias[t.vehicle] || "專車") : t.vehicle,
+        branch: isOwn ? (t.branch || "") : "",
         date: t.date
       };
     }),

@@ -22,7 +22,7 @@
 var __AUTH_CTX__ = null; // 單次執行內的授權上下文；每個 google.script.run / 觸發器都是獨立執行，不會互相汙染
 
 var AUTH_TTL = {
-  ADMIN_SEC: 3650 * 24 * 60 * 60, // 10 年 (使用者要求：電腦記住登入愈久愈好；要強制全員重登就刪掉 SESSION_SECRET 屬性)
+  ADMIN_SEC: 365 * 24 * 60 * 60, // V44.36: 改為 1 年（原本 10 年；平常使用自動續期，並支援單一帳號即時撤銷）
   DRIVER_SEC: 180 * 24 * 60 * 60, // 180 天 (司機手機長期登入)
   WAREHOUSE_SEC: 30 * 24 * 60 * 60 // 30 天 (驗貨頁每次載入由伺服器重發，只夠一個分頁長開)
 };
@@ -83,7 +83,49 @@ function _parseToken_(token) {
     body = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(parts[0])).getDataAsString('UTF-8'));
   } catch (e) { return null; }
   if (!body || !body.role || !body.exp || Date.now() > body.exp) return null;
+  if (_isTokenRevoked_(body)) return null;
   return body;
+}
+
+/** V44.36: 單一帳號／裝置即時撤銷名單（以 email 或 name 為鍵，記錄強制登出時間戳，快取 60 秒） */
+function _getRevokedMap_() {
+  try {
+    var cache = CacheService.getScriptCache();
+    var cached = cache.get('auth_revoked_map_v44');
+    if (cached !== null && cached !== undefined) return JSON.parse(cached) || {};
+    var raw = PropertiesService.getScriptProperties().getProperty('AUTH_REVOKED_BEFORE_V44');
+    var map = raw ? (JSON.parse(raw) || {}) : {};
+    cache.put('auth_revoked_map_v44', JSON.stringify(map), 60);
+    return map;
+  } catch (e) { return {}; }
+}
+
+function _isTokenRevoked_(body) {
+  if (!body || !body.iat) return false;
+  var map = _getRevokedMap_();
+  var keys = [];
+  if (body.email) keys.push(String(body.email).trim().toLowerCase());
+  if (body.name) keys.push(String(body.name).trim());
+  for (var i = 0; i < keys.length; i++) {
+    var cut = Number(map[keys[i]] || 0);
+    if (cut && body.iat < cut) return true;
+  }
+  return false;
+}
+
+/** V44.36: 管理員專用 — 即時撤銷單一帳號所有舊裝置登入狀態（不需停用白名單或換全站金鑰） */
+function revokeUserSessions_V44(emailOrName, token) {
+  _requireAdmin_(token);
+  var k = String(emailOrName || '').trim();
+  if (!k) throw new Error('請指定要撤銷的 Email 或姓名');
+  var key = k.indexOf('@') !== -1 ? k.toLowerCase() : k;
+  var props = PropertiesService.getScriptProperties();
+  var raw = props.getProperty('AUTH_REVOKED_BEFORE_V44');
+  var map = raw ? (JSON.parse(raw) || {}) : {};
+  map[key] = Date.now();
+  props.setProperty('AUTH_REVOKED_BEFORE_V44', JSON.stringify(map));
+  try { CacheService.getScriptCache().put('auth_revoked_map_v44', JSON.stringify(map), 60); } catch (e) { }
+  return { success: true, revokedKey: key, revokedAt: map[key] };
 }
 
 /**

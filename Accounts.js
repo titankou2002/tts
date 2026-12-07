@@ -27,7 +27,7 @@ var ACCOUNT_BRANCHES = ['高雅瓷', '安帝嘉', '喜悅納', '漢樺', '鈦傳
 var ACCOUNT_NOTIFY_BRANCH = '高雅瓷';
 var ACCOUNT_FALLBACK_CHAT = '1094832646';
 var APPROVE_PAGE_URL = 'https://bigt.cc/tts/approve.html';
-var ACCOUNT_TTL_SEC = { admin: 30 * 86400, viewer: 30 * 86400, driver: 90 * 86400, warehouse: 30 * 86400 };
+var ACCOUNT_TTL_SEC = { admin: 365 * 86400, viewer: 365 * 86400, driver: 180 * 86400, warehouse: 30 * 86400 };
 var __AUDIT_WHO__ = '';
 
 /** 身分類型 → 系統角色 */
@@ -497,29 +497,31 @@ function _aitExternal_(body) {
 var AIT_REPORT_CHAT = '1094832646';
 
 function aitDailyReport_V43(e) {
-  _requireSystemContext_(e);
-  var text = _aitDailyReportText_(new Date());
-  var parts = [];
-  while (text.length > 3800) { var cut = text.lastIndexOf('\n\n', 3800); if (cut < 1000) cut = 3800; parts.push(text.slice(0, cut)); text = text.slice(cut); }
-  parts.push(text);
-  parts.forEach(function (p) { _tgCall_('sendMessage', { chat_id: AIT_REPORT_CHAT, text: p, parse_mode: 'HTML', disable_web_page_preview: true }); });
-  return parts.join('');
+  // 2026-12-07 停用：舊版面神器已退役，改由新版系統（bigt.cc/layout）每日 19:30 ops_daily_report 統一彙報
+  try {
+    ScriptApp.getProjectTriggers().forEach(function (t) {
+      if (t.getHandlerFunction() === 'aitDailyReport_V43') ScriptApp.deleteTrigger(t);
+    });
+  } catch (err) { }
+  return 'disabled';
 }
 
 /** 試算表選單「立即發送版面神器日報」 */
 function menuAitDailyReport_V43(e) {
   _requireSystemContext_(e);
-  aitDailyReport_V43();
-  try { SpreadsheetApp.getUi().alert('已發送今天的版面神器日報到 Telegram'); } catch (e2) { }
+  try { SpreadsheetApp.getUi().alert('舊版使用日報已停用（新版系統已於每日 19:30 自動發送總管理彙整）。'); } catch (e2) { }
 }
 
-/** 每天 20:00 的排程不存在就自動補建 (由 doGet 順手檢查，6 小時查一次) */
+/** 清理舊版 20:00 排程（避免再發「今天沒有人使用」誤報） */
 function _ensureAitReportTrigger_() {
   var cache = CacheService.getScriptCache();
-  if (cache.get('ait_report_trigger_ok')) return;
-  var has = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'aitDailyReport_V43'; });
-  if (!has) ScriptApp.newTrigger('aitDailyReport_V43').timeBased().atHour(20).nearMinute(0).everyDays(1).inTimezone('Asia/Taipei').create();
-  cache.put('ait_report_trigger_ok', '1', 21600);
+  if (cache.get('ait_report_trigger_cleaned')) return;
+  try {
+    ScriptApp.getProjectTriggers().forEach(function (t) {
+      if (t.getHandlerFunction() === 'aitDailyReport_V43') ScriptApp.deleteTrigger(t);
+    });
+  } catch (err) { }
+  cache.put('ait_report_trigger_cleaned', '1', 21600);
 }
 
 function _aitDailyReportText_(now) {

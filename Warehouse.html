@@ -1288,5 +1288,39 @@
         initData();
     } });
 </script>
+<script>
+    /* V44.23: 倉庫驗貨行為與耗時收集器 (60 秒批次上報) */
+    (function initWarehouseTelemetry() {
+        let activeSec = 0, lastAct = Date.now();
+        const clicks = {}, views = {};
+        function mark() { lastAct = Date.now(); }
+        ['pointerdown', 'keydown', 'scroll'].forEach(ev => window.addEventListener(ev, mark, { passive: true }));
+        setInterval(() => {
+            if (document.hidden || Date.now() - lastAct > 150000) return;
+            activeSec += 5;
+            views['倉庫驗貨'] = (views['倉庫驗貨'] || 0) + 5;
+        }, 5000);
+        document.addEventListener('click', e => {
+            const btn = e.target.closest('button');
+            if (!btn) return;
+            const t = (btn.innerText || btn.title || '').trim().replace(/\s+/g, '').slice(0, 12);
+            if (t) { clicks[t] = (clicks[t] || 0) + 1; lastAct = Date.now(); }
+        }, true);
+        function flush() {
+            if (typeof google === 'undefined' || !google.script || !google.script.run) return;
+            const tk = (typeof getPersonToken === 'function' ? getPersonToken() : '') || (typeof WTOKEN === 'function' ? WTOKEN() : '');
+            if (!tk || (activeSec <= 0 && !Object.keys(clicks).length)) return;
+            const me = window.__ME__ || {};
+            const payload = { app: '倉庫驗貨', user: me.name || '倉管', branch: me.branch || '倉庫', activeSec: activeSec, views: Object.assign({}, views), clicks: Object.assign({}, clicks), timings: [] };
+            activeSec = 0;
+            Object.keys(views).forEach(k => delete views[k]);
+            Object.keys(clicks).forEach(k => delete clicks[k]);
+            try { google.script.run.recordUiTelemetry_V44(payload, tk); } catch (e) { }
+        }
+        setInterval(flush, 60000);
+        document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+        window.addEventListener('pagehide', flush);
+    })();
+</script>
 </body>
 </html>

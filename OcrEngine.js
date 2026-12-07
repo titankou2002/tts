@@ -94,7 +94,7 @@ function sortSalesSheetByCompany_Core(sheet) {
  */
 var DIRECT_MAP_COLS = { key: 9, fullName: 10, address: 11 }; // J, K, L (0-based)
 function getDirectMap_V20() {
-    var cacheKey = "direct_map_v41";
+    var cacheKey = "direct_map_v43";
     try {
         var cached = CacheService.getScriptCache().get(cacheKey);
         if (cached) return JSON.parse(cached);
@@ -737,8 +737,9 @@ function parseOcrToOrder_V2(preprocessedText, loginBranch) {
             result.address = directText;
             result.location = "[指送地]";
         } else {
-            // 情境 3: 認不出來 -> 把 OCR 讀到的原文留在備註，小姐一眼看得出是哪家、也方便把誤讀字加進運費管理表 J 欄
+            // 情境 3: 認不出來 -> 把 OCR 讀到的原文留在備註，並標記 unmatchedDirect 讓前端提示小姐一鍵建檔
             result.note = (result.note ? result.note + " " : "") + "[指送未辨識：" + (directText || winRaw.substr(0, 12)) + "]";
+            result.unmatchedDirect = directText || winRaw.substr(0, 12);
         }
     }
 
@@ -769,25 +770,322 @@ function parseOcrToOrder_V2(preprocessedText, loginBranch) {
  * 寫入與覆蓋邏輯 (情境 A / B)
  */
 /**
+ * V43.86: 呼叫 Gemini 2.5 Flash-Lite 視覺模型直接擷取結構化單據 JSON
+ * 改善 Vision+Regex 漏字、手寫備註辨識差、以及非產品欄位編號誤掃進品項明細的問題。
+ */
+function callGeminiOcr_V43(base64Data, loginBranch) {
+    if (typeof _requireCtx_ === 'function') _requireCtx_();
+    var apiKey = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
+    if (!apiKey) return null; // 無 Key 時交給上層自動退回 Vision
+
+    var prompt = [
+        '你是台灣磁磚物流銷貨單辨識專家。請仔細閱讀這張銷貨單／出貨單圖片（包含印刷字、手寫字、印章、備註、左下角公司代碼），只輸出一個合法 JSON 物件，不要加任何 markdown 標記或額外文字。',
+        '',
+        '欄位規格（找不到的欄位請填空字串 ""，數字填 0，items 填 []）：',
+        '{',
+        '  "branch": "分公司名稱（必須是 安帝嘉、高雅瓷、漢樺、喜悅納 之一）。判別優先順序：看單據最左下角兩個英文字母代碼 AA=安帝嘉、EE=高雅瓷、SS=喜悅納、WW=漢樺；若完全看不到再填：' + (loginBranch || '') + '",',
+        '  "branchCode": "單據左下角兩個英文字母代碼（如 AA、EE、SS、WW；沒有則空字串）",',
+        '  "orderId": "銷貨單號／出貨單號純數字（去除空白，例如 151201015）",',
+        '  "date": "送貨日期或單據日期，轉為西元 yyyy/MM/dd（民國年如 115/12/01 請加 1911 變 2026/12/01）",',
+        '  "customerName": "客戶名稱（公司行號或門市名稱，不要包含後面如 A140-0 的客戶代號）",',
+        '  "customerCode": "客戶名稱後面的客戶代號（例如 A140-0、A022-1；無則空字串）",',
+        '  "address": "完整送貨地址（含縣市、區、路街巷弄號樓；若有括號註記社區或貨運行可保留）",',
+        '  "location": "社區名稱、建案名、工地名、或貨運行/加工廠簡稱（沒有則空字串）",',
+        '  "contactName": "現場聯絡人／收貨人姓名（如 李師父、陳小姐、施威廷；不要填右上角公司業務員）",',
+        '  "phone": "聯絡電話或手機（例如 0933-131-963）",',
+        '  "weight": 總重量公斤數（純數字，無則 0）,',
+        '  "etaTime": "到貨時段或指定時間（如 上午、下午、下午三點前、10:30前、中午前；無則空字串）",',
+        '  "size": "磁磚尺寸（如 60x120、6.5x20；無則空字串）",',
+        '  "boxes": "全部品項的整箱數加總（例如 6箱 + 4箱 + 4箱 = 14箱，只算整箱、散片不算；填純數字或 XX箱，無則空字串）",',
+        '  "salesName": "單據右上角「業務」欄的人名（純姓名，去掉前面員工編號如 214 謝博皓 → 謝博皓）",',
+        '  "directTo": "若備註或地址有寫 指送／直送 某貨運行或加工廠，填該名稱；無則空字串",',
+        '  "note": "只擷取單據上半部表頭「備註：」欄位內容，以及單據空白處的手寫／大字印章註記（如 需封膠膜、代收、電梯、不可遲到、指送說明、樣品）。嚴禁把明細表格內的 S/N批號、實際尺寸(59.8x119.8)、箱片算式(20箱*2片+0片=40片)、或明細表格最右欄的品項備註(如 社子街8號-工、3F廁所牆) 寫進 note！",',
+        '  "items": [ { "code": "產品編號", "qty": 總片數純數字, "boxes": 該列整箱數純數字(如 6箱*2片+1片 填 6，散片不管，無則 0) } ]',
+        '}',
+        '',
+        '【極重要規則】',
+        '1. items 只能擷取「明細表格內」的產品代號／品號（例如 BE07201、RE612114、VP36050、PR61275-F）與該列對應的片數（qty）及整箱數（boxes）。嚴禁把表頭單號、統編、客戶代號、電話、S/N批號、頁次、或備註欄的數字放進 items！',
+        '2. 箱數計算：若有多個品項（例如項次1寫 6箱*2片+1片、項次2寫 4箱*7片+3片、項次3寫 4箱*2片+0片），每一列都要填該列整箱數 boxes（6、4、4），且頂層 boxes 必須填加總後的整箱數（例如 "14箱"），散片不計入箱數。',
+        '3. 罕見字特別注意：單據中常見客戶／加工廠／貨運名稱包含「鏷城實業有限公司」（「鏷」字常被誤看成 鎂/璞/撲/樸/僕，只要單據上出現 鎂城／璞城／撲城／樸城，一律輸出「鏷城」！）、「棨新加工」（「棨」字由戶+攵+木組成，常被誤看成 榮/啟/啓/棐/繁，只要單據上「指送」後面出現形似 榮新/啟新/啓新/棐新/繁新，一律輸出「棨新加工」！）、「仟聖加工」、「晨亦加工」、「金眾加工」、「美和欣倉庫」、「財利貨運」、「弘昇貨運」、「大順貨運」、「安帝嘉」、「喜悅納」、「高雅瓷」、「漢樺」。',
+        '4. 所有中文字（包含「磚」「棨」「仟」等筆畫多的字、社區名、手寫備註）請完整辨識不可漏字。'
+    ].join('\n');
+
+    var modelCandidates = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-flash'];
+    var usedModel = modelCandidates[0];
+    var response = null, code = 0, resText = "";
+    var payloadStr = JSON.stringify({
+        contents: [{
+            parts: [
+                { text: prompt },
+                { inline_data: { mime_type: "image/jpeg", data: base64Data } }
+            ]
+        }],
+        generationConfig: {
+            temperature: 0,
+            responseMimeType: "application/json"
+        }
+    });
+
+    for (var mi = 0; mi < modelCandidates.length; mi++) {
+        usedModel = modelCandidates[mi];
+        var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + usedModel + ':generateContent?key=' + encodeURIComponent(apiKey);
+        response = UrlFetchApp.fetch(url, {
+            method: "post",
+            contentType: "application/json",
+            payload: payloadStr,
+            muteHttpExceptions: true
+        });
+        code = response.getResponseCode();
+        resText = response.getContentText();
+        if (code >= 200 && code < 300) break;
+        if (code !== 404) break; // 非 404 錯誤不重試其他模型
+    }
+    if (code < 200 || code >= 300) {
+        throw new Error("Gemini API HTTP " + code + " (" + usedModel + "): " + resText.substr(0, 260));
+    }
+
+    var json = JSON.parse(resText);
+    var cand = json && json.candidates && json.candidates[0];
+    var text = cand && cand.content && cand.content.parts && cand.content.parts[0] && cand.content.parts[0].text;
+    if (!text) throw new Error("Gemini 未回傳有效文字");
+
+    text = String(text).replace(/^```json\s*/i, "").replace(/```\s*$/i, "").trim();
+    var g = JSON.parse(text);
+
+    // V43.90: 分公司判別強化 (AA/EE/SS/WW 浮水印優先 → 單據業務所屬分公司 → Gemini 判別 → loginBranch)
+    var branchCodeMap = { 'AA': '安帝嘉', 'EE': '高雅瓷', 'SS': '喜悅納', 'WW': '漢樺' };
+    var shortBranchMap = { '安帝嘉': '安', '高雅瓷': '高', '喜悅納': '喜', '漢樺': '漢' };
+    var bcRaw = String(g.branchCode || "").replace(/\s+/g, "").toUpperCase();
+    var resolvedBranch = branchCodeMap[bcRaw] || "";
+    var cleanSalesName = String(g.salesName || "").replace(/^\d+\s*/, "").trim();
+    if (!resolvedBranch && cleanSalesName && typeof _getBranchSalesMap_ === 'function') {
+        try {
+            var sMap = _getBranchSalesMap_();
+            var matchedBranches = [];
+            Object.keys(sMap).forEach(function (bk) {
+                if ((sMap[bk] || []).indexOf(cleanSalesName) !== -1) matchedBranches.push(bk);
+            });
+            if (matchedBranches.length === 1) resolvedBranch = matchedBranches[0];
+        } catch (be) { }
+    }
+    if (!resolvedBranch) resolvedBranch = String(g.branch || loginBranch || "漢樺").trim();
+
+    var rawOrderId = String(g.orderId || "").replace(/\s+/g, "").trim();
+    var shortBr = shortBranchMap[resolvedBranch] || (resolvedBranch ? resolvedBranch.charAt(0) : "");
+    if (rawOrderId && shortBr && !/-[安高喜漢]$/.test(rawOrderId)) {
+        rawOrderId = rawOrderId + "-" + shortBr;
+    }
+
+    // 罕見字自動校正：「棨新」與「鏷城」（常被誤認成 鎂城/璞城/撲城/樸城）
+    var fixRareChars_ = function (s) {
+        return String(s || "")
+            .replace(/[榮啟啓棐繁柴]新/g, "棨新")
+            .replace(/[鎂璞撲樸僕]城/g, "鏷城");
+    };
+
+    // 整理並接軌既有業務規則 (品項縮圖/標準尺寸、總箱數加總、指送貨運行對照表、封膠膜推斷)
+    var result = {
+        branch: resolvedBranch,
+        orderId: rawOrderId,
+        date: String(g.date || "").trim(),
+        customerName: fixRareChars_(String(g.customerName || "").replace(/\s+[A-Z]{1,3}\d{2,5}(?:-\d+)?\s*$/i, "")).trim(),
+        customerCode: String(g.customerCode || "").trim().toUpperCase(),
+        address: fixRareChars_(g.address).trim(),
+        location: fixRareChars_(g.location).trim(),
+        contactName: String(g.contactName || "").trim(),
+        phone: String(g.phone || "").trim(),
+        weight: parseFloat(g.weight) || 0,
+        etaTime: String(g.etaTime || "").trim(),
+        size: String(g.size || "").trim(),
+        boxes: String(g.boxes || "").trim(),
+        salesName: cleanSalesName,
+        note: fixRareChars_(g.note).trim(),
+        items: [],
+        isValid: true,
+        ocrEngine: usedModel
+    };
+
+    // 正規化日期 (若仍是民國年如 115/12/01 → 2026/12/01)
+    if (result.date) {
+        var dp = result.date.split(/[\/\-]/);
+        if (dp.length === 3 && parseInt(dp[0], 10) < 200) {
+            result.date = (parseInt(dp[0], 10) + 1911) + "/" + dp[1].padStart(2, "0") + "/" + dp[2].padStart(2, "0");
+        }
+    }
+
+    // 品項對照編號價目表 (lookupProductMasterData_V11)：補上產品圖與標準尺寸，同時加總各品項整箱數 (散片不管)
+    var productMap = {};
+    try { if (typeof lookupProductMasterData_V11 === 'function') productMap = lookupProductMasterData_V11() || {}; } catch (pe) { }
+    var rawItems = Array.isArray(g.items) ? g.items : [];
+    var orderIdClean = result.orderId.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    var totalItemBoxes = 0;
+    rawItems.forEach(function (it) {
+        var c = String((it && it.code) || "").trim().toUpperCase().replace(/\s+/g, "");
+        if (!c || c.length < 3) return;
+        // 防呆：過濾與銷貨單號相同、或純 8 位以上數字(統編/單號/電話)
+        if (orderIdClean && c.replace(/[^A-Z0-9]/g, "") === orderIdClean) return;
+        if (/^\d{8,}$/.test(c)) return;
+        var q = parseInt((it && it.qty), 10) || 0;
+        var bx = parseInt((it && it.boxes), 10) || 0;
+        if (bx > 0) totalItemBoxes += bx;
+        var cleanC = typeof normalizeProductCode_V11 === 'function' ? normalizeProductCode_V11(c) : c.replace(/\s+/g, "");
+        var pInfo = productMap[cleanC] || productMap[c] || productMap[c.replace(/[^A-Z0-9]/g, "")] || null;
+        result.items.push({
+            code: c,
+            qty: q,
+            boxes: bx,
+            name: pInfo ? (pInfo.name || "") : "",
+            img: pInfo ? (pInfo.img || "") : "",
+            size: pInfo ? (pInfo.size || "") : ""
+        });
+    });
+
+    // V43.90: 總箱數統計 (優先用各品項整箱數加總，散片不計；統一格式化為「XX箱」)
+    if (totalItemBoxes > 0) {
+        result.boxes = totalItemBoxes + "箱";
+    } else if (result.boxes) {
+        var bm = result.boxes.match(/(\d+)/);
+        if (bm && parseInt(bm[1], 10) > 0) result.boxes = parseInt(bm[1], 10) + "箱";
+    }
+
+    // V43.93: 尺寸一律改用產品編號從《編號價目表》撈取標準尺寸（不用單據上的實際毫米尺寸如 59.8x119.8x0.91）
+    var stdSizes = [];
+    result.items.forEach(function (it) {
+        var s = String(it.size || "").trim();
+        if (s && stdSizes.indexOf(s) === -1) stdSizes.push(s);
+    });
+    result.size = stdSizes.join(",");
+
+    // V43.92/V43.93: 清理備註中的重複重量與不該出現的 S/N批號／箱片換算雜訊
+    if (result.note) {
+        result.note = result.note
+            .replace(/S\/N\s*批號[^\n\r]*/gi, "")
+            .replace(/\d+\s*箱\s*\*\s*\d+\s*片(?:\s*\+\s*\d+\s*片)?\s*=\s*\d+\s*片/g, "")
+            .trim();
+    }
+    if (result.weight > 0 && result.note) {
+        result.note = result.note
+            .replace(/(?:約\s*)?\d+(?:\.\d+)?\s*(?:公斤|KG|kg)\s*[\/／,，、]?\s*/gi, "")
+            .replace(/^[\/／,，、\s]+/, "")
+            .replace(/[\/／,，、\s]+$/, "")
+            .replace(/[\/／]{2,}/g, "/")
+            .trim();
+    }
+
+    // 指送 / 貨運行對照表自動套用 (含「棨新」等罕見字校正與 2 字近似比對)
+    var directMap = [];
+    try { directMap = getDirectMap_V20() || []; } catch (de) { }
+    var directProbe = fixRareChars_(g.directTo).trim();
+    if (!directProbe && (result.note || "").search(/指\s*送|直\s*送/) !== -1) {
+        var dm = result.note.match(/(?:指\s*送|直\s*送)\s*[:：\s]*([^\s,，、\/]+)/);
+        if (dm) directProbe = fixRareChars_(dm[1]);
+    }
+    var foundDirect = null;
+    if (directProbe && directMap.length) {
+        var probeUp = directProbe.replace(/\s+/g, "").toUpperCase();
+        var keyList = [];
+        directMap.forEach(function (m) {
+            m.key.split(/[,，、]/).forEach(function (k) {
+                k = String(k).trim().toUpperCase();
+                if (k) keyList.push({ k: k, m: m });
+            });
+        });
+        keyList.sort(function (a, b) { return b.k.length - a.k.length; });
+        for (var ki = 0; ki < keyList.length; ki++) {
+            if (probeUp.indexOf(keyList[ki].k) !== -1 || keyList[ki].k.indexOf(probeUp) !== -1) {
+                foundDirect = keyList[ki].m;
+                break;
+            }
+        }
+        // Step A2: 2 字簡稱若只差一字（冷僻字誤讀）且唯一命中，自動對上
+        if (!foundDirect && probeUp.length >= 2 && probeUp.length <= 6) {
+            var cands = [];
+            keyList.forEach(function (e) {
+                if (e.k.length !== 2) return;
+                for (var pi = 0; pi + 2 <= probeUp.length; pi++) {
+                    var w = probeUp.substr(pi, 2);
+                    if (w !== e.k && (w[0] === e.k[0] || w[1] === e.k[1])) { cands.push(e.m); return; }
+                }
+            });
+            var uniq = cands.filter(function (m, idx2, arr) { return arr.indexOf(m) === idx2; });
+            if (uniq.length === 1) foundDirect = uniq[0];
+        }
+        if (foundDirect) {
+            // V43.92: 指送已確定時，直接把原文中的「指送:XXX」替換成單一「[指送：全名]」，不重複出現兩個指送
+            var tag = "[指送：" + foundDirect.fullName + "]";
+            var cleanedNote = String(result.note || "")
+                .replace(/\[指送[：:][^\]]*\]/g, "")
+                .replace(/(?:指\s*送|直\s*送)\s*[:：\s]*[^\s,，、\/\n\r]+/g, "")
+                .replace(/[\/／,，、\s]+$/g, "")
+                .replace(/^[\/／,，、\s]+/g, "")
+                .replace(/\n{2,}/g, "\n")
+                .trim();
+            result.note = cleanedNote ? (cleanedNote + " " + tag) : tag;
+            result.address = foundDirect.address;
+            result.location = foundDirect.fullName;
+        } else {
+            var looksLikeDirectAddr = /[\u4e00-\u9fff]+(?:縣|市|區|里|鄰|路|街|巷|弄|號|樓)/.test(directProbe);
+            if (!looksLikeDirectAddr && directProbe.length >= 2) {
+                result.unmatchedDirect = directProbe;
+            }
+        }
+    }
+
+    result.suggestCarrier = !!foundDirect || (!!result.address && directMap.some(function (m) {
+        return result.address.indexOf(m.fullName) !== -1 || m.address === result.address;
+    }));
+    result.uniqueKey = (result.branch && result.orderId) ? (result.branch + "-" + result.orderId) : "";
+    result.wrapSeal = inferWrapSealFromOcr_V11(result, (result.note || "") + " " + (result.address || ""));
+    return { data: result, rawText: text };
+}
+
+/**
  * 前端呼叫入口：處理圖片辨識並回傳解析結果
+ * V43.86: 優先使用 Gemini 2.5 Flash-Lite，失敗或未設 Key 時自動退回 Google Cloud Vision。
  */
 function processVisionOcr_Backend(base64Image, loginBranch, token) {
-    _requireAdmin_(token); // V41: Vision API 按次計費，只允許已登入的管理端呼叫
+    _requireAdmin_(token); // V41: API 按次計費，只允許已登入的管理端呼叫
+    var salesMap = {};
+    try { if (typeof _getBranchSalesMap_ === 'function') salesMap = _getBranchSalesMap_(); } catch (smErr) { }
     try {
-        // 1. 呼叫 Google Vision API 取得純文字
-        var rawText = callVisionAI(base64Image);
-        if (!rawText) return { success: false, error: "無法從圖片中辨識出文字" };
+        var parsed = null;
+        var rawText = "";
+        var geminiFallbackReason = "";
 
-        // 2. 預處理文字
-        var cleanText = preprocessOcrText(rawText);
+        // 1. 優先嘗試 Gemini 2.5 Flash-Lite
+        var hasGemKey = !!PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
+        if (!hasGemKey) {
+            geminiFallbackReason = "GAS 指令碼屬性尚未設定 GEMINI_API_KEY";
+        } else {
+            try {
+                var gemRes = callGeminiOcr_V43(base64Image, loginBranch);
+                if (gemRes && gemRes.data) {
+                    parsed = gemRes.data;
+                    rawText = gemRes.rawText || "";
+                } else {
+                    geminiFallbackReason = "Gemini 回傳空值";
+                }
+            } catch (gemErr) {
+                geminiFallbackReason = gemErr.message || "Gemini 呼叫失敗";
+                console.warn("Gemini 2.5 Flash-Lite 失敗，自動退回 Vision OCR: " + geminiFallbackReason);
+            }
+        }
 
-        // 3. 規則引擎解析
-        var parsed = parseOcrToOrder_V2(cleanText, loginBranch);
+        // 2. Fallback: Google Cloud Vision API + 規則引擎
+        if (!parsed) {
+            rawText = callVisionAI(base64Image);
+            if (!rawText) return { success: false, error: "無法從圖片中辨識出文字" };
+            var cleanText = preprocessOcrText(rawText);
+            parsed = parseOcrToOrder_V2(cleanText, loginBranch);
+            parsed.ocrEngine = "vision-fallback";
+            parsed.ocrFallbackReason = geminiFallbackReason;
+        }
+
         // V43.49: 單據上的業務名要對到「該分公司白名單身分類型=業務」才帶入指派；小姐(行政)或對不到的一律不帶
         try { parsed.assignedSales = _matchSalesName_(parsed.salesName, parsed.branch || loginBranch); } catch (se) { parsed.assignedSales = ""; }
 
-        // 4. 回傳給前端展示與確認 (不在此處直接寫入)
-        return { success: true, data: parsed, rawText: rawText };
+        // 4. 回傳給前端展示與確認 (順帶最新 branchSalesMap，確保下拉選單永遠有業務可選)
+        return { success: true, data: parsed, rawText: rawText, branchSalesMap: salesMap };
     } catch (e) {
         return { success: false, error: "辨識過程出錯：" + e.message };
     }
@@ -855,6 +1153,9 @@ function upsertOrderFromOcr_V2_impl_(parsedData, token) {
         }
         delete parsedData.thumbnailB64;
     };
+    // V43.81: 將耗時的「縮圖上傳 Drive」、「偏遠判定」、「貨運行判定」、「地理編碼」全部移到 ScriptLock 之前，
+    // 讓握鎖時間由 8~15 秒驟降至 < 0.8 秒，徹底消除多人同時建單／排車／驗貨時的「單據寫入鎖定」逾時！
+    uploadThumbIfNeeded();
     var lat = "", lng = "";
     if (parsedData.address) {
         try {
@@ -862,29 +1163,37 @@ function upsertOrderFromOcr_V2_impl_(parsedData, token) {
             if (geo) { lat = geo.geometry.location.lat; lng = geo.geometry.location.lng; }
         } catch (e) { }
     }
+    var remoteInfo = { isRemote: "否" };
+    if (parsedData.address && typeof FreightEngine !== 'undefined' && FreightEngine.getRemoteInfo) {
+        try { remoteInfo = FreightEngine.getRemoteInfo(parsedData.address); } catch (e) { }
+    }
+    var preAutoCarrier = !parsedData.carrierFlag && _isCarrierAddress_(parsedData.address);
 
     var lock = LockService.getScriptLock();
     try {
-        if (!lock.tryLock(30000)) return { success: false, error: "系統忙碌中 (單據寫入鎖定)，請稍後再試。" };
+        if (!lock.tryLock(45000)) return { success: false, error: "系統忙碌中 (單據寫入鎖定)，請稍後再試。" };
 
         var ss = typeof getSS_V11 === 'function' ? getSS_V11() : SpreadsheetApp.openById(V11_PROD_CONFIG.SS_ID);
         
-        // V12 路由優化：根據是否勾選業務配送，決定寫入的目標表單
-        var targetSheetName = parsedData.isSalesDelivery ? "業務配送清單" : V11_PROD_CONFIG.SHEET_TASKS;
+        // V12 / V43.83 路由優化：勾選業務配送或指派特定業務 → 寫入「業務配送清單」，不進入排車系統
+        var assignedSales = String(parsedData.assignedSales || "").trim();
+        var isSalesRoute = !!parsedData.isSalesDelivery || !!assignedSales;
+        var targetSheetName = isSalesRoute ? "業務配送清單" : V11_PROD_CONFIG.SHEET_TASKS;
         var sheet;
         
-        if (parsedData.isSalesDelivery) {
+        if (isSalesRoute) {
             sheet = ensureSalesDeliverySheet_Core(ss); // 自動確保業務表單存在且有標頭
         } else {
             sheet = ss.getSheetByName(V11_PROD_CONFIG.SHEET_TASKS);
         }
 
-        if (typeof ensureHeaders_V11 === 'function') {
-            ensureHeaders_V11(sheet);
-        }
-        
         var data = sheet.getDataRange().getValues();
         var headers = data[0].map(function (h) { return String(h).trim(); });
+        if ((headers.indexOf("單號") === -1 || headers.indexOf("貨運行標示") === -1) && typeof ensureHeaders_V11 === 'function') {
+            ensureHeaders_V11(sheet);
+            data = sheet.getDataRange().getValues();
+            headers = data[0].map(function (h) { return String(h).trim(); });
+        }
 
         // Ensure 品項1編號 ... 品項10數量 columns exist in SHEET_TASKS
         var maxItemsSupported = 10;
@@ -915,6 +1224,7 @@ function upsertOrderFromOcr_V2_impl_(parsedData, token) {
             note: headers.indexOf("備註"),
             wrapSeal: typeof findHIdx_Core === 'function' ? findHIdx_Core(headers, ["封膠膜", "膠膜", "封膜"]) : headers.indexOf("封膠膜"),
             vehicle: headers.indexOf("車牌"),
+            driver: typeof findHIdx_Core === 'function' ? findHIdx_Core(headers, ["派遣司機", "司機"]) : headers.indexOf("派遣司機"),
             status: headers.indexOf("狀態"),
             seq: headers.indexOf("順序"),
             lat: headers.indexOf("緯度"),
@@ -927,11 +1237,7 @@ function upsertOrderFromOcr_V2_impl_(parsedData, token) {
             carrierDiscount: headers.indexOf("貨運行折扣")
         };
 
-        // V39.23: 掃描地址時就判定偏遠地區(FreightEngine 只需要地址，不用等重量/結案才算)
-        var remoteInfo = { isRemote: "否" };
-        if (parsedData.address && typeof FreightEngine !== 'undefined' && FreightEngine.getRemoteInfo) {
-            try { remoteInfo = FreightEngine.getRemoteInfo(parsedData.address); } catch (e) { }
-        }
+        // (remoteInfo 已於鎖外算好)
 
         for (var n = 1; n <= maxItemsSupported; n++) {
             idx["itemCode" + n] = headers.indexOf("品項" + n + "編號");
@@ -987,6 +1293,10 @@ function upsertOrderFromOcr_V2_impl_(parsedData, token) {
                 setCell(idx.carrierFlag, parsedData.carrierFlag || (autoCarrierU ? "貨運行集貨" : "")); // V39.23
                 setCell(idx.carrierDiscount, parsedData.carrierFlag ? (parsedData.carrierDiscount || 1) : (autoCarrierU ? 0.5 : 1)); // V39.23
                 if (lat && lng) { setCell(idx.lat, lat); setCell(idx.lng, lng); }
+                if (assignedSales) {
+                    setCell(idx.driver, assignedSales);
+                    setCell(idx.status, "配送中");
+                }
 
                 // 寫入品項明細到主表欄位
                 if (parsedData.items && parsedData.items.length > 0) {
@@ -997,8 +1307,11 @@ function upsertOrderFromOcr_V2_impl_(parsedData, token) {
                     }
                 }
                 sheet.getRange(targetRow, 1, 1, rowVals.length).setValues([rowVals]);
+                if (isSalesRoute) {
+                    sortSalesSheetByCompany_Core(sheet);
+                }
 
-                return { success: true, message: "已更新現有待指派單據與明細：" + parsedData.uniqueKey, data: parsedData };
+                return { success: true, message: (assignedSales ? "已派給業務 [" + assignedSales + "]：" : "已更新現有待指派單據與明細：") + parsedData.uniqueKey, data: parsedData };
             } else {
                 return { success: false, error: "單據 [" + parsedData.uniqueKey + "] 已處於「" + currentStatus + "」狀態，禁止覆蓋更新。" };
             }
@@ -1020,13 +1333,14 @@ function upsertOrderFromOcr_V2_impl_(parsedData, token) {
             if (idx.eta !== -1) newRow[idx.eta] = parsedData.etaTime;
             if (idx.specifiedArrive !== -1) newRow[idx.specifiedArrive] = parsedData.specifiedArrive || ""; // V40
             if (idx.isRemote !== -1) newRow[idx.isRemote] = remoteInfo.isRemote; // V39.23
-            var autoCarrierN = !parsedData.carrierFlag && _isCarrierAddress_(parsedData.address); // V41.50
+            var autoCarrierN = preAutoCarrier; // V43.81: 已於鎖外判定
             if (idx.carrierFlag !== -1) newRow[idx.carrierFlag] = parsedData.carrierFlag || (autoCarrierN ? "貨運行集貨" : ""); // V39.23
             if (idx.carrierDiscount !== -1) newRow[idx.carrierDiscount] = parsedData.carrierFlag ? (parsedData.carrierDiscount || 1) : (autoCarrierN ? 0.5 : 1); // V39.23
             if (idx.note !== -1) newRow[idx.note] = parsedData.note;
             if (idx.wrapSeal !== -1) newRow[idx.wrapSeal] = (typeof normalizeWrapSeal_Core === 'function' ? normalizeWrapSeal_Core(parsedData.wrapSeal) : (String(parsedData.wrapSeal || "").indexOf("封") !== -1 ? "封" : ""));
-            if (idx.status !== -1) newRow[idx.status] = "待指派";
+            if (idx.status !== -1) newRow[idx.status] = assignedSales ? "配送中" : "待指派";
             if (idx.vehicle !== -1) newRow[idx.vehicle] = "";
+            if (idx.driver !== -1 && assignedSales) newRow[idx.driver] = assignedSales;
             if (idx.seq !== -1) newRow[idx.seq] = "";
             if (idx.lat !== -1) newRow[idx.lat] = lat;
             if (idx.lng !== -1) newRow[idx.lng] = lng;
@@ -1046,11 +1360,11 @@ function upsertOrderFromOcr_V2_impl_(parsedData, token) {
             sheet.appendRow(newRow);
             
             // V12: 若寫入業務表，執行自動排序
-            if (parsedData.isSalesDelivery) {
+            if (isSalesRoute) {
                 sortSalesSheetByCompany_Core(sheet);
             }
             
-            return { success: true, message: "已成功新增至 [" + targetSheetName + "]：" + parsedData.uniqueKey, data: parsedData };
+            return { success: true, message: (assignedSales ? "已派給業務 [" + assignedSales + "]（" + targetSheetName + "）：" : "已成功新增至 [" + targetSheetName + "]：") + parsedData.uniqueKey, data: parsedData };
         }
     } catch (e) {
         return { success: false, error: "upsertOrder 執行錯誤: " + e.message };

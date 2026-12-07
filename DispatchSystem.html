@@ -369,14 +369,14 @@
             </div>
             
             <div style="background:rgba(168, 85, 247, 0.1); border:1px dashed #a855f7; border-radius:8px; padding:10px;">
-                <label style="color:#a855f7; font-size:11px; font-weight:900;">LINE 通知預覽：</label>
+                <label style="color:#a855f7; font-size:11px; font-weight:900;">通知預覽（Telegram 馬上發給各分公司；LINE 併入彙整，滿 10 筆或第一筆起 30 分鐘發一則）：</label>
                 <div id="linePreviewText" style="color:#cbd5e1; font-size:12px; white-space:pre-wrap; margin-top:5px; font-family:monospace; max-height:100px; overflow-y:auto;" class="custom-scroll"></div>
             </div>
 
             <div style="display:flex; gap:12px;">
                 <button id="execReturnBtn" onclick="executeBatchReturn()" style="flex:1.5; background:#a855f7; color:#fff; padding:12px; border:none; border-radius:10px; font-weight:900; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; transition: transform 0.1s, background 0.2s;" onmousedown="this.style.transform='scale(0.95)'; this.style.background='#9333ea'" onmouseup="this.style.transform='scale(1)'; this.style.background='#a855f7'">
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
-                    確認退回並發送 LINE
+                    確認退回
                 </button>
                 <button onclick="closeReturnModal()" style="flex:1; background:#475569; color:#fff; padding:12px; border:none; border-radius:10px; font-weight:900; cursor:pointer;">取消</button>
             </div>
@@ -942,7 +942,13 @@
     function renderDispatchSections_V7(tasks) {
         const c = document.getElementById('unifiedTaskList');
         const m = document.getElementById('sortMode').value;
-        const norm = a => scrubAddress(a).replace(/\s/g, '').replace(/[０-９]/g, x => String.fromCharCode(x.charCodeAt(0) - 0xFEE0));
+        // V43.86: 同地址正規化 —— 移除全形/半形括號註記（例如「（帝寶）」「(社區)」）、統一「臺→台」與全形數字、去空白與號後樓層
+        const stripParenBase = a => {
+            if (!a) return '';
+            const noParen = String(a).replace(/[（(][^）)]*[）)]/g, '').replace(/臺/g, '台').trim();
+            return scrubAddress(noParen).replace(/\s/g, '').replace(/[０-９]/g, x => String.fromCharCode(x.charCodeAt(0) - 0xFEE0));
+        };
+        const norm = a => stripParenBase(a);
         
         // 1. 排序
         tasks.sort((a, b) => {
@@ -980,17 +986,17 @@
         let i = 0;
         while (i < tasks.length) {
             const t = tasks[i];
-            // V15.5: 智慧同址辨識核心
+            // V15.5 / V43.86: 智慧同址辨識核心（忽略後方全形/半形括號社區註記，使「八德路100號（帝寶）」與「八德路100號」視為同一地址）
             const getSmartKeys = a => {
                 if(!a) return [];
-                let s = scrubAddress(a).replace(/\s/g, '').replace(/[０-９]/g, x => String.fromCharCode(x.charCodeAt(0) - 0xFEE0));
-                let ks = [s];
-                let m = a.match(/\(([^)]+)\)/);
+                let s = stripParenBase(a);
+                let ks = s ? [s] : [];
+                let m = String(a).match(/[（(]([^）)]+)[）)]/);
                 if(m) {
                     let al = m[1].replace(/\s/g, '').replace(/(貨運|有限公司|公司|設計|建材|磁磚|工程|工作室)/g, '');
                     if(al.length >= 2) ks.push(al);
                 }
-                if(s.length < 10) {
+                if(s && s.length < 10) {
                     let sh = s.replace(/(貨運|有限公司|公司|設計|建材|磁磚|工程|工作室)/g, '');
                     if(sh.length >= 2) ks.push(sh);
                 }
@@ -2534,55 +2540,42 @@
         document.getElementById('returnConfirmModal').style.display = 'none';
     }
 
+    // V44.0: 退單通知改「彙整發送」（伺服器 ReturnNotice.js）：滿 10 筆或第一筆起 30 分鐘合併成一則
+    function _rnShortAddr(a) {
+        const clean = String(a || "").replace(/^(台北市|臺北市|新北市|桃園市|基隆市|[\u4e00-\u9fff]{2,3}[縣市])/g, '');
+        const m = clean.match(/([\u4e00-\u9fff]{2}區)([\u4e00-\u9fff0-9a-zA-Z]+[路街])/);
+        return m ? (m[1] + m[2]) : scrubAddress(clean);
+    }
+
     function updateLinePreview() {
         const tasks = Array.from(pendingReturnSet).map(id => dispatchAllTasks.find(t => t.id === id)).filter(Boolean);
         if(tasks.length === 0) return;
+        const drvName = document.getElementById('returnDriverSelect')?.value || '';
 
-        // V11.23: 日期去掉年份
-        const d = new Date();
-        const dateStr = `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
-        let msg = ` ${dateStr} 退回清單 \n\n`;
-        
         const byBranch = {};
         tasks.forEach(t => {
             const b = t.branch || '其它';
             if(!byBranch[b]) byBranch[b] = [];
-            
             const sel = document.querySelector(`.item-reason-select[data-id="${t.id}"]`);
             const other = document.querySelector(`.item-other-input[data-id="${t.id}"]`);
-            const reason = (sel && sel.value === '其它') ? (other ? other.value : '其它') : (sel ? sel.value : '路線不順');
-            
-            t._tempReason = reason;
+            t._tempReason = (sel && sel.value === '其它') ? (other ? other.value : '其它') : (sel ? sel.value : '路線不順');
             byBranch[b].push(t);
         });
 
-        const colors = ["", "", "", "", "", "", ""];
-        const lines = [];
-        
+        const blocks = [];
         for(let b in byBranch) {
-            lines.push(` 退回${b} `);
+            const lines = [`【${b}】${byBranch[b].length} 筆`];
             byBranch[b].forEach((t, idx) => {
-                const color = colors[idx % colors.length];
-                
-                // V11.24: 地址過濾更乾淨 (先去掉縣市)
-                const cleanAddr = (t.address || "").replace(/^(台北市|臺北市|新北市|桃園市|基隆市|[\u4e00-\u9fff]{2,3}[縣市])/g, '');
-                const addrMatch = cleanAddr.match(/([\u4e00-\u9fff]{2}區)([\u4e00-\u9fff0-9a-zA-Z]+[路街])/);
-                const displayAddr = addrMatch ? (addrMatch[1] + addrMatch[2]) : scrubAddress(cleanAddr);
-
-                lines.push(`${color} ${t.customer}`);
-                lines.push(`${color} ${t.id}`);
-                lines.push(`${color} ${displayAddr}`);
-                const drvName = document.getElementById('returnDriverSelect')?.value || '';
-                lines.push(`${color} 原因：${t._tempReason}` + (drvName ? ` (由${drvName}載回)` : ''));
-                if(t.thumbnail) {
-                    lines.push(`${color} ${t.thumbnail}`); // V11.24: 直接秀網址
-                }
-                if(idx < byBranch[b].length - 1) lines.push("");
+                const addr = _rnShortAddr(t.address);
+                lines.push(`${idx + 1}. ${t.customer || '（未填客戶）'}${addr ? '｜' + addr : ''}`);
+                lines.push(`   單號 ${t.id}`);
+                lines.push(`   原因：${t._tempReason || '未填原因'}` + (drvName ? `（${drvName}載回）` : ''));
+                if(t.thumbnail) lines.push(`   ${t.thumbnail}`);
+                if(idx < byBranch[b].length - 1) lines.push('');
             });
-            lines.push("➖➖➖➖➖");
+            blocks.push(lines.join('\n'));
         }
-        
-        document.getElementById('linePreviewText').innerText = msg + lines.join('\n');
+        document.getElementById('linePreviewText').innerText = blocks.join('\n\n');
     }
 
     function executeBatchReturn() {
@@ -2598,30 +2591,80 @@
             return { id: t.id, reason: reason, assignedDriver: drvName };
         });
 
-        const msg = document.getElementById('linePreviewText').innerText;
         const btn = document.getElementById('execReturnBtn');
-        const originalText = btn.innerText;
+        const originalHTML = btn.innerHTML;
         btn.disabled = true;
         btn.innerText = " 處理中，請稍候...";
         btn.style.background = "#6b7280";
 
-        google.script.run.withSuccessHandler(res => {
+        const restore = () => {
             btn.disabled = false;
-            btn.innerText = originalText;
+            btn.innerHTML = originalHTML;
             btn.style.background = "#a855f7";
+        };
+        google.script.run.withFailureHandler(err => {
+            restore();
+            showToast(" 錯誤: " + (err && err.message ? err.message : err));
+        }).withSuccessHandler(res => {
+            restore();
             if(res.success) {
-                // V11.26: 停止縮網址，直接發送
-                google.script.run.pushLineMessage_V11(msg, ATOKEN());
+                // 通知由伺服器彙整發送，這裡不再直接推 LINE
+                const n = res.notice || {};
+                const tg = n.telegram || {};
+                let tgTip = '';
+                if (tg.sent && tg.sent.length) tgTip += `Telegram 已通知 ${tg.sent.join('、')}`;
+                if (tg.failed && tg.failed.length) tgTip += `${tgTip ? '，' : ''}Telegram 發送失敗：${tg.failed.join('、')}`;
+                let lineTip;
+                if (n.error) lineTip = `通知排入失敗：${n.error}`;
+                else if (n.sent && n.result && !n.result.ok) lineTip = `LINE 彙整沒送出：${n.result.error || '原因不明'}`;
+                else if (n.sent) lineTip = `LINE 彙整已發出（${n.count} 筆）`;
+                else lineTip = `LINE 彙整目前 ${n.count} 筆，最晚 ${n.sendAt} 發出`;
+                const tip = ` 已退回。${tgTip ? tgTip + '；' : ''}${lineTip}`;
                 pendingReturnSet.clear();
                 dispatchSelectedIds.clear();
                 closeReturnModal();
-                openDispatchModal_V3(); 
-                showToast(" 已完成退回並發送 LINE");
+                openDispatchModal_V3();
+                showToast(tip);
             } else {
                 showToast(" 錯誤: " + res.error);
             }
         }).adminBatchReturnTasks_V11(updates, ATOKEN());
     }
+</script>
+<script>
+    /* V44.23: 排車系統操作行為與耗時收集器 (60 秒批次上報) */
+    (function initDispatchTelemetry() {
+        let activeSec = 0, lastAct = Date.now();
+        const clicks = {};
+        const views = {};
+        function mark() { lastAct = Date.now(); }
+        ['pointerdown', 'keydown', 'wheel'].forEach(ev => window.addEventListener(ev, mark, { passive: true }));
+        setInterval(() => {
+            if (document.hidden || Date.now() - lastAct > 120000) return;
+            activeSec += 5;
+            views['排車作業'] = (views['排車作業'] || 0) + 5;
+        }, 5000);
+        document.addEventListener('click', e => {
+            const btn = e.target.closest('button');
+            if (!btn) return;
+            const t = (btn.innerText || btn.title || '').trim().replace(/\s+/g, '').slice(0, 12);
+            if (t) { clicks[t] = (clicks[t] || 0) + 1; lastAct = Date.now(); }
+        }, true);
+        function flush() {
+            if (typeof google === 'undefined' || !google.script || !google.script.run) return;
+            const tk = (typeof ATOKEN === 'function') ? ATOKEN() : '';
+            if (!tk || (activeSec <= 0 && !Object.keys(clicks).length)) return;
+            const me = window.__ME__ || {};
+            const payload = { app: '排車系統', user: me.name || '', branch: me.branch || '', activeSec: activeSec, views: Object.assign({}, views), clicks: Object.assign({}, clicks), timings: [] };
+            activeSec = 0;
+            Object.keys(views).forEach(k => delete views[k]);
+            Object.keys(clicks).forEach(k => delete clicks[k]);
+            try { google.script.run.recordUiTelemetry_V44(payload, tk); } catch (e) { }
+        }
+        setInterval(flush, 60000);
+        document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+        window.addEventListener('pagehide', flush);
+    })();
 </script>
 </body>
 </html>

@@ -24,6 +24,23 @@
     <div class="card" id="card"></div>
     <?!= include('GoogleLogin'); ?>
     <script>
+        /* V44.24: 防點擊劫持 (僅允許 bigt.cc 與 Google Apps Script 內嵌) */
+        (function guardFrameOrigin() {
+            try {
+                if (window.self === window.top) return;
+                var ao = window.location.ancestorOrigins;
+                if (ao && ao.length) {
+                    var ok = Array.prototype.every.call(ao, function (o) {
+                        var h = String(o || '').replace(/^https?:/, '').replace(/^\/+/, '').toLowerCase();
+                        return h === 'bigt.cc' || h === 'www.bigt.cc' || h === 'script.google.com' || h.endsWith('.googleusercontent.com');
+                    });
+                    if (!ok) {
+                        document.body.innerHTML = '<div style="padding:32px;color:#fca5a5;text-align:center;font-weight:800;">安全阻擋：不允許從未授權網域內嵌此頁面<\/div>';
+                        throw new Error('Blocked untrusted frame ancestor');
+                    }
+                }
+            } catch (e) { if (String(e && e.message).indexOf('Blocked') !== -1) throw e; }
+        })();
         var INFO = <?!= JSON.stringify(userInfo || {}) ?>;
         function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
         function render() {

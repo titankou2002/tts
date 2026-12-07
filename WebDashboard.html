@@ -374,6 +374,7 @@
         <button id="tab-itinerary" class="tab-btn" onclick="switchTab('itinerary', this)">司機行程記錄</button>
         <button id="tab-freight" class="tab-btn" onclick="switchTab('freight', this)">運費統計</button>
         <button id="tab-simulator" class="tab-btn" onclick="switchTab('simulator', this)"><i class="fas fa-calculator" style="margin-right:5px;"></i>成本與利潤試算</button>
+        <button id="tab-telemetry" class="tab-btn" onclick="switchTab('telemetry', this)"><i class="fas fa-chart-bar" style="margin-right:5px;"></i>操作與使用分析</button>
     </div>
 
     <div class="content-container">
@@ -859,6 +860,88 @@
                 </div>
             </div>
         </div>
+
+        <!-- ===== V44.23: 全系統操作與使用分析 (戰情室 / 排車 / 司機App / 倉庫) ===== -->
+        <div id="telemetry" class="tab-pane">
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+                <div class="section-title" style="margin:0;"><i class="fas fa-user-clock"></i> 全系統操作紀錄、花費時間與常用功能分析</div>
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                    <button class="btn-branch" data-teldays="1" onclick="loadTelemetryDashboard(1)">今日</button>
+                    <button class="btn-branch active" data-teldays="7" onclick="loadTelemetryDashboard(7)">近 7 天</button>
+                    <button class="btn-branch" data-teldays="30" onclick="loadTelemetryDashboard(30)">近 30 天</button>
+                    <button class="btn-refresh" style="padding:6px 12px; font-size:12px;" onclick="loadTelemetryDashboard()"><i class="fas fa-sync-alt"></i> 重新整理</button>
+                </div>
+            </div>
+
+            <div class="stats-grid" id="telKpiCards" style="grid-template-columns: repeat(4, 1fr); margin-bottom:16px;">
+                <div class="stat-card"><div class="stat-label">總活躍操作時間</div><div class="stat-value" id="telKpiTime">--</div></div>
+                <div class="stat-card"><div class="stat-label">活躍人員數</div><div class="stat-value" id="telKpiUsers">--</div></div>
+                <div class="stat-card"><div class="stat-label">記錄操作點擊數</div><div class="stat-value" id="telKpiClicks">--</div></div>
+                <div class="stat-card"><div class="stat-label">本月稽核操作筆數</div><div class="stat-value" id="telKpiAudit">--</div></div>
+            </div>
+
+            <div style="display:grid; grid-template-columns: 1.35fr 1fr; gap:14px; margin-bottom:16px;">
+                <div class="results-table-container" style="margin:0;">
+                    <div style="background:rgba(0,0,0,0.25); padding:10px 14px; border-bottom:1px solid var(--glass-border); font-weight:800; font-size:13px; color:var(--accent);">
+                        <i class="fas fa-users"></i> 人員活躍時長與常用功能排行
+                    </div>
+                    <div style="overflow-x:auto; max-height:360px;">
+                        <table style="width:100%; border-collapse:collapse; font-size:12px;">
+                            <thead>
+                                <tr>
+                                    <th>人員</th><th>分公司</th><th>活躍時長</th><th>點擊數</th><th>平均建單</th><th>常用視角 / 功能</th><th>最後活動</th>
+                                </tr>
+                            </thead>
+                            <tbody id="telUserTbody"><tr><td colspan="7" style="text-align:center; padding:22px; color:#94a3b8;">點擊此分頁自動載入中...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="results-table-container" style="margin:0; display:flex; flex-direction:column;">
+                    <div style="background:rgba(0,0,0,0.25); padding:10px 14px; border-bottom:1px solid var(--glass-border); font-weight:800; font-size:13px; color:var(--accent);">
+                        <i class="fas fa-fire"></i> 常用功能熱度 &amp; 視角停留佔比
+                    </div>
+                    <div style="padding:12px 14px; overflow-y:auto; max-height:360px;">
+                        <div style="font-size:11px; font-weight:700; color:#94a3b8; margin-bottom:6px;">各畫面停留時間（3D 浮島 / 訂單總表 / 掃描區 / 司機App 等）</div>
+                        <div id="telViewsBars" style="display:flex; flex-direction:column; gap:6px; margin-bottom:14px;"></div>
+                        <div style="font-size:11px; font-weight:700; color:#94a3b8; margin-bottom:6px; padding-top:8px; border-top:1px solid var(--glass-border);">最常點擊功能 TOP 15</div>
+                        <div id="telFeaturesBars" style="display:flex; flex-direction:column; gap:6px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="results-table-container" style="margin:0;">
+                <div style="background:rgba(0,0,0,0.25); padding:10px 14px; border-bottom:1px solid var(--glass-border); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                    <span style="font-weight:800; font-size:13px; color:var(--accent);"><i class="fas fa-list-alt"></i> 全系統操作稽核流水帳（最新 150 筆）</span>
+                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                        <select id="telAuditAppFilter" onchange="renderTelemetryAuditTable()" style="background:#0f172a; color:#fff; border:1px solid #334155; border-radius:6px; padding:4px 8px; font-size:12px;">
+                            <option value="">全部介面</option>
+                            <option value="戰情室">戰情室</option>
+                            <option value="排車">排車</option>
+                            <option value="司機">司機</option>
+                            <option value="倉庫">倉庫</option>
+                        </select>
+                        <input type="search" id="telAuditSearch" placeholder="搜尋人員、動作、單號、修改內容..." oninput="renderTelemetryAuditTable()" style="background:#0f172a; color:#fff; border:1px solid #334155; border-radius:6px; padding:4px 10px; font-size:12px; width:220px;">
+                    </div>
+                </div>
+                <div style="overflow:auto; max-height:420px;">
+                    <table style="width:100%; border-collapse:collapse; font-size:12px;">
+                        <thead>
+                            <tr>
+                                <th style="width:120px;">時間</th>
+                                <th style="width:74px;">介面</th>
+                                <th style="width:92px;">操作者</th>
+                                <th style="width:115px;">動作</th>
+                                <th style="width:115px;">對象</th>
+                                <th>摘要 / 修改前 → 修改後</th>
+                                <th style="width:68px;">結果</th>
+                            </tr>
+                        </thead>
+                        <tbody id="telAuditTbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- 明細面板 -->
@@ -1160,6 +1243,9 @@
                 target.classList.add('active');
                 btnElement.classList.add('active');
                 window.dispatchEvent(new Event('resize'));
+                if (targetId === 'telemetry' && typeof loadTelemetryDashboard === 'function') {
+                    loadTelemetryDashboard();
+                }
             }
         }
 
@@ -3770,5 +3856,126 @@
         if (window.__whAfterLogin) window.__whAfterLogin(); else location.reload();
     } });
 </script>
+    <script>
+        /* V44.24: 防點擊劫持 (僅允許 bigt.cc / GAS 官方網域內嵌) */
+        (function guardAnalyticsFrame() {
+            try {
+                if (window.self === window.top) return;
+                var ao = window.location.ancestorOrigins;
+                if (ao && ao.length) {
+                    var ok = Array.prototype.every.call(ao, function (o) {
+                        var h = String(o || '').replace(/^https?:/, '').replace(/^\/+/, '').toLowerCase();
+                        return h === 'bigt.cc' || h === 'www.bigt.cc' || h === 'script.google.com' || h.endsWith('.googleusercontent.com') || h.indexOf('127.0.0.1') === 0 || h.indexOf('localhost') === 0;
+                    });
+                    if (!ok) {
+                        document.body.innerHTML = '<div style="padding:40px;color:#ef4444;text-align:center;font-weight:800;font-size:16px;">安全阻擋：此儀表板不允許由未授權的外部網站內嵌<\/div>';
+                    }
+                }
+            } catch (e) { }
+        })();
+        /* V44.23: 儀表板「操作與使用分析」載入與渲染控制器 */
+        let _telDays = 7;
+        let _telAuditCache = [];
+        function _fmtDur(sec) {
+            sec = Math.round(Number(sec) || 0);
+            if (sec < 60) return sec + ' 秒';
+            const m = Math.floor(sec / 60), s = sec % 60;
+            if (m < 60) return m + ' 分 ' + (s ? s + ' 秒' : '');
+            const h = Math.floor(m / 60), rm = m % 60;
+            return h + ' 小時 ' + rm + ' 分';
+        }
+        function loadTelemetryDashboard(days) {
+            if (days) _telDays = days;
+            document.querySelectorAll('[data-teldays]').forEach(b => b.classList.toggle('active', Number(b.getAttribute('data-teldays')) === _telDays));
+            const ut = document.getElementById('telUserTbody');
+            if (ut) ut.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:20px; color:#94a3b8;">正在載入近 ' + _telDays + ' 天全系統操作資料...<\/td><\/tr>';
+            google.script.run
+                .withSuccessHandler(res => {
+                    if (!res || !res.success) {
+                        if (ut) ut.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:20px; color:#f87171;">載入失敗：' + escapeHTML((res && res.error) || '無權限') + '<\/td><\/tr>';
+                        return;
+                    }
+                    const sm = res.summary || {};
+                    document.getElementById('telKpiTime').textContent = _fmtDur(sm.totalActiveSec || 0);
+                    document.getElementById('telKpiUsers').textContent = (sm.activeUsers || 0) + ' 人';
+                    document.getElementById('telKpiClicks').textContent = (sm.totalEvents || 0) + ' 次';
+                    document.getElementById('telKpiAudit').textContent = (sm.auditCount || 0) + ' 筆';
+
+                    const users = res.users || [];
+                    if (!users.length) {
+                        ut.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:22px; color:#94a3b8;">尚無前端停留統計（各介面每 60 秒自動累積上報，稍後重新整理即可看到）<\/td><\/tr>';
+                    } else {
+                        ut.innerHTML = users.map(u => {
+                            const actTags = (u.topActions || []).map(a => '<span style="display:inline-block;padding:1px 6px;margin:1px;border-radius:5px;background:rgba(56,189,248,0.16);color:#38bdf8;font-size:11px;">' + escapeHTML(a.name) + ' ×' + a.count + '<\/span>').join('');
+                            const viewTags = (u.topViews || []).map(v => '<span style="display:inline-block;padding:1px 6px;margin:1px;border-radius:5px;background:rgba(34,197,94,0.14);color:#4ade80;font-size:11px;">' + escapeHTML(v.name) + ' ' + _fmtDur(v.sec) + '<\/span>').join('');
+                            return '<tr>' +
+                                '<td style="font-weight:800;color:#fff;">' + escapeHTML(u.user) + '<\/td>' +
+                                '<td>' + escapeHTML(u.branch || '—') + '<\/td>' +
+                                '<td style="font-weight:800;color:#38bdf8;">' + _fmtDur(u.activeSec) + '<\/td>' +
+                                '<td>' + (u.clicks || 0) + ' 次<\/td>' +
+                                '<td>' + (u.avgTaskSec ? (u.avgTaskSec + ' 秒') : '—') + '<\/td>' +
+                                '<td>' + viewTags + actTags + '<\/td>' +
+                                '<td style="color:#94a3b8;">' + escapeHTML(u.lastSeen || '—') + '<\/td>' +
+                            '<\/tr>';
+                        }).join('');
+                    }
+
+                    const vb = document.getElementById('telViewsBars');
+                    const views = res.views || [];
+                    const maxV = views.length ? Math.max(1, views[0].sec) : 1;
+                    vb.innerHTML = views.length ? views.map(v => {
+                        const pct = Math.max(4, Math.round((v.sec / maxV) * 100));
+                        return '<div><div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:2px;"><span>' + escapeHTML(v.name) + '<\/span><b style="color:#4ade80;">' + _fmtDur(v.sec) + '<\/b><\/div><div style="height:6px;background:rgba(255,255,255,0.08);border-radius:99px;overflow:hidden;"><div style="height:100%;width:' + pct + '%;background:linear-gradient(90deg,#22c55e,#38bdf8);"><\/div><\/div><\/div>';
+                    }).join('') : '<div style="font-size:12px;color:#64748b;">尚無畫面停留資料<\/div>';
+
+                    const fb = document.getElementById('telFeaturesBars');
+                    const feats = (res.features || []).slice(0, 15);
+                    const maxF = feats.length ? Math.max(1, feats[0].count) : 1;
+                    fb.innerHTML = feats.length ? feats.map(f => {
+                        const pct = Math.max(4, Math.round((f.count / maxF) * 100));
+                        return '<div><div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:2px;"><span>' + escapeHTML(f.name) + '<\/span><b style="color:#38bdf8;">' + f.count + ' 次<\/b><\/div><div style="height:6px;background:rgba(255,255,255,0.08);border-radius:99px;overflow:hidden;"><div style="height:100%;width:' + pct + '%;background:linear-gradient(90deg,#38bdf8,#f472b6);"><\/div><\/div><\/div>';
+                    }).join('') : '<div style="font-size:12px;color:#64748b;">尚無點擊資料<\/div>';
+
+                    _telAuditCache = res.auditRows || [];
+                    renderTelemetryAuditTable();
+                })
+                .withFailureHandler(err => {
+                    if (ut) ut.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:20px; color:#f87171;">連線失敗：' + escapeHTML(err && err.message || err) + '<\/td><\/tr>';
+                })
+                .getTelemetryAndAuditDashboard_V44(_telDays, ATOKEN());
+        }
+
+        function renderTelemetryAuditTable() {
+            const tb = document.getElementById('telAuditTbody');
+            if (!tb) return;
+            const appF = String((document.getElementById('telAuditAppFilter') && document.getElementById('telAuditAppFilter').value) || '').trim();
+            const q = String((document.getElementById('telAuditSearch') && document.getElementById('telAuditSearch').value) || '').trim().toLowerCase();
+            const rows = (_telAuditCache || []).filter(r => {
+                if (appF && String(r.app || '').indexOf(appF) === -1) return false;
+                if (q) {
+                    const hay = [r.time, r.app, r.actor, r.action, r.target, r.summary, r.diff].join(' ').toLowerCase();
+                    if (hay.indexOf(q) === -1) return false;
+                }
+                return true;
+            });
+            if (!rows.length) {
+                tb.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:20px; color:#94a3b8;">無符合條件的操作紀錄<\/td><\/tr>';
+                return;
+            }
+            tb.innerHTML = rows.map(r => {
+                const ok = String(r.outcome || '').indexOf('失敗') === -1 && String(r.outcome || '').indexOf('錯') === -1;
+                const detail = [r.summary, r.diff].filter(Boolean).join(' ｜ ');
+                return '<tr>' +
+                    '<td style="color:#94a3b8;white-space:nowrap;">' + escapeHTML(r.time) + '<\/td>' +
+                    '<td>' + escapeHTML(r.app) + '<\/td>' +
+                    '<td style="font-weight:700;color:#fff;">' + escapeHTML(r.actor) + '<\/td>' +
+                    '<td style="color:#38bdf8;font-weight:700;">' + escapeHTML(r.action) + '<\/td>' +
+                    '<td>' + escapeHTML(r.target) + '<\/td>' +
+                    '<td style="max-width:420px;word-break:break-word;">' + escapeHTML(detail || '—') + '<\/td>' +
+                    '<td style="color:' + (ok ? '#4ade80' : '#f87171') + ';font-weight:700;">' + escapeHTML(r.outcome || '成功') + '<\/td>' +
+                '<\/tr>';
+            }).join('');
+        }
+    </script>
 </body>
 </html>

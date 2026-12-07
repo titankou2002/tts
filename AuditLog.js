@@ -544,3 +544,232 @@ function sysDeleteRows() { return _audited_('sysDeleteRows', sysDeleteRows_impl_
 function sysGetWhitelist() { return _audited_('sysGetWhitelist', sysGetWhitelist_impl_, arguments); }
 function createTodaySignPhotoZip() { return _audited_('createTodaySignPhotoZip', createTodaySignPhotoZip_impl_, arguments); }
 function pushLineMessage_V11() { return _audited_('pushLineMessage_V11', pushLineMessage_V11_impl_, arguments); }
+
+// =========================================================================
+// V44.23: 全系統使用行為、停留耗時、常用功能追蹤 & 儀表板分析讀取 API
+// =========================================================================
+var TELEMETRY_TAB_NAME = '使用行為紀錄';
+var TELEMETRY_HEADERS = ['時間', '日期', '介面', '操作者', '分公司', '活躍秒數', '畫面停留JSON', '功能點擊JSON', '任務耗時JSON'];
+
+function _telemetrySheet_() {
+  var props = PropertiesService.getScriptProperties();
+  var id = props.getProperty(AUDIT_SS_PROP);
+  var ss = null;
+  if (id) { try { ss = SpreadsheetApp.openById(id); } catch (e) { ss = null; } }
+  if (!ss) {
+    _auditSheet_();
+    id = props.getProperty(AUDIT_SS_PROP);
+    if (id) ss = SpreadsheetApp.openById(id);
+  }
+  if (!ss) return null;
+  var sh = ss.getSheetByName(TELEMETRY_TAB_NAME);
+  if (!sh) {
+    sh = ss.insertSheet(TELEMETRY_TAB_NAME);
+    sh.getRange(1, 1, 1, TELEMETRY_HEADERS.length).setValues([TELEMETRY_HEADERS])
+      .setFontWeight('bold').setBackground('#0f172a').setFontColor('#ffffff');
+    sh.setFrozenRows(1);
+    sh.setColumnWidth(1, 155); sh.setColumnWidth(4, 110);
+    sh.setColumnWidth(7, 220); sh.setColumnWidth(8, 280); sh.setColumnWidth(9, 220);
+  }
+  return sh;
+}
+
+/**
+ * V44.24: 防止 Google 試算表公式注入 (Formula Injection)
+ * 凡非數字文字若以 = / + / - / @ / Tab / CR 開頭，前補單引號強制視為純文字。
+ */
+function _safeSheetText_(v) {
+  if (v === null || v === undefined) return '';
+  var s = String(v);
+  if (/^[\s]*[=+\-@\t\r]/.test(s)) return "'" + s;
+  return s;
+}
+
+/**
+ * 接收各端點 (戰情室 / 排車系統 / 司機App / 倉庫驗貨) 每 60 秒或離開時批次上報的行為統計
+ * V44.24: 強制驗證合法登入 Token，且操作者身分以驗證後的 Token 為準，防止未授權灌水或偽造姓名。
+ */
+function recordUiTelemetry_V44(payload, token) {
+  try {
+    var ctx = _requireAuth_(token, ['admin', 'viewer', 'driver', 'warehouse']);
+    if (!payload || typeof payload !== 'object') return { success: false };
+    var activeSec = Math.max(0, Math.min(3600, Math.round(Number(payload.activeSec) || 0)));
+    var views = payload.views && typeof payload.views === 'object' ? payload.views : {};
+    var clicks = payload.clicks && typeof payload.clicks === 'object' ? payload.clicks : {};
+    var timings = Array.isArray(payload.timings) ? payload.timings.slice(0, 30) : [];
+    if (activeSec <= 0 && Object.keys(clicks).length === 0 && timings.length === 0) {
+      return { success: true, skipped: true };
+    }
+
+    // 強制優先使用已驗證 Token 內的操作者姓名與分公司，防止前端偽造
+    var userName = String((ctx && (ctx.name || ctx.email)) || payload.user || '').trim().slice(0, 40);
+    var branch = String((ctx && (ctx.branch || ctx.company)) || payload.branch || '').trim().slice(0, 24);
+    if (!userName) userName = '未具名';
+
+    var now = new Date();
+    var ts = Utilities.formatDate(now, 'GMT+8', 'yyyy/MM/dd HH:mm:ss');
+    var dateStr = Utilities.formatDate(now, 'GMT+8', 'yyyy/MM/dd');
+    var allowedApps = ['戰情室', '排車系統', '司機App', '倉庫驗貨'];
+    var rawApp = String(payload.app || '戰情室').trim();
+    var appName = allowedApps.indexOf(rawApp) !== -1 ? rawApp : '戰情室';
+
+    var sh = _telemetrySheet_();
+    if (!sh) return { success: false, error: 'no telemetry sheet' };
+    sh.appendRow([
+      ts, dateStr, appName, _safeSheetText_(userName), _safeSheetText_(branch), activeSec,
+      _safeSheetText_(JSON.stringify(views).slice(0, 1500)),
+      _safeSheetText_(JSON.stringify(clicks).slice(0, 2500)),
+      _safeSheetText_(JSON.stringify(timings).slice(0, 1500))
+    ]);
+    return { success: true };
+  } catch (e) {
+    return { success: false, error: e.message };
+  }
+}
+
+/**
+ * 儀表板「操作與使用分析」分頁讀取 API：同時回傳行為彙總 + 最近 150 筆詳細稽核紀錄
+ */
+function getTelemetryAndAuditDashboard_V44(days, token) {
+  try {
+    _requireAdmin_(token);
+    var lookbackDays = Math.max(1, Math.min(60, Number(days) || 7));
+    var now = new Date();
+    var cutoffMs = now.getTime() - lookbackDays * 86400000;
+
+    var userMap = {};
+    var featureMap = {};
+    var viewMap = {};
+    var appMap = {};
+    var totalActiveSec = 0;
+    var totalEvents = 0;
+
+    var sh = _telemetrySheet_();
+    if (sh && sh.getLastRow() > 1) {
+      var lastRow = sh.getLastRow();
+      var startRow = Math.max(2, lastRow - 1500);
+      var rows = sh.getRange(startRow, 1, lastRow - startRow + 1, TELEMETRY_HEADERS.length).getValues();
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        var rawTs = r[0];
+        var dt = rawTs instanceof Date ? rawTs : new Date(String(rawTs || '').replace(/-/g, '/'));
+        if (isNaN(dt.getTime()) || dt.getTime() < cutoffMs) continue;
+
+        var appName = String(r[2] || '戰情室').trim();
+        var user = String(r[3] || '未具名').trim();
+        var branch = String(r[4] || '').trim();
+        var sec = Number(r[5]) || 0;
+        var views = {}; var clicks = {}; var timings = [];
+        try { views = JSON.parse(String(r[6] || '{}')) || {}; } catch (e) { }
+        try { clicks = JSON.parse(String(r[7] || '{}')) || {}; } catch (e) { }
+        try { timings = JSON.parse(String(r[8] || '[]')) || []; } catch (e) { }
+
+        totalActiveSec += sec;
+        appMap[appName] = (appMap[appName] || 0) + sec;
+
+        var uKey = user + '|' + branch;
+        if (!userMap[uKey]) {
+          userMap[uKey] = {
+            user: user, branch: branch, activeSec: 0, clicks: 0,
+            apps: {}, views: {}, actions: {}, timingSum: 0, timingCnt: 0, lastSeen: ''
+          };
+        }
+        var u = userMap[uKey];
+        u.activeSec += sec;
+        u.apps[appName] = (u.apps[appName] || 0) + sec;
+        var tsStr = rawTs instanceof Date ? Utilities.formatDate(rawTs, 'GMT+8', 'MM/dd HH:mm') : String(rawTs || '').slice(5, 16);
+        if (tsStr > u.lastSeen) u.lastSeen = tsStr;
+
+        Object.keys(views).forEach(function (vk) {
+          var vSec = Number(views[vk]) || 0;
+          if (vSec <= 0) return;
+          u.views[vk] = (u.views[vk] || 0) + vSec;
+          viewMap[vk] = (viewMap[vk] || 0) + vSec;
+        });
+        Object.keys(clicks).forEach(function (ck) {
+          var cnt = Number(clicks[ck]) || 0;
+          if (cnt <= 0) return;
+          u.clicks += cnt;
+          totalEvents += cnt;
+          u.actions[ck] = (u.actions[ck] || 0) + cnt;
+          var fk = appName + '・' + ck;
+          featureMap[fk] = (featureMap[fk] || 0) + cnt;
+        });
+        timings.forEach(function (tm) {
+          var tSec = Number(tm && tm.sec) || 0;
+          if (tSec > 0 && tSec < 1800) { u.timingSum += tSec; u.timingCnt += 1; }
+        });
+      }
+    }
+
+    var users = Object.keys(userMap).map(function (k) {
+      var u = userMap[k];
+      var topAct = Object.keys(u.actions).map(function (ak) { return { name: ak, count: u.actions[ak] }; })
+        .sort(function (a, b) { return b.count - a.count; }).slice(0, 4);
+      var topView = Object.keys(u.views).map(function (vk) { return { name: vk, sec: u.views[vk] }; })
+        .sort(function (a, b) { return b.sec - a.sec; }).slice(0, 3);
+      return {
+        user: u.user,
+        branch: u.branch,
+        activeSec: u.activeSec,
+        clicks: u.clicks,
+        avgTaskSec: u.timingCnt ? Math.round(u.timingSum / u.timingCnt) : 0,
+        apps: Object.keys(u.apps),
+        topActions: topAct,
+        topViews: topView,
+        lastSeen: u.lastSeen
+      };
+    }).sort(function (a, b) { return b.activeSec - a.activeSec; });
+
+    var features = Object.keys(featureMap).map(function (fk) {
+      return { name: fk, count: featureMap[fk] };
+    }).sort(function (a, b) { return b.count - a.count; }).slice(0, 20);
+
+    var viewsArr = Object.keys(viewMap).map(function (vk) {
+      return { name: vk, sec: viewMap[vk] };
+    }).sort(function (a, b) { return b.sec - a.sec; });
+
+    // 讀取本月詳細稽核操作記錄 (最新 150 筆)
+    var auditRows = [];
+    try {
+      var aSh = _auditSheet_();
+      if (aSh && aSh.getLastRow() > 1) {
+        var cnt = Math.min(150, aSh.getLastRow() - 1);
+        var aVals = aSh.getRange(2, 1, cnt, Math.min(11, aSh.getLastColumn())).getValues();
+        for (var j = 0; j < aVals.length; j++) {
+          var ar = aVals[j];
+          var ats = ar[0] instanceof Date ? Utilities.formatDate(ar[0], 'GMT+8', 'MM/dd HH:mm:ss') : String(ar[0] || '');
+          auditRows.push({
+            time: ats,
+            app: String(ar[1] || ''),
+            actor: String(ar[2] || ''),
+            action: String(ar[4] || ''),
+            target: String(ar[5] || ''),
+            summary: String(ar[6] || ''),
+            diff: String(ar[7] || ''),
+            outcome: String(ar[8] || ''),
+            ms: Number(ar[9]) || 0
+          });
+        }
+      }
+    } catch (ae) { console.warn('audit read err:', ae.message); }
+
+    return {
+      success: true,
+      days: lookbackDays,
+      summary: {
+        totalActiveSec: totalActiveSec,
+        totalEvents: totalEvents,
+        activeUsers: users.length,
+        auditCount: auditRows.length
+      },
+      users: users,
+      features: features,
+      views: viewsArr,
+      apps: appMap,
+      auditRows: auditRows
+    };
+  } catch (e) {
+    return { success: false, error: e.message };
+  }
+}
