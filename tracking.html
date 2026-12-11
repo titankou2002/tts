@@ -2105,8 +2105,13 @@
         }, 800);
       } else {
         // 先嘗試載入本機快取以求秒開
+        // V44.41: 快取若是別天的資料，畫面會先顯示「今天無配送安排」，使用者以為壞了要手動重新整理
+        // → 只有快取裡有今天的單才秒開，否則維持載入畫面等最新資料
         const cached = loadFromCache();
-        if (cached) {
+        const nowC = new Date();
+        const todayC = `${nowC.getFullYear()}/${String(nowC.getMonth() + 1).padStart(2, '0')}/${String(nowC.getDate()).padStart(2, '0')}`;
+        const cacheHasToday = cached && cached.data && (cached.data.tasks || []).some(t => String(t.date || '').trim().replace(/-/g, '/') === todayC);
+        if (cacheHasToday) {
           console.log(" 快取秒開預載入成功");
           renderDashboard(cached.data, true);
         }
@@ -4374,7 +4379,8 @@
           });
 
           vehOrder.forEach((vk, vIdx) => {
-            const carTag = isFree ? (String.fromCharCode(65 + vIdx) + '車') : (vehDriverMap[vk] || vk);
+            // V44.41: 沒排車的單原本顯示成 DEFAULT，看不懂 → 改成「未排車」
+            const carTag = isFree ? (String.fromCharCode(65 + vIdx) + '車') : (vk === 'DEFAULT' ? '未排車' : (vehDriverMap[vk] || vk));
             const sorted = byVeh[vk].slice().sort((a, b) => (Number(a.seq) || 999) - (Number(b.seq) || 999));
             let foundCurrent = false;
             stateRoutes[vk] = sorted.map((t, sIdx) => {
