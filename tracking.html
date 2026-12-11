@@ -4368,6 +4368,7 @@
             if (p && p.vehicle && p.targetPreciseMin) vehEtaMinMap[String(p.vehicle).trim()] = Number(p.targetPreciseMin) || 0;
           });
 
+          vehDriverMap['DEFAULT'] = '未排車'; // V44.41: 沒排車的單統一顯示「未排車」
           stateRoutes = {};
           stateOwnStops = [];
           const vehOrder = [];
@@ -4396,7 +4397,7 @@
                 finishTime: t.finishTime ? String(t.finishTime).slice(0, 5) : '',
                 etaMin: vehEtaMinMap[vk] || 0,
                 tabLabel: roadLabel || '配送點',
-                truckLabel: isFree ? baseTruckName : (vehDriverMap[vk] ? (vehDriverMap[vk] + '專車') : baseTruckName),
+                truckLabel: isFree ? baseTruckName : (vk === 'DEFAULT' ? '未排車' : (vehDriverMap[vk] ? (vehDriverMap[vk] + '專車') : baseTruckName)),
                 roadLabel: roadLabel || '配送路段', isOwn: own, isDone: isDone, isCurrent: isCur
               };
               if (isFree && own) stateOwnStops.push(obj);
@@ -4410,7 +4411,7 @@
                 boxes: cur.boxes, size: cur.size, finishTime: cur.finishTime, etaMin: cur.etaMin,
                 carTag: rem > 0 ? ('剩' + rem + '站') : '已回總部',
                 tabLabel: vehDriverMap[vk] || vk,
-                truckLabel: vehDriverMap[vk] ? (vehDriverMap[vk] + '專車') : vk,
+                truckLabel: vk === 'DEFAULT' ? '未排車' : (vehDriverMap[vk] ? (vehDriverMap[vk] + '專車') : vk),
                 roadLabel: cur.roadLabel, isOwn: true, isDone: rem === 0, isCurrent: rem > 0
               });
             }
