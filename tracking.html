@@ -4028,7 +4028,10 @@
         // Build islands array (Start Hub 總部 + up to 6 stops on this truck)
         const nodes = [{ code: '總', label: '總部', status: 'done', isOwn: false, biome: 'warehouse', stopKey: '' }];
         let doneCount = 0;
-        stops.slice(0, 6).forEach((st, idx) => {
+        // V44.44: 島嶼最多 6 座。顯示「最近 2 站已完成」+ 後面還沒送的；全部送完就顯示最後 6 站
+        const _doneStops = stops.filter(s => s.isDone), _pendStops = stops.filter(s => !s.isDone);
+        const shownStops = _pendStops.length ? _doneStops.slice(-2).concat(_pendStops).slice(0, 6) : _doneStops.slice(-6);
+        shownStops.forEach((st, idx) => {
           if (st.isDone) doneCount++;
           nodes.push({
             code: st.isOwn ? '★' : ('0' + (idx + 2)),
@@ -4085,7 +4088,7 @@
           }
         }
 
-        const allDoneHere = (stops.length > 0 && doneCount >= Math.min(stops.length, 6));
+        const allDoneHere = (stops.length > 0 && _pendStops.length === 0);
         // V44.43: 沒發車 (沒有已完成的單、司機也沒按發車/導航) → 車停在總部不動
         const departedHere = doneCount > 0 || stops.some(st => st.vehDeparted);
         const parkedHere = !allDoneHere && !departedHere;
@@ -4130,6 +4133,19 @@
         const dy = e.clientY - prev.y;
         activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
+        if (e.pointerType === 'mouse') {
+          // V44.44: 電腦滑鼠 — 左鍵拖曳＝移動畫面，右鍵拖曳＝旋轉
+          if (e.buttons & 2) {
+            camYaw -= dx * 0.0085;
+            camPitch = Math.max(0.30, Math.min(1.20, camPitch + dy * 0.0065));
+          } else if (e.buttons & 1) {
+            const k = camDist * 0.0016;
+            camTargetGoal.x += (-Math.cos(camYaw) * dx - Math.sin(camYaw) * dy) * k;
+            camTargetGoal.z += ( Math.sin(camYaw) * dx - Math.cos(camYaw) * dy) * k;
+            if (lockToTruck) { lockToTruck = false; const lb = document.getElementById('t3dLockBtn'); if (lb) lb.classList.remove('locked'); }
+          }
+          return;
+        }
         if (activePointers.size === 2) {
           const pts = Array.from(activePointers.values());
           const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
@@ -4147,6 +4163,7 @@
         activePointers.delete(e.pointerId);
         if (activePointers.size < 2) prevPinchDist = 0;
       }
+      stage.addEventListener('contextmenu', e => e.preventDefault());
       stage.addEventListener('pointerup', releasePtr);
       stage.addEventListener('pointercancel', releasePtr);
       window.addEventListener('pointerup', releasePtr);
@@ -4392,7 +4409,14 @@
           vehOrder.forEach((vk, vIdx) => {
             // V44.41: 沒排車的單原本顯示成 DEFAULT，看不懂 → 改成「未排車」
             const carTag = isFree ? (String.fromCharCode(65 + vIdx) + '車') : (vk === 'DEFAULT' ? '未排車' : (vehDriverMap[vk] || vk));
-            const sorted = byVeh[vk].slice().sort((a, b) => (Number(a.seq) || 999) - (Number(b.seq) || 999));
+            // V44.44: 已完成的排前面 (依完成時間)，未完成的依排車順序。原本只看 seq，已完成但 seq 空白的單被排到最後、3D 只畫前 6 站就看不到
+            const _isDoneT = (t) => String(t.status || '').indexOf('送達') !== -1 || String(t.status || '').indexOf('完成') !== -1;
+            const sorted = byVeh[vk].slice().sort((a, b) => {
+              const da = _isDoneT(a), db = _isDoneT(b);
+              if (da !== db) return da ? -1 : 1;
+              if (da) return String(a.finishTime || '').localeCompare(String(b.finishTime || ''));
+              return (Number(a.seq) || 999) - (Number(b.seq) || 999);
+            });
             let foundCurrent = false;
             stateRoutes[vk] = sorted.map((t, sIdx) => {
               const own = (typeof isOurTask === 'function') ? isOurTask(t, data.dealer, data.user) : !!t.isOwn;
