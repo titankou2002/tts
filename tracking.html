@@ -3960,9 +3960,9 @@
           wg.add(t, h); wg.position.set(w[0], w[1], w[2]); g.add(wg); wheels.push(wg);
         });
         anim.smoke = [];
-        for (let i = 0; i < 4; i++) {
-          const pf = new THREE.Mesh(new THREE.SphereGeometry(0.11, 7, 7), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5 }));
-          pf.visible = false; routeGroup.add(pf); anim.smoke.push({ mesh: pf, age: i * 0.25 });
+        for (let i = 0; i < 10; i++) { // V44.46: 排煙更明顯 (顆數 4→10、顆粒變大、較不透明)
+          const pf = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 8), new THREE.MeshBasicMaterial({ color: 0xeef2f6, transparent: true, opacity: 0.8 }));
+          pf.visible = false; routeGroup.add(pf); anim.smoke.push({ mesh: pf, age: i * 0.1 });
         }
         return { group: g, wheels: wheels };
       }
@@ -4473,7 +4473,7 @@
               });
             }
             if (!isFree && stateRoutes[vk].length) {
-              const cur = stateRoutes[vk].find(s => s.isCurrent) || stateRoutes[vk][0];
+              const cur = stateRoutes[vk].find(s => !s.isDone && s.etaMin > 0) || stateRoutes[vk].find(s => s.isCurrent) || stateRoutes[vk][0]; // V44.46: 司機正在導航的那站優先當作「目前這站」
               const rem = stateRoutes[vk].filter(s => !s.isDone).length;
               stateOwnStops.push({
                 stopKey: cur.stopKey, vehKey: vk, taskId: cur.taskId,
@@ -4566,14 +4566,14 @@
             const tan = currentCurve.getTangentAt(u);
             truckObj.group.position.set(pos.x, pos.y + 0.06 + Math.abs(Math.sin(t * 9)) * 0.025, pos.z);
             truckObj.group.rotation.y = Math.atan2(tan.x, tan.z);
-            truckObj.wheels.forEach(w => { w.rotation.x += dt * 7; });
+            truckObj.wheels.forEach(w => { w.rotation.x += dt * 20; }); // V44.46: 輪子轉速 7→20
             anim.smoke.forEach(p => {
-              p.age += dt * 0.9; if (p.age > 1) p.age = 0;
+              p.age += dt * 0.75; if (p.age > 1) p.age = 0;
               p.mesh.visible = true;
-              const bk = tan.clone().multiplyScalar(-1.4 - p.age * 1.0);
-              p.mesh.position.set(pos.x + bk.x, pos.y + 0.45 + p.age * 0.8, pos.z + bk.z);
-              p.mesh.scale.setScalar(0.45 + p.age * 1.0);
-              p.mesh.material.opacity = (1 - p.age) * 0.45;
+              const bk = tan.clone().multiplyScalar(-1.3 - p.age * 2.4);
+              p.mesh.position.set(pos.x + bk.x, pos.y + 0.5 + p.age * 1.4, pos.z + bk.z);
+              p.mesh.scale.setScalar(0.7 + p.age * 2.3);
+              p.mesh.material.opacity = (1 - p.age) * 0.8;
             });
             if (lockToTruck) camTargetGoal.set(pos.x, 1.0, pos.z);
           }
