@@ -3911,9 +3911,9 @@
       let unloadFx = null; // V44.49: 卸貨動畫 (箱子從車上搬到客戶門口)
       function buildUnload(coord) {
         const g = new THREE.Group(); const crates = [];
-        for (let i = 0; i < 3; i++) {
-          const c = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.36, 0.46), new THREE.MeshLambertMaterial({ color: 0xc99a62 }));
-          const tape = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.05, 0.12), new THREE.MeshLambertMaterial({ color: 0x8a5a2b })); tape.position.y = 0.19; c.add(tape);
+        for (let i = 0; i < 6; i++) {
+          const c = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.5, 0.62), new THREE.MeshLambertMaterial({ color: 0xc99a62 }));
+          const tape = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.06, 0.16), new THREE.MeshLambertMaterial({ color: 0x8a5a2b })); tape.position.y = 0.26; c.add(tape);
           c.castShadow = true; g.add(c); crates.push(c);
         }
         return { group: g, crates: crates, coord: coord };
@@ -4171,7 +4171,7 @@
         const _arrStop = stops.find(s => !s.isDone && s.isNavTarget && s.etaClock === '已抵達');
         let _navTxt = '';
         if (_navStop) _navTxt = '・前往' + _navStop.roadLabel + ' 預計 ' + _navStop.etaClock + ' 到';
-        else if (_arrStop) _navTxt = '・已抵達' + _arrStop.roadLabel + ' 卸貨中';
+        else if (_arrStop) _navTxt = '・' + (_arrStop.etaAt ? _arrStop.etaAt + ' ' : '') + '已抵達' + _arrStop.roadLabel + ' 卸貨中';
         truckPillEl.innerHTML = '<i></i><span>' + currentTruckName + (allDoneHere ? '・已回總部' : (parkedHere ? '・待發車' : _navTxt)) + '</span>';
         labelsEl.appendChild(truckPillEl);
 
@@ -4352,6 +4352,7 @@
             if (titleEl) titleEl.innerHTML = '專車 <span>已抵達</span>';
             if (clockLblEl) clockLblEl.textContent = '狀態';
             if (clockValEl) clockValEl.textContent = '卸貨中';
+            if (kickerEl && activeOwn.etaAt) kickerEl.textContent = '專車 ' + activeOwn.etaAt + ' 抵達此點・卸貨中';
           } else if (realEta) {
             if (kickerEl) kickerEl.textContent = activeOwn.isNavTarget ? '司機已按導航・正前往此點' : (ahead > 0 ? ('前面剩 ' + ahead + ' 站・專車前往中') : '專車前往中');
             if (titleEl) titleEl.innerHTML = (activeOwn.isNavTarget ? '預計 ' : '約 ') + '<span>' + realEta + '</span> 抵達';
@@ -4387,7 +4388,7 @@
             const desc = st.isOwn
               ? ([st.boxes ? (st.boxes + ' 箱') : '', st.size || '', st.isDone ? '您的專屬點位已簽收' : '您的專屬配送點'].filter(Boolean).join('・'))
               : (st.isDone ? '沿途路段已完成配送' : (st.isCurrent ? '專車目前行經此路段' : '沿途預計經過路段'));
-            const timeTxt = st.isDone ? (st.finishTime || '已送達') : (st.etaClock ? (st.etaClock === '已抵達' ? '已抵達' : ((st.isNavTarget ? '預計 ' : '約 ') + st.etaClock)) : (st.isCurrent ? '前往中' : '排程中'));
+            const timeTxt = st.isDone ? (st.finishTime || '已送達') : (st.etaClock ? (st.etaClock === '已抵達' ? ('已抵達' + (st.etaAt ? ' ' + st.etaAt : '')) : ((st.isNavTarget ? '預計 ' : '約 ') + st.etaClock)) : (st.isCurrent ? '前往中' : '排程中'));
             const stateTxt = st.isDone ? '已送達' : (st.etaClock === '已抵達' ? '卸貨中' : (st.isCurrent ? '配送中' : '待抵達'));
             const receiptBtn = (st.isOwn && st.isDone && st.taskId)
               ? '<button class="t3d-receipt-btn" data-rc-tid="' + _escT3(st.taskId) + '">簽收單</button>'
@@ -4512,7 +4513,7 @@
                 stopKey: stopKey, vehKey: vk, carTag: carTag, taskId: t.id || '',
                 boxes: own ? (t.boxes || '') : '', size: own ? (t.size || '') : '',
                 finishTime: t.finishTime ? String(t.finishTime).slice(0, 5) : '',
-                etaClock: t.etaClock || '', isNavTarget: !!t.isNavTarget,
+                etaClock: t.etaClock || '', etaAt: t.etaAt || '', isNavTarget: !!t.isNavTarget,
                 vehDeparted: !!vehDepMap[vk] || sorted.some(x => String(x.status || '').indexOf('送達') !== -1 || String(x.status || '').indexOf('完成') !== -1),
                 vehNavigating: !!vehNavMap[vk],
                 tabLabel: roadLabel || '配送點',
@@ -4534,7 +4535,7 @@
               const rem = stateRoutes[vk].filter(s => !s.isDone).length;
               stateOwnStops.push({
                 stopKey: cur.stopKey, vehKey: vk, taskId: cur.taskId,
-                boxes: cur.boxes, size: cur.size, finishTime: cur.finishTime, etaClock: cur.etaClock, isNavTarget: cur.isNavTarget,
+                boxes: cur.boxes, size: cur.size, finishTime: cur.finishTime, etaClock: cur.etaClock, etaAt: cur.etaAt, isNavTarget: cur.isNavTarget,
                 vehDeparted: cur.vehDeparted, vehNavigating: cur.vehNavigating,
                 carTag: rem > 0 ? ('剩' + rem + '站') : '已回總部',
                 tabLabel: vehDriverMap[vk] || vk,
@@ -4641,15 +4642,25 @@
               p.mesh.scale.setScalar(0.7 + p.age * 2.3);
               p.mesh.material.opacity = (1 - p.age) * 0.8;
             });
-            if (unloadFx) { // V44.49: 卸貨動畫：箱子一個接一個從車尾拋物線搬到客戶門口
-              const tx = unloadFx.coord[0] - 0.1, tz = unloadFx.coord[1] + 0.9;
-              const bx = pos.x - tan.x * 1.0, bz = pos.z - tan.z * 1.0, by = pos.y + 0.6;
+            if (unloadFx) { // V44.50: 卸貨動畫：6 個紙箱依序從車尾搬到客戶門口的地上，堆成 3 + 2 + 1 的箱堆，停一下後清空重來
+              const side2 = new THREE.Vector3(tan.z, 0, -tan.x).normalize();
+              const bx = pos.x - tan.x * 1.1, bz = pos.z - tan.z * 1.1, by = pos.y + 0.75;
+              const px = unloadFx.coord[0] + 0.55, pz = unloadFx.coord[1] + 1.0, gy = 0.62;
+              const slots = [[-0.7, 0, 0], [0, 0, 0], [0.7, 0, 0], [-0.35, 0, 1], [0.35, 0, 1], [0, 0, 2]];
+              const CYC = 14, PER = 1.6, T0 = (t % CYC);
               unloadFx.crates.forEach((c, i) => {
-                const ph = (t * 0.32 + i / 3) % 1;
-                c.visible = stopped;
-                c.position.set(bx + (tx - bx) * ph, by + (0.95 - by) * ph + Math.sin(ph * Math.PI) * 0.9, bz + (tz - bz) * ph);
-                c.rotation.y = ph * 2.2;
-                c.scale.setScalar(Math.max(0.01, Math.min(1, (1 - ph) * 6)));
+                const s0 = i * PER, ph = (T0 - s0) / PER;
+                const sl = slots[i];
+                const fx = px + sl[0], fz = pz + (sl[2] > 0 ? 0 : 0) , fy = gy + sl[2] * 0.52;
+                if (!stopped || T0 < s0) { c.visible = false; return; }
+                c.visible = true; c.scale.setScalar(1);
+                if (ph < 1) { // 搬運中：從車尾拋物線到地上
+                  c.position.set(bx + (fx - bx) * ph, by + (fy - by) * ph + Math.sin(ph * Math.PI) * 1.1, bz + (fz - bz) * ph);
+                  c.rotation.y = ph * 1.6;
+                } else { // 已放下
+                  c.position.set(fx, fy, fz); c.rotation.y = 0;
+                  if (T0 > CYC - 1.2) c.scale.setScalar(Math.max(0.01, (CYC - T0) / 1.2)); // 週期末尾縮小消失，重新開始
+                }
               });
             }
             if (ambient) { // V44.48: 小鳥、雲朵從車子旁邊飛過 (相對車子移動，營造「車在跑」的感覺)
