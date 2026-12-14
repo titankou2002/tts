@@ -65,6 +65,17 @@
       font-size: 10px; font-weight: 800; background: #f4ede0; color: #de6a42;
     }
     .t3d-pill.is-done { opacity: 0.86; }
+    .t3d-pill.is-faded { opacity: 0.45; filter: grayscale(0.75); }
+    .t3d-tl-item.is-arrived { position: relative; overflow: hidden; }
+    .t3d-tl-item.is-arrived > :not(.t3d-stamp) { opacity: 0.45; }
+    .t3d-stamp {
+      position: absolute; right: 74px; top: 50%; transform: translateY(-50%) rotate(-14deg);
+      border: 2.5px solid rgba(47, 133, 90, 0.55); color: rgba(47, 133, 90, 0.6);
+      border-radius: 8px; padding: 1px 9px 2px; text-align: center; line-height: 1.05;
+      font-weight: 900; letter-spacing: 2px; pointer-events: none; background: rgba(255,255,255,0.35);
+    }
+    .t3d-stamp b { display: block; font-size: 21px; font-family: 'Arial Black', Impact, sans-serif; letter-spacing: 2.5px; }
+    .t3d-stamp small { display: block; font-size: 10px; letter-spacing: 3px; }
     .t3d-pill.is-done .t3d-num { background: #e3f4ec; color: #2f855a; }
     .t3d-pill.is-current { background: #fff9ee; border-color: rgba(230, 154, 53, 0.5); }
     .t3d-pill.is-current .t3d-num { background: #e69a35; color: #fff; }
@@ -3169,9 +3180,9 @@
           let etaBadgeHTML = "";
           if (isCompleted) {
             etaBadgeHTML = `<div class="completed-badge" style="margin-top: 0.5rem;"><i class="fa-solid fa-circle-check"><\/i> ${t.finishTime || '已送達'} 完成簽收<\/div>`;
-          } else if (isLiveActiveRun && isWarehouseDeparted && isCurrent && vPos && vPos.navigating) {
-            // V44.43: 只有司機按了導航才顯示真實路程時間，不再用湊的預估
-            const etaMin = Math.max(1, Math.round(parseFloat(vPos.targetPreciseMin) - vPosAgeMin));
+          } else if (isLiveActiveRun && isWarehouseDeparted && isCurrent && t.rawTasks && t.rawTasks.some(r => r.isNavTarget)) {
+            // V44.43: 只有司機按了導航、且導航目標就是這一站，才顯示真實路程時間
+            const etaMin = Math.max(1, Number((t.rawTasks.find(r => r.isNavTarget) || {}).navEtaMin) || 1);
             etaBadgeHTML = `<div class="eta-badge" style="margin-top: 0.5rem;"><i class="fa-solid fa-location-arrow"><\/i> 預計 ${etaMin} 分鐘後抵達<\/div>`;
           } else if (!isLiveActiveRun) {
             etaBadgeHTML = `<div class="eta-badge" style="margin-top: 0.5rem; background: rgba(var(--ink), 0.06); color: var(--text-secondary); border: 0;"><i class="fa-solid fa-clock"><\/i> 未送達（待安排）<\/div>`;
@@ -4037,7 +4048,7 @@
             code: st.isOwn ? '★' : ('0' + (idx + 2)),
             label: st.roadLabel,
             status: st.isOwn ? 'own' : (st.isDone ? 'done' : (st.isCurrent ? 'current' : 'upcoming')),
-            isOwn: st.isOwn,
+            isOwn: st.isOwn, isDone: st.isDone,
             biome: st.isOwn ? 'showroom' : BIOMES[(idx + 1) % BIOMES.length],
             stopKey: st.stopKey
           });
@@ -4053,11 +4064,21 @@
           pts.push(new THREE.Vector3(coord[0], 0.76, coord[1]));
           const isSel = n.stopKey && n.stopKey === focusStopKey;
           if (isSel) focusCoord = coord;
-          routeGroup.add(buildHexIsland(coord[0], coord[1], n.isOwn ? 4.35 : 3.7, n.biome, n.isOwn, isSel));
+          const islandG = buildHexIsland(coord[0], coord[1], n.isOwn ? 4.35 : 3.7, n.biome, n.isOwn, isSel);
+          if (n.isDone) { // V44.44: 已送達的島嶼淡化 (半透明＋褪色)，一眼看出前面都走完了
+            islandG.traverse(o => {
+              if (o.isMesh && o.material && !Array.isArray(o.material)) {
+                const m = o.material.clone(); m.transparent = true; m.opacity = Math.min(m.opacity === undefined ? 1 : m.opacity, 0.42);
+                if (m.color) m.color.lerp(new THREE.Color(0xdfe6e4), 0.55);
+                o.material = m;
+              }
+            });
+          }
+          routeGroup.add(islandG);
 
           const pill = document.createElement('button');
-          pill.className = 't3d-pill ' + (n.isOwn ? 'is-own' : (n.status === 'done' ? 'is-done' : (n.status === 'current' ? 'is-current' : '')));
-          pill.innerHTML = '<span class="t3d-num">' + n.code + '</span><span>' + n.label + '</span>';
+          pill.className = 't3d-pill ' + (n.isOwn ? 'is-own' : (n.status === 'done' ? 'is-done' : (n.status === 'current' ? 'is-current' : ''))) + (n.isDone && n.stopKey ? ' is-faded' : '');
+          pill.innerHTML = '<span class="t3d-num">' + (n.isDone && n.stopKey ? '✓' : n.code) + '</span><span>' + n.label + '</span>';
           pill.onclick = function () {
             lockToTruck = false;
             document.getElementById('t3dLockBtn').classList.remove('locked');
@@ -4101,7 +4122,10 @@
 
         truckPillEl = document.createElement('div');
         truckPillEl.className = 't3d-truck-pill';
-        truckPillEl.innerHTML = '<i></i><span>' + currentTruckName + (allDoneHere ? '・已回總部' : (parkedHere ? '・待發車' : '')) + '</span>';
+        const _navStop = stops.find(s => !s.isDone && s.etaMin > 0);
+        let _navTxt = '';
+        if (_navStop) { const ed = new Date(Date.now() + _navStop.etaMin * 60000); _navTxt = '・前往' + _navStop.roadLabel + ' 預計 ' + String(ed.getHours()).padStart(2, '0') + ':' + String(ed.getMinutes()).padStart(2, '0') + ' 到'; }
+        truckPillEl.innerHTML = '<i></i><span>' + currentTruckName + (allDoneHere ? '・已回總部' : (parkedHere ? '・待發車' : _navTxt)) + '</span>';
         labelsEl.appendChild(truckPillEl);
 
         if (focusCoord && !lockToTruck) {
@@ -4269,14 +4293,14 @@
           // V44.43: 不再湊預估時間。沒發車 → 停在倉庫；已發車但還沒按導航 → 不顯示時間；
           // 只有「下一站就是您」且司機已按導航時，才顯示系統算出的真實路程時間
           const departedNow = !!(activeOwn && activeOwn.vehDeparted) || doneCnt > 0;
-          const realEta = (activeOwn && activeOwn.vehNavigating && ahead === 0 && activeOwn.etaMin > 0) ? activeOwn.etaMin : 0;
+          const realEta = (activeOwn && activeOwn.etaMin > 0) ? activeOwn.etaMin : 0; // 只有司機正在導航前往「這一站」才有時間
           if (!departedNow) {
             if (kickerEl) kickerEl.textContent = '專車尚在倉庫・準備出發';
             if (titleEl) titleEl.innerHTML = '專車 <span>尚未發車</span>';
             if (clockLblEl) clockLblEl.textContent = '狀態';
             if (clockValEl) clockValEl.textContent = '待發車';
           } else if (realEta) {
-            if (kickerEl) kickerEl.textContent = '下一站就是您的點位・即將抵達';
+            if (kickerEl) kickerEl.textContent = '司機已按導航・正前往此點';
             if (titleEl) titleEl.innerHTML = '預計 <span>' + realEta + ' 分鐘</span> 抵達';
             if (clockLblEl) clockLblEl.textContent = '預計到點';
             const etaDate = new Date(Date.now() + realEta * 60000);
@@ -4306,12 +4330,13 @@
           let rows = '';
           rows += '<div class="t3d-tl-item is-done" data-fly="HUB"><div class="t3d-tl-dot">✓</div><div class="t3d-tl-body"><div class="t3d-tl-road">總部</div><div class="t3d-tl-desc">已完成裝車出發</div></div><div class="t3d-tl-right"><div class="t3d-tl-time">已發車</div><div class="t3d-tl-state">起點</div></div></div>';
           stops.forEach((st, idx) => {
-            const cls = st.isOwn ? 'is-own' : (st.isCurrent ? 'is-current' : (st.isDone ? 'is-done' : ''));
+            const cls = (st.isOwn ? 'is-own' : (st.isCurrent ? 'is-current' : (st.isDone ? 'is-done' : ''))) + (st.isDone ? ' is-arrived' : '');
             const dot = st.isDone ? '✓' : (st.isOwn ? '★' : ('0' + (idx + 2)));
             const desc = st.isOwn
               ? ([st.boxes ? (st.boxes + ' 箱') : '', st.size || '', st.isDone ? '您的專屬點位已簽收' : '您的專屬配送點'].filter(Boolean).join('・'))
               : (st.isDone ? '沿途路段已完成配送' : (st.isCurrent ? '專車目前行經此路段' : '沿途預計經過路段'));
-            const timeTxt = st.isDone ? (st.finishTime || '已送達') : (st.isCurrent ? '前往中' : '排程中');
+            const _eta = (!st.isDone && st.etaMin > 0) ? new Date(Date.now() + st.etaMin * 60000) : null;
+            const timeTxt = st.isDone ? (st.finishTime || '已送達') : (_eta ? ('預計 ' + String(_eta.getHours()).padStart(2, '0') + ':' + String(_eta.getMinutes()).padStart(2, '0')) : (st.isCurrent ? '前往中' : '排程中'));
             const stateTxt = st.isDone ? '已送達' : (st.isCurrent ? '配送中' : '待抵達');
             const receiptBtn = (st.isOwn && st.isDone && st.taskId)
               ? '<button class="t3d-receipt-btn" data-rc-tid="' + _escT3(st.taskId) + '">簽收單</button>'
@@ -4320,6 +4345,7 @@
               '<div class="t3d-tl-dot">' + dot + '</div>' +
               '<div class="t3d-tl-body"><div class="t3d-tl-road">' + _escT3(st.roadLabel) + '</div><div class="t3d-tl-desc">' + _escT3(desc) + '</div></div>' +
               '<div class="t3d-tl-right"><div class="t3d-tl-time">' + _escT3(timeTxt) + '</div><div class="t3d-tl-state">' + stateTxt + '</div>' + receiptBtn + '</div>' +
+              (st.isDone ? '<div class="t3d-stamp"><b>ARRIVAL</b><small>送達</small></div>' : '') +
             '</div>';
           });
           tlEl.innerHTML = rows;
@@ -4429,7 +4455,7 @@
                 stopKey: stopKey, vehKey: vk, carTag: carTag, taskId: t.id || '',
                 boxes: own ? (t.boxes || '') : '', size: own ? (t.size || '') : '',
                 finishTime: t.finishTime ? String(t.finishTime).slice(0, 5) : '',
-                etaMin: vehNavMap[vk] ? (vehEtaMinMap[vk] || 0) : 0,
+                etaMin: t.isNavTarget ? (Number(t.navEtaMin) || 0) : 0,
                 vehDeparted: !!vehDepMap[vk] || sorted.some(x => String(x.status || '').indexOf('送達') !== -1 || String(x.status || '').indexOf('完成') !== -1),
                 vehNavigating: !!vehNavMap[vk],
                 tabLabel: roadLabel || '配送點',
