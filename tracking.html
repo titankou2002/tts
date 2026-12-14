@@ -67,7 +67,8 @@
     .t3d-pill.is-done { opacity: 0.86; }
     .t3d-pill.is-faded { opacity: 0.45; filter: grayscale(0.75); }
     .t3d-tl-item.is-arrived { position: relative; overflow: hidden; }
-    .t3d-tl-item.is-arrived > :not(.t3d-stamp) { opacity: 0.45; }
+    .t3d-tl-item.is-arrived .t3d-tl-dot, .t3d-tl-item.is-arrived .t3d-tl-body, .t3d-tl-item.is-arrived .t3d-tl-time, .t3d-tl-item.is-arrived .t3d-tl-state { opacity: 0.45; }
+    .t3d-tl-item.is-arrived .t3d-receipt-btn { opacity: 1; position: relative; z-index: 2; }
     .t3d-stamp {
       position: absolute; right: 74px; top: 50%; transform: translateY(-50%) rotate(-14deg);
       border: 2.5px solid rgba(47, 133, 90, 0.55); color: rgba(47, 133, 90, 0.6);
@@ -3907,6 +3908,16 @@
       let truckObj = null;
       let truckProgress = 0.5;
       let truckU = 0.5; // V44.43: 車子目前位置 (只增不減)
+      let unloadFx = null; // V44.49: 卸貨動畫 (箱子從車上搬到客戶門口)
+      function buildUnload(coord) {
+        const g = new THREE.Group(); const crates = [];
+        for (let i = 0; i < 3; i++) {
+          const c = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.36, 0.46), new THREE.MeshLambertMaterial({ color: 0xc99a62 }));
+          const tape = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.05, 0.12), new THREE.MeshLambertMaterial({ color: 0x8a5a2b })); tape.position.y = 0.19; c.add(tape);
+          c.castShadow = true; g.add(c); crates.push(c);
+        }
+        return { group: g, crates: crates, coord: coord };
+      }
       let ambient = null; // V44.48: 車子旁邊飄過的雲朵與小鳥 (營造行進感)
       function buildAmbient() {
         const g = new THREE.Group(); const birds = [], clouds = [];
@@ -3939,6 +3950,7 @@
       let stateOwnStops = [];
       let activeStopKey = '';
       let activeVehicleKey = '';
+      let t3dInitDone = false; // V44.49: 第一次渲染完成後，自動更新不再重設使用者選的車
       let currentTruckName = '專屬號';
 
       function deriveTruckName(dealerRaw, isFree) {
@@ -4073,7 +4085,7 @@
             code: st.isOwn ? '★' : ('0' + (idx + 2)),
             label: st.roadLabel,
             status: st.isOwn ? 'own' : (st.isDone ? 'done' : (st.isCurrent ? 'current' : 'upcoming')),
-            isOwn: st.isOwn, isDone: st.isDone,
+            isOwn: st.isOwn, isDone: st.isDone, taskId: st.taskId || '',
             biome: st.isOwn ? 'showroom' : BIOMES[(idx + 1) % BIOMES.length],
             stopKey: st.stopKey
           });
@@ -4105,6 +4117,7 @@
           pill.className = 't3d-pill ' + (n.isOwn ? 'is-own' : (n.status === 'done' ? 'is-done' : (n.status === 'current' ? 'is-current' : ''))) + (n.isDone && n.stopKey ? ' is-faded' : '');
           pill.innerHTML = '<span class="t3d-num">' + (n.isDone && n.stopKey ? '✓' : n.code) + '</span><span>' + n.label + '</span>';
           pill.onclick = function () {
+            if (n.isDone && n.isOwn && n.taskId && typeof triggerReceiptCard === 'function') triggerReceiptCard(n.taskId); // V44.49: 點已送達的站 → 看簽收單
             lockToTruck = false;
             document.getElementById('t3dLockBtn').classList.remove('locked');
             camTargetGoal.set(coord[0], 0.8, coord[1]);
@@ -4148,6 +4161,9 @@
         truckObj.parked = parkedHere;
         routeGroup.add(truckObj.group);
         ambient = buildAmbient(); routeGroup.add(ambient.group);
+        truckObj.arrived = _arrivedHere;
+        unloadFx = (_arrivedHere && _firstPend && activeCoordsByStop[_firstPend.stopKey]) ? buildUnload(activeCoordsByStop[_firstPend.stopKey]) : null;
+        if (unloadFx) routeGroup.add(unloadFx.group);
 
         truckPillEl = document.createElement('div');
         truckPillEl.className = 't3d-truck-pill';
@@ -4376,7 +4392,7 @@
             const receiptBtn = (st.isOwn && st.isDone && st.taskId)
               ? '<button class="t3d-receipt-btn" data-rc-tid="' + _escT3(st.taskId) + '">簽收單</button>'
               : '';
-            rows += '<div class="t3d-tl-item ' + cls + '" data-fly="' + _escT3(st.stopKey) + '">' +
+            rows += '<div class="t3d-tl-item ' + cls + '" data-fly="' + _escT3(st.stopKey) + '"' + ((st.isOwn && st.isDone && st.taskId) ? ' data-done-tid="' + _escT3(st.taskId) + '"' : '') + '>' +
               '<div class="t3d-tl-dot">' + dot + '</div>' +
               '<div class="t3d-tl-body"><div class="t3d-tl-road">' + _escT3(st.roadLabel) + '</div><div class="t3d-tl-desc">' + _escT3(desc) + '</div></div>' +
               '<div class="t3d-tl-right"><div class="t3d-tl-time">' + _escT3(timeTxt) + '</div><div class="t3d-tl-state">' + stateTxt + '</div>' + receiptBtn + '</div>' +
@@ -4392,6 +4408,8 @@
           });
           tlEl.querySelectorAll('.t3d-tl-item').forEach(el => {
             el.onclick = function () {
+              const dtid = el.getAttribute('data-done-tid'); // V44.49: 點已送達的單 → 直接看簽收單 (可下載)
+              if (dtid && typeof triggerReceiptCard === 'function') triggerReceiptCard(dtid);
               const k = el.getAttribute('data-fly');
               const coord = activeCoordsByStop[k];
               if (!coord) return;
@@ -4448,6 +4466,9 @@
           });
 
           vehDriverMap['DEFAULT'] = '未排車'; // V44.41: 沒排車的單統一顯示「未排車」
+          // V44.49: 每 30 秒自動更新會重建畫面，原本一律跳回第一台車 → 記住使用者目前看的車/單，更新後維持
+          const _prevVeh = activeVehicleKey;
+          const _prevTid = ((stateOwnStops || []).find(s => s.stopKey === activeStopKey) || {}).taskId || '';
           stateRoutes = {};
           stateOwnStops = [];
           const vehOrder = [];
@@ -4526,20 +4547,26 @@
           if (!stateOwnStops.length && vehOrder.length) {
             stateOwnStops = (stateRoutes[vehOrder[0]] || []).slice(0, 3);
           }
-          const firstActive = stateOwnStops.find(s => !s.isDone) || stateOwnStops[0];
+          let firstActive = stateOwnStops.find(s => !s.isDone) || stateOwnStops[0];
+          const _keepSel = t3dInitDone;
+          if (_keepSel) {
+            const keep = (_prevTid && stateOwnStops.find(s => s.taskId === _prevTid)) || stateOwnStops.find(s => s.vehKey === _prevVeh);
+            if (keep) firstActive = keep;
+          }
           activeVehicleKey = firstActive ? firstActive.vehKey : vehOrder[0];
           activeStopKey = firstActive ? firstActive.stopKey : '';
           currentTruckName = (firstActive && firstActive.truckLabel) ? firstActive.truckLabel : baseTruckName;
           document.getElementById('t3dGlyph').textContent = currentTruckName.slice(0, 1);
           document.getElementById('t3dTruckName').textContent = currentTruckName;
-          lockToTruck = true;
-          document.getElementById('t3dLockBtn').classList.add('locked');
+          if (!_keepSel) { lockToTruck = true; }
+          document.getElementById('t3dLockBtn').classList.toggle('locked', lockToTruck);
 
           const activeStops = stateRoutes[activeVehicleKey] || [];
           const curStop = activeStops.find(s => s.isCurrent);
           document.getElementById('t3dTruckSub').textContent = curStop ? ('目前行經：' + curStop.roadLabel) : '今日配送已完成・已回總部';
 
-          renderVehicleArchipelago(activeVehicleKey, activeStopKey);
+          renderVehicleArchipelago(activeVehicleKey, _keepSel ? '' : activeStopKey); // 自動更新時不重新對焦，鏡頭留在使用者看的位置
+          t3dInitDone = true;
           renderStopTabs();
           renderSheetDetails();
           window.Tracking3D.setTime(getAutoTimeMode());
@@ -4603,8 +4630,10 @@
             const tan = currentCurve.getTangentAt(u);
             truckObj.group.position.set(pos.x, pos.y + 0.06 + Math.abs(Math.sin(t * 9)) * 0.025, pos.z);
             truckObj.group.rotation.y = Math.atan2(tan.x, tan.z);
-            truckObj.wheels.forEach(w => { w.rotation.x += dt * 20; }); // V44.46: 輪子轉速 7→20
-            anim.smoke.forEach(p => {
+            const stopped = !!truckObj.arrived && (truckProgress - truckU) < 0.004; // V44.49: 已到達並停妥 → 輪子停、排煙停、鳥雲停
+            if (!stopped) truckObj.wheels.forEach(w => { w.rotation.x += dt * 20; }); // V44.46: 輪子轉速 7→20
+            if (stopped) anim.smoke.forEach(p => { p.mesh.visible = false; });
+            else anim.smoke.forEach(p => {
               p.age += dt * 0.75; if (p.age > 1) p.age = 0;
               p.mesh.visible = true;
               const bk = tan.clone().multiplyScalar(-1.3 - p.age * 2.4);
@@ -4612,8 +4641,19 @@
               p.mesh.scale.setScalar(0.7 + p.age * 2.3);
               p.mesh.material.opacity = (1 - p.age) * 0.8;
             });
+            if (unloadFx) { // V44.49: 卸貨動畫：箱子一個接一個從車尾拋物線搬到客戶門口
+              const tx = unloadFx.coord[0] - 0.1, tz = unloadFx.coord[1] + 0.9;
+              const bx = pos.x - tan.x * 1.0, bz = pos.z - tan.z * 1.0, by = pos.y + 0.6;
+              unloadFx.crates.forEach((c, i) => {
+                const ph = (t * 0.32 + i / 3) % 1;
+                c.visible = stopped;
+                c.position.set(bx + (tx - bx) * ph, by + (0.95 - by) * ph + Math.sin(ph * Math.PI) * 0.9, bz + (tz - bz) * ph);
+                c.rotation.y = ph * 2.2;
+                c.scale.setScalar(Math.max(0.01, Math.min(1, (1 - ph) * 6)));
+              });
+            }
             if (ambient) { // V44.48: 小鳥、雲朵從車子旁邊飛過 (相對車子移動，營造「車在跑」的感覺)
-              ambient.group.visible = true;
+              ambient.group.visible = !stopped;
               const side = new THREE.Vector3(tan.z, 0, -tan.x).normalize();
               const yaw = Math.atan2(tan.x, tan.z);
               ambient.birds.forEach(b => {
