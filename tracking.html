@@ -2862,16 +2862,8 @@
         // 智慧判定是否已發車：
         // 1. 若已有完成的單，必定已發車
         // 2. 若為當日車次，且目前時間小於 08:30，且尚無已完成單，則判定為「尚未發車」
-        let isWarehouseDeparted = completedTasksCount > 0 || activeTasksCount > 0;
-        if (completedTasksCount === 0) {
-          const now = new Date();
-          const currentHour = now.getHours();
-          const currentMin = now.getMinutes();
-          // 如果目前時間早於 8:30 (例如 6:40)，且完全沒有已送達的站點，則強制視為尚未發車
-          if (currentHour < 8 || (currentHour === 8 && currentMin < 30)) {
-            isWarehouseDeparted = false;
-          }
-        }
+        // V44.43: 已發車 = 有完成的單，或司機今天按了「發車」/導航 (後端判斷)；不再用「配送中」狀態或時間猜
+        let isWarehouseDeparted = completedTasksCount > 0 || !!(vPos && vPos.departed);
 
         // 尋找此車次正在配送的 active 站點
         let currentTaskIndex = sortedTasks.findIndex(t => t.status === "配送中" || t.status === "已上車" || t.status === "已指派");
@@ -3177,23 +3169,10 @@
           let etaBadgeHTML = "";
           if (isCompleted) {
             etaBadgeHTML = `<div class="completed-badge" style="margin-top: 0.5rem;"><i class="fa-solid fa-circle-check"><\/i> ${t.finishTime || '已送達'} 完成簽收<\/div>`;
-          } else if (isLiveActiveRun && isWarehouseDeparted && isCurrent) {
-            // 下一個點的預估時間
-            let etaMin = 10;
-            if (vPos && vPos.targetPreciseMin !== null && vPos.targetPreciseMin !== undefined && vPos.targetPreciseMin !== '' && !isNaN(parseFloat(vPos.targetPreciseMin))) {
-              etaMin = Math.max(1, Math.round(parseFloat(vPos.targetPreciseMin) - vPosAgeMin));
-            } else if (estimatedArrivals[i]) {
-              const diffMs = estimatedArrivals[i].getTime() - new Date().getTime();
-              etaMin = Math.max(1, Math.round(diffMs / (60 * 1000)));
-            }
+          } else if (isLiveActiveRun && isWarehouseDeparted && isCurrent && vPos && vPos.navigating) {
+            // V44.43: 只有司機按了導航才顯示真實路程時間，不再用湊的預估
+            const etaMin = Math.max(1, Math.round(parseFloat(vPos.targetPreciseMin) - vPosAgeMin));
             etaBadgeHTML = `<div class="eta-badge" style="margin-top: 0.5rem;"><i class="fa-solid fa-location-arrow"><\/i> 預計 ${etaMin} 分鐘後抵達<\/div>`;
-          } else if (isLiveActiveRun && isWarehouseDeparted && i === currentTaskIndex + 1 && estimatedArrivals[i]) {
-            const formatTimeStr = (d) => {
-              const hh = String(d.getHours()).padStart(2, "0");
-              const mm = String(d.getMinutes()).padStart(2, "0");
-              return `${hh}:${mm}`;
-            };
-            etaBadgeHTML = `<div class="eta-badge" style="margin-top: 0.5rem; background: rgba(var(--ink), 0.06); color: var(--text-secondary); border: 0;"><i class="fa-solid fa-clock"><\/i> 預計 ${formatTimeStr(estimatedArrivals[i])} 抵達<\/div>`;
           } else if (!isLiveActiveRun) {
             etaBadgeHTML = `<div class="eta-badge" style="margin-top: 0.5rem; background: rgba(var(--ink), 0.06); color: var(--text-secondary); border: 0;"><i class="fa-solid fa-clock"><\/i> 未送達（待安排）<\/div>`;
           }
@@ -3916,6 +3895,7 @@
       let currentCurve = null;
       let truckObj = null;
       let truckProgress = 0.5;
+      let truckU = 0.5; // V44.43: 車子目前位置 (只增不減)
       let labelNodes = [];
       let truckPillEl = null;
       let lockToTruck = true;
@@ -4106,14 +4086,19 @@
         }
 
         const allDoneHere = (stops.length > 0 && doneCount >= Math.min(stops.length, 6));
+        // V44.43: 沒發車 (沒有已完成的單、司機也沒按發車/導航) → 車停在總部不動
+        const departedHere = doneCount > 0 || stops.some(st => st.vehDeparted);
+        const parkedHere = !allDoneHere && !departedHere;
         truckProgress = allDoneHere ? 0.02 : Math.max(0.14, Math.min(0.9, (doneCount + 0.55) / (nodes.length - 0.5)));
+        truckU = truckProgress; // 重畫時直接放在正確位置，之後只往前滑，不倒退
         truckObj = buildBrandedTruck(currentTruckName);
         truckObj.allDone = allDoneHere;
+        truckObj.parked = parkedHere;
         routeGroup.add(truckObj.group);
 
         truckPillEl = document.createElement('div');
         truckPillEl.className = 't3d-truck-pill';
-        truckPillEl.innerHTML = '<i></i><span>' + currentTruckName + (allDoneHere ? '・已回總部' : '') + '</span>';
+        truckPillEl.innerHTML = '<i></i><span>' + currentTruckName + (allDoneHere ? '・已回總部' : (parkedHere ? '・待發車' : '')) + '</span>';
         labelsEl.appendChild(truckPillEl);
 
         if (focusCoord && !lockToTruck) {
@@ -4264,13 +4249,27 @@
           if (clockLblEl) clockLblEl.textContent = '狀態';
           if (clockValEl) clockValEl.textContent = '已完工';
         } else {
-          if (kickerEl) kickerEl.textContent = ahead > 0 ? ('前面剩 ' + ahead + ' 站・專車前往中') : '下一站就是您的點位・即將抵達';
-          const estMin = activeOwn && activeOwn.etaMin ? activeOwn.etaMin : (ahead === 0 ? 15 : (ahead * 18 + 12));
-          if (titleEl) titleEl.innerHTML = '預計 <span>' + estMin + ' 分鐘</span> 抵達';
-          if (clockLblEl) clockLblEl.textContent = '預計到點';
-          const etaDate = new Date(Date.now() + estMin * 60000);
-          const hhmm = String(etaDate.getHours()).padStart(2, '0') + ':' + String(etaDate.getMinutes()).padStart(2, '0');
-          if (clockValEl) clockValEl.textContent = hhmm;
+          // V44.43: 不再湊預估時間。沒發車 → 停在倉庫；已發車但還沒按導航 → 不顯示時間；
+          // 只有「下一站就是您」且司機已按導航時，才顯示系統算出的真實路程時間
+          const departedNow = !!(activeOwn && activeOwn.vehDeparted) || doneCnt > 0;
+          const realEta = (activeOwn && activeOwn.vehNavigating && ahead === 0 && activeOwn.etaMin > 0) ? activeOwn.etaMin : 0;
+          if (!departedNow) {
+            if (kickerEl) kickerEl.textContent = '專車尚在倉庫・準備出發';
+            if (titleEl) titleEl.innerHTML = '專車 <span>尚未發車</span>';
+            if (clockLblEl) clockLblEl.textContent = '狀態';
+            if (clockValEl) clockValEl.textContent = '待發車';
+          } else if (realEta) {
+            if (kickerEl) kickerEl.textContent = '下一站就是您的點位・即將抵達';
+            if (titleEl) titleEl.innerHTML = '預計 <span>' + realEta + ' 分鐘</span> 抵達';
+            if (clockLblEl) clockLblEl.textContent = '預計到點';
+            const etaDate = new Date(Date.now() + realEta * 60000);
+            if (clockValEl) clockValEl.textContent = String(etaDate.getHours()).padStart(2, '0') + ':' + String(etaDate.getMinutes()).padStart(2, '0');
+          } else {
+            if (kickerEl) kickerEl.textContent = ahead > 0 ? ('前面剩 ' + ahead + ' 站・專車前往中') : '下一站就是您的點位';
+            if (titleEl) titleEl.innerHTML = '專車 <span>配送中</span>';
+            if (clockLblEl) clockLblEl.textContent = '狀態';
+            if (clockValEl) clockValEl.textContent = ahead > 0 ? ('前面剩 ' + ahead + ' 站') : '前往中';
+          }
         }
         if (subEl && activeOwn) {
           const cargoTxt = [activeOwn.boxes ? (activeOwn.boxes + ' 箱') : '', activeOwn.size || ''].filter(Boolean).join('・');
@@ -4363,7 +4362,9 @@
           // Map vehicle plate -> driver name & ETA minutes
           const vehDriverMap = {};
           const vehEtaMinMap = {};
+          const vehDepMap = {}, vehNavMap = {};
           (data.vehiclePositions || []).forEach(p => {
+            if (p && p.vehicle) { vehDepMap[String(p.vehicle).trim()] = !!p.departed; vehNavMap[String(p.vehicle).trim()] = !!p.navigating; }
             if (p && p.vehicle && p.driver) vehDriverMap[String(p.vehicle).trim()] = String(p.driver).replace(/司機$/, '').trim();
             if (p && p.vehicle && p.targetPreciseMin) vehEtaMinMap[String(p.vehicle).trim()] = Number(p.targetPreciseMin) || 0;
           });
@@ -4379,6 +4380,15 @@
             byVeh[vk].push(t);
           });
 
+          // V44.43: 站點標籤改「客戶簡稱＋地名」(例：德斯特尼板橋)；同一客戶同地名多點才加 ①②，不用「板橋 1、2、3」
+          const _district = (addr) => { const m = String(addr || '').match(/[市縣](.{1,3}?)[區鄉鎮市]/); return m ? m[1] : ''; };
+          const _circ = ['①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩'];
+          const ownLabelOf = (t) => {
+            const sn = String(t.shortName || '').trim();
+            if (!sn) return '';
+            const d = _district(t.address);
+            return (d && sn.indexOf(d) === -1) ? (sn + d) : sn;
+          };
           vehOrder.forEach((vk, vIdx) => {
             // V44.41: 沒排車的單原本顯示成 DEFAULT，看不懂 → 改成「未排車」
             const carTag = isFree ? (String.fromCharCode(65 + vIdx) + '車') : (vk === 'DEFAULT' ? '未排車' : (vehDriverMap[vk] || vk));
@@ -4389,13 +4399,15 @@
               const isDone = String(t.status || '').indexOf('送達') !== -1 || String(t.status || '').indexOf('完成') !== -1;
               const isCur = !isDone && !foundCurrent;
               if (isCur) foundCurrent = true;
-              const roadLabel = (typeof getStreetOnly === 'function') ? getStreetOnly(t.address) : String(t.address || '').slice(0, 10);
+              const roadLabel = (own && ownLabelOf(t)) || ((typeof getStreetOnly === 'function') ? getStreetOnly(t.address) : String(t.address || '').slice(0, 10));
               const stopKey = vk + '_' + sIdx;
               const obj = {
                 stopKey: stopKey, vehKey: vk, carTag: carTag, taskId: t.id || '',
                 boxes: own ? (t.boxes || '') : '', size: own ? (t.size || '') : '',
                 finishTime: t.finishTime ? String(t.finishTime).slice(0, 5) : '',
-                etaMin: vehEtaMinMap[vk] || 0,
+                etaMin: vehNavMap[vk] ? (vehEtaMinMap[vk] || 0) : 0,
+                vehDeparted: !!vehDepMap[vk] || sorted.some(x => String(x.status || '').indexOf('送達') !== -1 || String(x.status || '').indexOf('完成') !== -1),
+                vehNavigating: !!vehNavMap[vk],
                 tabLabel: roadLabel || '配送點',
                 truckLabel: isFree ? baseTruckName : (vk === 'DEFAULT' ? '未排車' : (vehDriverMap[vk] ? (vehDriverMap[vk] + '專車') : baseTruckName)),
                 roadLabel: roadLabel || '配送路段', isOwn: own, isDone: isDone, isCurrent: isCur
@@ -4403,12 +4415,20 @@
               if (isFree && own) stateOwnStops.push(obj);
               return obj;
             });
+            { // 同標籤重複 → 加 ①②
+              const cnt = {}; stateRoutes[vk].forEach(o => { if (o.isOwn) cnt[o.roadLabel] = (cnt[o.roadLabel] || 0) + 1; });
+              const seen = {};
+              stateRoutes[vk].forEach(o => {
+                if (o.isOwn && cnt[o.roadLabel] > 1) { seen[o.roadLabel] = (seen[o.roadLabel] || 0) + 1; const sfx = _circ[seen[o.roadLabel] - 1] || ('' + seen[o.roadLabel]); o.roadLabel = o.roadLabel + sfx; o.tabLabel = o.roadLabel; }
+              });
+            }
             if (!isFree && stateRoutes[vk].length) {
               const cur = stateRoutes[vk].find(s => s.isCurrent) || stateRoutes[vk][0];
               const rem = stateRoutes[vk].filter(s => !s.isDone).length;
               stateOwnStops.push({
                 stopKey: cur.stopKey, vehKey: vk, taskId: cur.taskId,
                 boxes: cur.boxes, size: cur.size, finishTime: cur.finishTime, etaMin: cur.etaMin,
+                vehDeparted: cur.vehDeparted, vehNavigating: cur.vehNavigating,
                 carTag: rem > 0 ? ('剩' + rem + '站') : '已回總部',
                 tabLabel: vehDriverMap[vk] || vk,
                 truckLabel: vk === 'DEFAULT' ? '未排車' : (vehDriverMap[vk] ? (vehDriverMap[vk] + '專車') : vk),
@@ -4482,14 +4502,16 @@
         const t = clock.elapsedTime;
 
         if (currentCurve && truckObj) {
-          if (truckObj.allDone) {
+          if (truckObj.allDone || truckObj.parked) {
             const p0 = currentCurve.getPointAt(0.01);
             truckObj.group.position.set(p0.x + 1.2, p0.y + 0.06, p0.z + 1.2);
             truckObj.group.rotation.y = 0.6;
             anim.smoke.forEach(p => { p.mesh.visible = false; });
             if (lockToTruck) camTargetGoal.set(p0.x, 1.0, p0.z);
           } else {
-            const u = Math.max(0.06, Math.min(0.92, truckProgress + Math.sin(t * 0.2) * 0.045));
+            // V44.43: 原本加了 sin 來回晃動，看起來像前進後退 → 改成只往前慢慢滑到目標位置
+            if (truckU < truckProgress) truckU += (truckProgress - truckU) * Math.min(1, dt * 0.6);
+            const u = Math.max(0.06, Math.min(0.92, truckU));
             const pos = currentCurve.getPointAt(u);
             const tan = currentCurve.getTangentAt(u);
             truckObj.group.position.set(pos.x, pos.y + 0.06 + Math.abs(Math.sin(t * 9)) * 0.025, pos.z);
