@@ -3907,6 +3907,31 @@
       let truckObj = null;
       let truckProgress = 0.5;
       let truckU = 0.5; // V44.43: 車子目前位置 (只增不減)
+      let ambient = null; // V44.48: 車子旁邊飄過的雲朵與小鳥 (營造行進感)
+      function buildAmbient() {
+        const g = new THREE.Group(); const birds = [], clouds = [];
+        const wingMat = new THREE.MeshBasicMaterial({ color: 0xffffff }), bodyMat = new THREE.MeshBasicMaterial({ color: 0xf1f5f9 });
+        for (let i = 0; i < 4; i++) {
+          const b = new THREE.Group();
+          const body = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.34, 6), bodyMat); body.rotation.x = Math.PI / 2; b.add(body);
+          const wl = new THREE.Group(), wr = new THREE.Group();
+          const wGeo = new THREE.BoxGeometry(0.5, 0.025, 0.2);
+          const wlm = new THREE.Mesh(wGeo, wingMat); wlm.position.x = -0.25; wl.add(wlm);
+          const wrm = new THREE.Mesh(wGeo, wingMat); wrm.position.x = 0.25; wr.add(wrm);
+          b.add(wl, wr); b.scale.setScalar(1.15); g.add(b);
+          birds.push({ mesh: b, wl: wl, wr: wr, seed: i * 0.27 + 0.1, lat: (i % 2 ? 1 : -1) * (1.8 + (i % 3) * 0.7), h: 2.0 + (i % 3) * 0.55 });
+        }
+        for (let i = 0; i < 5; i++) {
+          const c = new THREE.Group();
+          const cm = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.82 });
+          [[0, 0, 0, 0.7], [0.65, -0.08, 0.1, 0.5], [-0.62, -0.1, -0.05, 0.52], [0.2, 0.18, 0.05, 0.45]].forEach(p => {
+            const m = new THREE.Mesh(new THREE.SphereGeometry(p[3], 9, 9), cm); m.position.set(p[0], p[1], p[2]); m.scale.y = 0.62; c.add(m);
+          });
+          g.add(c);
+          clouds.push({ mesh: c, seed: i * 0.21 + 0.05, lat: (i % 2 ? 1 : -1) * (3.0 + (i % 3) * 1.4), h: 1.9 + (i % 4) * 0.55, sc: 0.8 + (i % 3) * 0.3 });
+        }
+        return { group: g, birds: birds, clouds: clouds };
+      }
       let labelNodes = [];
       let truckPillEl = null;
       let lockToTruck = true;
@@ -4113,18 +4138,24 @@
         // V44.43: 沒發車 (沒有已完成的單、司機也沒按發車/導航) → 車停在總部不動
         const departedHere = doneCount > 0 || stops.some(st => st.vehDeparted);
         const parkedHere = !allDoneHere && !departedHere;
-        truckProgress = allDoneHere ? 0.02 : Math.max(0.14, Math.min(0.9, (doneCount + 0.55) / (nodes.length - 0.5)));
+        const _firstPend = shownStops.find(s => !s.isDone);
+        const _arrivedHere = !!(_firstPend && _firstPend.isNavTarget && _firstPend.etaClock === '已抵達');
+        // V44.48: 司機已抵達導航那站 → 車停在那座島上 (原本車子卡在前一站和下一站之間，看起來像沒到)
+        truckProgress = allDoneHere ? 0.02 : Math.max(0.14, Math.min(0.9, (doneCount + (_arrivedHere ? 0.97 : 0.55)) / (nodes.length - 0.5)));
         truckU = truckProgress; // 重畫時直接放在正確位置，之後只往前滑，不倒退
         truckObj = buildBrandedTruck(currentTruckName);
         truckObj.allDone = allDoneHere;
         truckObj.parked = parkedHere;
         routeGroup.add(truckObj.group);
+        ambient = buildAmbient(); routeGroup.add(ambient.group);
 
         truckPillEl = document.createElement('div');
         truckPillEl.className = 't3d-truck-pill';
         const _navStop = stops.find(s => !s.isDone && s.isNavTarget && s.etaClock && s.etaClock !== '已抵達');
+        const _arrStop = stops.find(s => !s.isDone && s.isNavTarget && s.etaClock === '已抵達');
         let _navTxt = '';
         if (_navStop) _navTxt = '・前往' + _navStop.roadLabel + ' 預計 ' + _navStop.etaClock + ' 到';
+        else if (_arrStop) _navTxt = '・已抵達' + _arrStop.roadLabel + ' 卸貨中';
         truckPillEl.innerHTML = '<i></i><span>' + currentTruckName + (allDoneHere ? '・已回總部' : (parkedHere ? '・待發車' : _navTxt)) + '</span>';
         labelsEl.appendChild(truckPillEl);
 
@@ -4300,6 +4331,11 @@
             if (titleEl) titleEl.innerHTML = '專車 <span>尚未發車</span>';
             if (clockLblEl) clockLblEl.textContent = '狀態';
             if (clockValEl) clockValEl.textContent = '待發車';
+          } else if (etaClk === '已抵達' && activeOwn && activeOwn.isNavTarget) {
+            if (kickerEl) kickerEl.textContent = '專車已抵達此點・卸貨中';
+            if (titleEl) titleEl.innerHTML = '專車 <span>已抵達</span>';
+            if (clockLblEl) clockLblEl.textContent = '狀態';
+            if (clockValEl) clockValEl.textContent = '卸貨中';
           } else if (realEta) {
             if (kickerEl) kickerEl.textContent = activeOwn.isNavTarget ? '司機已按導航・正前往此點' : (ahead > 0 ? ('前面剩 ' + ahead + ' 站・專車前往中') : '專車前往中');
             if (titleEl) titleEl.innerHTML = (activeOwn.isNavTarget ? '預計 ' : '約 ') + '<span>' + realEta + '</span> 抵達';
@@ -4336,7 +4372,7 @@
               ? ([st.boxes ? (st.boxes + ' 箱') : '', st.size || '', st.isDone ? '您的專屬點位已簽收' : '您的專屬配送點'].filter(Boolean).join('・'))
               : (st.isDone ? '沿途路段已完成配送' : (st.isCurrent ? '專車目前行經此路段' : '沿途預計經過路段'));
             const timeTxt = st.isDone ? (st.finishTime || '已送達') : (st.etaClock ? (st.etaClock === '已抵達' ? '已抵達' : ((st.isNavTarget ? '預計 ' : '約 ') + st.etaClock)) : (st.isCurrent ? '前往中' : '排程中'));
-            const stateTxt = st.isDone ? '已送達' : (st.isCurrent ? '配送中' : '待抵達');
+            const stateTxt = st.isDone ? '已送達' : (st.etaClock === '已抵達' ? '卸貨中' : (st.isCurrent ? '配送中' : '待抵達'));
             const receiptBtn = (st.isOwn && st.isDone && st.taskId)
               ? '<button class="t3d-receipt-btn" data-rc-tid="' + _escT3(st.taskId) + '">簽收單</button>'
               : '';
@@ -4440,6 +4476,7 @@
               const da = _isDoneT(a), db = _isDoneT(b);
               if (da !== db) return da ? -1 : 1;
               if (da) return String(a.finishTime || '').localeCompare(String(b.finishTime || ''));
+              if (!!a.isNavTarget !== !!b.isNavTarget) return a.isNavTarget ? -1 : 1; // V44.48: 司機正在導航的那站排最前面 (同派車平台)
               return (Number(a.seq) || 999) - (Number(b.seq) || 999);
             });
             let foundCurrent = false;
@@ -4556,6 +4593,7 @@
             truckObj.group.position.set(p0.x + 1.2, p0.y + 0.06, p0.z + 1.2);
             truckObj.group.rotation.y = 0.6;
             anim.smoke.forEach(p => { p.mesh.visible = false; });
+            if (ambient) ambient.group.visible = false;
             if (lockToTruck) camTargetGoal.set(p0.x, 1.0, p0.z);
           } else {
             // V44.43: 原本加了 sin 來回晃動，看起來像前進後退 → 改成只往前慢慢滑到目標位置
@@ -4574,6 +4612,25 @@
               p.mesh.scale.setScalar(0.7 + p.age * 2.3);
               p.mesh.material.opacity = (1 - p.age) * 0.8;
             });
+            if (ambient) { // V44.48: 小鳥、雲朵從車子旁邊飛過 (相對車子移動，營造「車在跑」的感覺)
+              ambient.group.visible = true;
+              const side = new THREE.Vector3(tan.z, 0, -tan.x).normalize();
+              const yaw = Math.atan2(tan.x, tan.z);
+              ambient.birds.forEach(b => {
+                const ph = (t * 0.14 + b.seed) % 1;
+                const along = -9 + ph * 18, k = Math.min(1, ph * 8, (1 - ph) * 8);
+                const lat = b.lat + Math.sin(t * 1.3 + b.seed * 6) * 0.4;
+                b.mesh.position.set(pos.x + tan.x * along + side.x * lat, pos.y + b.h + Math.sin(t * 2 + b.seed * 9) * 0.25, pos.z + tan.z * along + side.z * lat);
+                b.mesh.rotation.y = yaw; b.mesh.scale.setScalar(1.15 * Math.max(0.01, k));
+                b.wl.rotation.z = Math.sin(t * 14 + b.seed * 10) * 0.75; b.wr.rotation.z = -Math.sin(t * 14 + b.seed * 10) * 0.75;
+              });
+              ambient.clouds.forEach(c => {
+                const ph = (t * 0.06 + c.seed) % 1;
+                const along = 15 - ph * 30, k = Math.min(1, ph * 6, (1 - ph) * 6);
+                c.mesh.position.set(pos.x + tan.x * along + side.x * c.lat, pos.y + c.h, pos.z + tan.z * along + side.z * c.lat);
+                c.mesh.scale.setScalar(c.sc * Math.max(0.01, k));
+              });
+            }
             if (lockToTruck) camTargetGoal.set(pos.x, 1.0, pos.z);
           }
         }
