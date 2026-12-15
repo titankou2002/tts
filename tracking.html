@@ -1931,6 +1931,9 @@
         <!-- 照片 (高解析度直式，支援點擊放大) -->
         <div style="width: 100%; height: 350px; border-radius: 14px; overflow: hidden; background: #000; position: relative; flex-shrink: 0; cursor: pointer;" onclick="openPhotoModal(document.getElementById('rcImg').src, '簽收照片原圖')">
           <img id="rcImg" src="" alt="簽收實景照" style="width: 100%; height: 100%; object-fit: contain;">
+          <button id="rcPrev" onclick="event.stopPropagation();rcStep(-1)" style="display:none;position:absolute;left:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,0.85);font-size:20px;font-weight:900;align-items:center;justify-content:center;cursor:pointer;">‹</button>
+          <button id="rcNext" onclick="event.stopPropagation();rcStep(1)" style="display:none;position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,0.85);font-size:20px;font-weight:900;align-items:center;justify-content:center;cursor:pointer;">›</button>
+          <div id="rcPager" style="display:none;position:absolute;top:8px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.6);color:#fff;padding:3px 10px;border-radius:10px;font-size:12px;font-weight:800;"></div>
           <div style="position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.6); color: #fff; padding: 4px 8px; border-radius: 6px; font-size: 0.65rem; display: flex; align-items: center; gap: 4px;">
             <i class="fa-solid fa-magnifying-glass-plus"></i> 點擊放大
           </div>
@@ -3474,10 +3477,19 @@
     });
 
     //  簽收證明單卡片 (海報模板樣式) 動態產生器
-    function triggerReceiptCard(taskId) {
+    // V44.52: 同一站多張單(喜/安/高/漢)時，簽收單可左右切換各分公司的下貨照片
+    let _rcIds = [], _rcIdx = 0;
+    function rcStep(d) { if (_rcIds.length < 2) return; _rcIdx = (_rcIdx + d + _rcIds.length) % _rcIds.length; triggerReceiptCard(_rcIds[_rcIdx], true); }
+    function triggerReceiptCard(taskId, keepList) {
       if (!currentDashboardData || !currentDashboardData.tasks) return;
+      if (!keepList) { _rcIds = String(taskId || '').split(',').map(s => s.trim()).filter(Boolean); _rcIdx = 0; taskId = _rcIds[0] || ''; }
       const t = currentDashboardData.tasks.find(x => String(x.id) === String(taskId));
       if (!t) return;
+      const _pg = document.getElementById('rcPager'), _pv = document.getElementById('rcPrev'), _nx = document.getElementById('rcNext');
+      const _multi = _rcIds.length > 1;
+      if (_pv) _pv.style.display = _multi ? 'flex' : 'none';
+      if (_nx) _nx.style.display = _multi ? 'flex' : 'none';
+      if (_pg) { _pg.style.display = _multi ? 'block' : 'none'; _pg.textContent = (_rcIdx + 1) + ' / ' + _rcIds.length; }
       
       openReceiptCard(
         t.customer || "",
@@ -4085,7 +4097,7 @@
             code: st.isOwn ? '★' : ('0' + (idx + 2)),
             label: st.roadLabel,
             status: st.isOwn ? 'own' : (st.isDone ? 'done' : (st.isCurrent ? 'current' : 'upcoming')),
-            isOwn: st.isOwn, isDone: st.isDone, taskId: st.taskId || '',
+            isOwn: st.isOwn, isDone: st.isDone, taskId: (st.doneIds && st.doneIds.length ? st.doneIds.join(',') : (st.taskId || '')),
             biome: st.isOwn ? 'showroom' : BIOMES[(idx + 1) % BIOMES.length],
             stopKey: st.stopKey
           });
@@ -4386,14 +4398,15 @@
             const cls = (st.isOwn ? 'is-own' : (st.isCurrent ? 'is-current' : (st.isDone ? 'is-done' : ''))) + (st.isDone ? ' is-arrived' : '');
             const dot = st.isDone ? '✓' : (st.isOwn ? '★' : ('0' + (idx + 2)));
             const desc = st.isOwn
-              ? ([st.boxes ? (st.boxes + ' 箱') : '', st.size || '', st.isDone ? '您的專屬點位已簽收' : '您的專屬配送點'].filter(Boolean).join('・'))
+              ? ([st.brTags || '', st.boxes ? (st.boxes + ' 箱') : '', st.size || '', st.isDone ? '您的專屬點位已簽收' : '您的專屬配送點'].filter(Boolean).join('・'))
               : (st.isDone ? '沿途路段已完成配送' : (st.isCurrent ? '專車目前行經此路段' : '沿途預計經過路段'));
             const timeTxt = st.isDone ? (st.finishTime || '已送達') : (st.etaClock ? (st.etaClock === '已抵達' ? ('已抵達' + (st.etaAt ? ' ' + st.etaAt : '')) : ((st.isNavTarget ? '預計 ' : '約 ') + st.etaClock)) : (st.isCurrent ? '前往中' : '排程中'));
             const stateTxt = st.isDone ? '已送達' : (st.etaClock === '已抵達' ? '卸貨中' : (st.isCurrent ? '配送中' : '待抵達'));
-            const receiptBtn = (st.isOwn && st.isDone && st.taskId)
-              ? '<button class="t3d-receipt-btn" data-rc-tid="' + _escT3(st.taskId) + '">簽收單</button>'
+            const _rcIds = (st.doneIds && st.doneIds.length) ? st.doneIds.join(',') : st.taskId;
+            const receiptBtn = (st.isOwn && (st.isDone || (st.doneIds && st.doneIds.length)) && _rcIds)
+              ? '<button class="t3d-receipt-btn" data-rc-tid="' + _escT3(_rcIds) + '">簽收單' + ((st.doneIds && st.doneIds.length > 1) ? ' ×' + st.doneIds.length : '') + '</button>'
               : '';
-            rows += '<div class="t3d-tl-item ' + cls + '" data-fly="' + _escT3(st.stopKey) + '"' + ((st.isOwn && st.isDone && st.taskId) ? ' data-done-tid="' + _escT3(st.taskId) + '"' : '') + '>' +
+            rows += '<div class="t3d-tl-item ' + cls + '" data-fly="' + _escT3(st.stopKey) + '"' + ((st.isOwn && st.isDone && _rcIds) ? ' data-done-tid="' + _escT3(_rcIds) + '"' : '') + '>' +
               '<div class="t3d-tl-dot">' + dot + '</div>' +
               '<div class="t3d-tl-body"><div class="t3d-tl-road">' + _escT3(st.roadLabel) + '</div><div class="t3d-tl-desc">' + _escT3(desc) + '</div></div>' +
               '<div class="t3d-tl-right"><div class="t3d-tl-time">' + _escT3(timeTxt) + '</div><div class="t3d-tl-state">' + stateTxt + '</div>' + receiptBtn + '</div>' +
@@ -4501,19 +4514,39 @@
               if (!!a.isNavTarget !== !!b.isNavTarget) return a.isNavTarget ? -1 : 1; // V44.48: 司機正在導航的那站排最前面 (同派車平台)
               return (Number(a.seq) || 999) - (Number(b.seq) || 999);
             });
+            // V44.52: 同一客戶、同一工地、不同分公司(喜/安/高/漢)的單合併成一站，標「高到達／喜到達」；簽收單用左右切換
+            const _brCh = (t) => { const m = String(t.branch || '').match(/[安高喜漢]/) || String(t.id || '').match(/[安高喜漢]/); return m ? m[0] : ''; };
+            const _samePlace = (a, b) => {
+              const la = Number(a.lat), lo = Number(a.lng), lb = Number(b.lat), lo2 = Number(b.lng);
+              if (!la || !lo || !lb || !lo2) return false;
+              if (Math.abs(la - lb) > 0.0008 || Math.abs(lo - lo2) > 0.0008) return false;
+              const na = String(a.shortName || '').trim(), nb = String(b.shortName || '').trim();
+              return !!na && !!nb && (na === nb || na.slice(0, 2) === nb.slice(0, 2));
+            };
+            const groups = [];
+            sorted.forEach(t => {
+              const ownT = (typeof isOurTask === 'function') ? isOurTask(t, data.dealer, data.user) : !!t.isOwn;
+              const g = ownT ? groups.find(x => x.own && _samePlace(x.members[0], t)) : null;
+              if (g) { g.members.push(t); } else groups.push({ own: ownT, members: [t] });
+            });
             let foundCurrent = false;
-            stateRoutes[vk] = sorted.map((t, sIdx) => {
-              const own = (typeof isOurTask === 'function') ? isOurTask(t, data.dealer, data.user) : !!t.isOwn;
-              const isDone = String(t.status || '').indexOf('送達') !== -1 || String(t.status || '').indexOf('完成') !== -1;
+            stateRoutes[vk] = groups.map((grp, sIdx) => {
+              const ms = grp.members;
+              const t = ms.find(x => x.isNavTarget) || ms[0];
+              const own = grp.own;
+              const _dn = (x) => String(x.status || '').indexOf('送達') !== -1 || String(x.status || '').indexOf('完成') !== -1;
+              const isDone = ms.every(_dn);
+              const brTags = ms.length > 1 ? ms.map(x => (_brCh(x) || '?') + (_dn(x) ? '到達' : '待送')).join('・') : '';
+              const doneIds = ms.filter(_dn).map(x => x.id).filter(Boolean);
               const isCur = !isDone && !foundCurrent;
               if (isCur) foundCurrent = true;
               const roadLabel = (own && ownLabelOf(t)) || ((typeof getStreetOnly === 'function') ? getStreetOnly(t.address) : String(t.address || '').slice(0, 10));
               const stopKey = vk + '_' + sIdx;
               const obj = {
-                stopKey: stopKey, vehKey: vk, carTag: carTag, taskId: t.id || '',
-                boxes: own ? (t.boxes || '') : '', size: own ? (t.size || '') : '',
-                finishTime: t.finishTime ? String(t.finishTime).slice(0, 5) : '',
-                etaClock: t.etaClock || '', etaAt: t.etaAt || '', isNavTarget: !!t.isNavTarget,
+                stopKey: stopKey, vehKey: vk, carTag: carTag, taskId: t.id || '', doneIds: doneIds, brTags: brTags,
+                boxes: own ? (ms.reduce((a, x) => a + (parseInt(x.boxes, 10) || 0), 0) || t.boxes || '') : '', size: own ? (t.size || '') : '',
+                finishTime: (ms.map(x => String(x.finishTime || '').slice(0, 5)).filter(Boolean).sort().pop()) || '',
+                etaClock: isDone ? '' : (t.etaClock || ''), etaAt: t.etaAt || '', isNavTarget: ms.some(x => x.isNavTarget),
                 vehDeparted: !!vehDepMap[vk] || sorted.some(x => String(x.status || '').indexOf('送達') !== -1 || String(x.status || '').indexOf('完成') !== -1),
                 vehNavigating: !!vehNavMap[vk],
                 tabLabel: roadLabel || '配送點',
@@ -4534,7 +4567,7 @@
               const cur = stateRoutes[vk].find(s => !s.isDone && s.isNavTarget) || stateRoutes[vk].find(s => s.isCurrent) || stateRoutes[vk][0]; // V44.46: 司機正在導航的那站優先當作「目前這站」
               const rem = stateRoutes[vk].filter(s => !s.isDone).length;
               stateOwnStops.push({
-                stopKey: cur.stopKey, vehKey: vk, taskId: cur.taskId,
+                stopKey: cur.stopKey, vehKey: vk, taskId: cur.taskId, doneIds: cur.doneIds, brTags: cur.brTags,
                 boxes: cur.boxes, size: cur.size, finishTime: cur.finishTime, etaClock: cur.etaClock, etaAt: cur.etaAt, isNavTarget: cur.isNavTarget,
                 vehDeparted: cur.vehDeparted, vehNavigating: cur.vehNavigating,
                 carTag: rem > 0 ? ('剩' + rem + '站') : '已回總部',
